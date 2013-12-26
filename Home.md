@@ -1,2 +1,3 @@
 - [[Command Reference]]
-- [[Topology]]
+- [[Simplification Tips]]
+- [[Topology Issues]]
