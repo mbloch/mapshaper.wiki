@@ -1,4 +1,3 @@
-
 Shapefile and GeoJSON are non-topological data formats -- they don't encode the spatial relationships between adjacent polygons and intersecting polylines. In order to perform topologically consistent simplification, mapshaper converts input files into an internal topological format by identifying coordinates that are shared among multiple features.
 
 It is common for datasets to contain tiny misalignments between pairs of coordinates that should be identical. In this situation, use the "auto-snap" option in the web interface or the `--auto-snap` or `--snap-interval` options in the command line tool to snap together misaligned points.
