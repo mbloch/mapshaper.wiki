@@ -31,7 +31,7 @@ mapshaper shapefiles/*.shp -o geojson/ -f geojson
 
 `--pct` `-p`	Proportion of removable points to retain. Accepts values from 0 (maximum simplification) to 1 (no simplification).
 
-`-i` `--interval`	Simplification resolution in linear units. Use units of meters when simplifying lat,lng datasets in 3D space (see `--cartesian` below), otherwise use the same units as the source file. In the case of Visvalingam simplification, which uses areas, not distances, a linear equivalent is used.
+`-i` `--interval`	Simplification resolution in linear units. Uses meters when simplifying lat,lng datasets in 3D space (see `--cartesian` option below), otherwise uses same units as the source data.
 
 `--cartesian`  By default, mapshaper simplifies decimal degree coordinates in 3D space. Using `--cartesian` treats decimal lat,lng coordinates as planar coordinates.
 
@@ -70,16 +70,16 @@ mapshaper --precision 0.01 countries_wgs84.shp -f geojson
 
 `--expression` `-e`   Create/update/delete data fields using a JS expression. Data properties are available to an expression as local variables. Additional feature-level properties are available as read-only properties of the `$` object.
 
-`$.area` Area of polygon feature, after any simplification is applied
-`$.originalArea` Area of polygon feature without simplification
-`$.centroidX` X-coord of centroid (uses largest part of multipart features)
-`$.centroidY` Y-coord of centroid
-`$.partCount` 1 for single-part features, >1 for multi-part features, 0 for null features
-`$.id` Numerical id of the feature (0-indexed)
-`$.isNull` True if feature has null geometry
-`$.bounds` Bounding box as array [xmin, ymin, xmax, ymax]
-`$.width` Width of bounding box
-`$.height` Height of bounding box
+- `$.area` Area of polygon feature, after any simplification is applied
+- `$.originalArea` Area of polygon feature without simplification
+- `$.centroidX` X-coord of centroid (uses largest part of multipart features)
+- `$.centroidY` Y-coord of centroid
+- `$.partCount` 1 for single-part features, >1 for multi-part features, 0 for null features
+- `$.id` Numerical id of the feature (0-indexed)
+- `$.isNull` True if feature has null geometry
+- `$.bounds` Bounding box as array [xmin, ymin, xmax, ymax]
+- `$.width` Width of bounding box
+- `$.height` Height of bounding box
 
 **Note:** Geometric properties are calculated using planar geometry.
 
