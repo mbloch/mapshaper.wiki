@@ -1,0 +1,197 @@
+
+### Usage
+
+```bash
+mapshaper [options] [file ...]
+```
+
+Input files can be Shapefile, GeoJSON or [TopoJSON](https://github.com/mbostock/topojson/wiki) files.
+
+By default, multiple input files are processed separately, as if running `mapshaper` multiple times with the same set of options. `--merge-files` and `--combine-files` change this behavior ([see below](Command-Reference#merging)).
+
+### Output
+
+`-o` Specify name of output file or directory. Mapshaper appends a suffix to output files if it detects a naming conflict, to avoid overwriting existing files.
+
+`-f` `--format` Specify output format (shapefile, geojson or topojson)
+
+**Example:**   Convert all the Shapefiles in one directory into GeoJSON files in a different directory.
+
+```bash
+mapshaper shapefiles/*.shp -o geojson/ -f geojson
+```
+
+### Simplification
+
+`--dp` `--rdp`	Use Douglas-Peucker simplification (a.k.a. Ramer-Douglas-Peucker). Simplified lines remain within a specified distance of original lines. Good for thinning dense vertices but tends to form spikes at high simplification.
+
+`--visvalingam`   Use Visvalingam simplification. Polylines are simplified by iteratively removing the point that forms the least-area triangle with two adjacent points.
+ 
+`--modified`	A modified version of Visvalingam simplification. Points located at the vertex of more acute angles are preferentially removed, for a smoother appearance. This is mapshaper's default simplfication method.
+
+`--pct` `-p`	Proportion of removable points to retain. Accepts values from 0 (maximum simplification) to 1 (no simplification).
+
+`-i` `--interval`	Simplification resolution in linear units. Use units of meters when simplifying lat,lng datasets in 3D space (see `--cartesian` below), otherwise use the same units as the source file. In the case of Visvalingam simplification, which uses areas, not distances, a linear equivalent is used.
+
+`--cartesian`  By default, mapshaper simplifies decimal degree coordinates in 3D space. Using `--cartesian` treats decimal lat,lng coordinates as planar coordinates.
+
+`--keep-shapes`   Prevent polygon features from disappearing at high simplification. For multipart features, mapshaper preserves the part with the largest original bounding box.
+
+`--no-repair`	By default, mapshaper rolls back simplification along pairs of intersecting line segments by re-introducing removed points until either the intersection disappears or there are no more points to add. This option disables intersection repair.
+
+
+### Snapping and rounding
+
+`--auto-snap`     Snap together points within a small distance threshold. This option is intended to fix minor coordinate misalignments in adjacent polygons. The snapping distance is 0.0025 of the average segment length.
+
+`--snap-interval`    Specify snapping distance in source units.
+
+`--precision`     Round all coordinates to a specified precision on import. Useful for reducing the size of GeoJSON files.
+
+**Example:** Round coordinates of an unprojected source file to the nearest 1/100 degree.
+
+```bash
+mapshaper --precision 0.01 countries_wgs84.shp -f geojson
+```
+
+
+### TopoJSON
+
+`--quantization`     Specify TopoJSON quantization as the maximum number of differentiable points along either dimension, for compatibility with Mike Bostock's [topojson](https://github.com/mbostock/topojson/wiki/Command-Line-Reference#quantization) program.
+
+`--no-quantization`  Export TopoJSON without quantization. Coordinates are encoded at full precision instead of using lossy delta encoding.
+
+`--topojson-precision`	Set TopoJSON rounding precision as a fraction of the average segment length. This overrides the default encoding precision of 0.02 of avg. segment length.
+
+**Note:** Each named geometry object of a TopoJSON input file is processed as a separate layer.
+
+
+### Data field calculations
+
+`--expression` `-e`   Create/update/delete data fields using a JS expression. Data properties are available to an expression as local variables. Additional feature-level properties are available as read-only properties of the `$` object.
+
+`$.area` Area of polygon feature, after any simplification is applied
+`$.originalArea` Area of polygon feature without simplification
+`$.centroidX` X-coord of centroid (uses largest part of multipart features)
+`$.centroidY` Y-coord of centroid
+`$.partCount` 1 for single-part features, >1 for multi-part features, 0 for null features
+`$.id` Numerical id of the feature (0-indexed)
+`$.isNull` True if feature has null geometry
+`$.bounds` Bounding box as array [xmin, ymin, xmax, ymax]
+`$.width` Width of bounding box
+`$.height` Height of bounding box
+
+**Note:** Geometric properties are calculated using planar geometry.
+
+**Examples:** 
+
+Add a new field
+`mapshaper --expression "STATE_FIPS = COUNTY_FIPS.substr(0, 2)" counties.shp`
+
+Delete two fields
+`mapshaper --expression "delete AREA, delete PERIMETER" states.shp`
+
+Rename a field
+`mapshaper --expression "STATE_NAME=NAME, delete NAME" states.shp`
+
+Print the value of a field to the console
+`mapshaper --expression "console.log(NAME)" states.shp`
+
+
+### Filtering
+
+`--filter`	Apply a boolean JavaScript expression to each feature, removing features that evaluate to false. Uses the same execution environment as `--expression`.
+  
+`--postfilter`	A second filter operation performed later in the sequence of operations.
+
+### Joining
+
+`--join-file`	Join data from a .dbf file or comma, tab or pipe-delimited text file.
+
+`--join-keys`	 Fields to use as local and foreign keys, separated by a comma.
+    
+`--join-fields`	 Comma-separated list of fields to copy from the external table. If `--join-fields` is absent, all fields except the key field are copied.
+
+**Note:** Mapshaper tries to identify numerical columns in delimited text files and automatically convert the data from strings to numbers. Adding a `:str` suffix to a field name prevents string-to-number conversion. This is useful for ZIP codes, postal codes and such.
+
+**Example:** Copy all fields from a csv file to the attribute table of a Shapefile. (The ':str' suffix prevents FIPS codes from being converted to numbers.)
+
+```bash
+mapshaper --join-file demographics.txt --join-keys STATE_FIPS,FIPS:str states.shp
+```
+
+
+### Polygon aggregation
+
+`--dissolve`	Dissolve polygons based on the values in a field. Generates multiple dissolved layers if passed a comma-separated list of fields.
+
+`--sum-fields`	Fields to sum when dissolving  (comma-sep. list)
+          
+`--copy-fields`	Fields to copy when dissolving (comma-sep. list). Copies values from the first feature in each group of dissolved features.
+
+### Splitting
+
+`--split`	Splits features into multiple layers based on the values in a data field. Split-apart layers are exported as separate files (Shapefile, GeoJSON) or as separate named objects in a single file (TopoJSON), unless the `--merge-layers` option is also provided.
+      
+`--split-on-grid` Split features into separate layers using a grid of cols,rows cells. Useful for dividing a large dataset into smaller files that can be loaded dynamically into an interactive map. Also exports an index file containing the name and bounding box of each cell. Empty cells are removed from the output.
+
+`--subdivide`	Recursively divide a layer using a boolean JS expression. The expression is first evaluated against all features in the layer. If true, the features are spatially partitioned either vertically or horizontally, according to whether the aggregate bounding box is relatively tall or wide. See example below.
+
+Subdivide expressions can call several functions that operate on a group of features. The `sum()` function takes a feature-level expression as an argument and returns the summed result after applying the expression to each feature in the group. Similar functions include `min()` `max()` `average()` and `median()`.
+
+**Example:**  Aggregate census tracts into groups of less than 1,000,000 population and less than 100 sq km in area.
+
+```bash
+mapshaper --subdivide "sum('POPULATION') >= 1000000 && sum('$.area') > 1e8" \
+--dissolve --sum-fields POPULATION --merge-layers -o tract_groups.shp census_tracts.shp
+```
+
+### Merging
+
+`--merge-files`		Merge features from multiple input files into a single layer.
+
+`--combine-files`	Import multiple files to separate layers with shared topology. Useful for generating a single TopoJSON file containing multiple geometry objects.
+
+`--merge-layers`	Merge multiple layers into a single layer after other operations are performed (see [order of operations](Command-Reference#order-of-operations))
+
+### Boundary classification
+
+`--lines`	Convert polygons to topological boundaries. With no argument, external (unshared) boundaries are attributed as TYPE 0 and internal (shared) boundaries are TYPE 1. Giving a field name adds an intermediate level of hierarchy at TYPE 1, with the lowest-level internal boundaries set to TYPE 2. Giving a comma-sep. list of fields adds additional levels of hierarchy.
+
+`--innerlines`	Create a polyline layer consisting of shared boundaries with no attribute data.
+
+**Example:** generate a collection of boundary lines classified as TYPE 0, 1 and 2 for national, state and county boundaries.
+
+```bash
+mapshaper counties.shp --lines STATE_FIPS -o boundaries.shp
+```
+
+### Order of operations
+
+Operations are performed in the following sequence:
+
+1. File merge/combine
+2. Coordinate rounding and snapping
+3. Topology identification
+4. Table join
+5. Simplification
+6. Filter
+7. Expression calculation
+8. Split
+9. Subdivide
+10. Dissolve
+11. Post-filter
+12. Boundary classification
+13. Merge layers
+14. Split-on-grid
+
+You can take advantage of the order of operations to perform several tasks at once.
+
+**Example**
+
+Generate a tract-level Shapefile of populated areas by aggregating Census blocks with non-zero population.
+
+```bash
+mapshaper --expression "TRACT=BLOCKID10.substr(0,11)" --filter "POP10 > 0" \
+--dissolve TRACT --sum-fields POP10 tabblock2010_36_pophu.shp
+```
