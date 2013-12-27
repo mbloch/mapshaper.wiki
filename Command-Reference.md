@@ -29,7 +29,7 @@ mapshaper shapefiles/*.shp -o geojson/ -f geojson
  
 `--modified`	A modified version of Visvalingam simplification. Points located at the vertex of more acute angles are preferentially removed, for a smoother appearance. This is mapshaper's default simplfication method.
 
-`--pct` `-p`	Proportion of removable points to retain. Accepts values from 0 (maximum simplification) to 1 (no simplification).
+`-p` `--pct`	Proportion of removable points to retain. Accepts values from 0 (maximum simplification) to 1 (no simplification).
 
 `-i` `--interval`	Simplification resolution in linear units. Uses meters when simplifying lat,lng datasets in 3D space (see `--cartesian` option below), otherwise uses same units as the source data.
 
@@ -39,6 +39,19 @@ mapshaper shapefiles/*.shp -o geojson/ -f geojson
 
 `--no-repair`	By default, mapshaper rolls back simplification along pairs of intersecting line segments by re-introducing removed points until either the intersection disappears or there are no more points to add. This option disables intersection repair.
 
+**Examples**
+
+Simplify counties.shp with the default algorithm, retaining 10% of removable vertices, export as TopoJSON.
+
+```bash
+mapshaper -p 0.1 -f topojson -o counties_simple.json counties.shp
+```
+
+Simplify states.shp with Douglas-Peucker using a 100 meter threshold.
+
+```bash
+mapshaper --dp -i 100 states.shp -o states_simple.shp
+```
 
 ### Snapping and rounding
 
@@ -85,11 +98,11 @@ mapshaper --precision 0.01 countries_wgs84.shp -f geojson
 
 **Examples:** 
 
-Add a new field
-`mapshaper --expression "STATE_FIPS = COUNTY_FIPS.substr(0, 2)" counties.shp`
+Add two fields
+`mapshaper --expression "STATE_FIPS=COUNTY_FIPS.substr(0, 2), AREA=$.area" counties.shp`
 
-Delete two fields
-`mapshaper --expression "delete AREA, delete PERIMETER" states.shp`
+Delete a field
+`mapshaper --expression "delete ID" states.shp`
 
 Rename a field
 `mapshaper --expression "STATE_NAME=NAME, delete NAME" states.shp`
@@ -160,11 +173,20 @@ mapshaper --subdivide "sum('POPULATION') >= 1000000 && sum('$.area') > 1e8" \
 
 `--innerlines`	Create a polyline layer consisting of shared boundaries with no attribute data.
 
-**Example:** generate a collection of boundary lines classified as TYPE 0, 1 and 2 for national, state and county boundaries.
+**Examples** 
+
+Generate a collection of boundary lines classified as TYPE 0, 1 and 2 for national, state and county boundaries.
 
 ```bash
 mapshaper counties.shp --lines STATE_FIPS -o boundaries.shp
 ```
+
+Extract the border between two states.
+
+```bash
+mapshaper --filter "STATE=='OR' || STATE=='WA'" --innerlines states.shp
+```
+
 
 ### Order of operations
 
