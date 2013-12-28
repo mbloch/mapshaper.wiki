@@ -5,7 +5,7 @@ I usually use the modified Visvalingam method (`--modified` option in the cli) f
 Ex. 1: Natural Earth 10m coastlines, simplified with modified Visvalingam at 5% point retention.
 ![image](http://mapshaper.org/images/simplification-mod2.png)
 
-Ex 2: Same file using Douglas-Peucker, also 5% simplification%.
+Ex 2: Same file using Douglas-Peucker, also 5% simplification.
 ![image](http://mapshaper.org/images/simplification-dp.png)
 
 Ex 3: Zoomed-in view of Norwegian coastline at 5% simplification; left: modified Visvalingam, right: Douglas-Peucker.
