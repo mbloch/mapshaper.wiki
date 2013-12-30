@@ -1,4 +1,4 @@
-This documentation applies to version 0.1.14 of mapshaper’s command line tool. Run mapshaper -v to check your version.
+This documentation applies to version 0.1.14 of mapshaper’s command line tool. Run `mapshaper -v` to check your version.
 
 ### Usage
 
