@@ -21,6 +21,24 @@ By default, multiple input files are processed separately, as if running `mapsha
 mapshaper shapefiles/*.shp -o geojson/ -f geojson
 ```
 
+### Shapefiles
+
+`--encoding`	Text encoding used for reading and writing .dbf files. Defaults to 7-bit ascii.
+
+`--encodings`	Print all the encodings that mapshaper supports.
+
+**Note:** Mapshaper converts type PolygonM, PolygonZ, PolylineM and PolylineZ Shapefiles to Polygon and Polyline Shapefiles.
+
+### TopoJSON files
+
+`--quantization`     Specify TopoJSON quantization as the maximum number of differentiable points along either dimension, for compatibility with Mike Bostock's [topojson](https://github.com/mbostock/topojson/wiki/Command-Line-Reference#quantization) program.
+
+`--no-quantization`  Export TopoJSON without quantization. Coordinates are encoded at full precision instead of using lossy delta encoding.
+
+`--topojson-precision`	Set TopoJSON rounding precision as a fraction of the average segment length. This overrides the default encoding precision of 0.02 of avg. segment length.
+
+**Note:** Each named geometry object of a TopoJSON input file is processed as a separate layer.
+
 ### Simplification
 
 `--dp` `--rdp`	Use Douglas-Peucker simplification (a.k.a. Ramer-Douglas-Peucker). Simplified lines remain within a specified distance of original lines. Good for thinning dense vertices but tends to form spikes at high simplification.
@@ -66,18 +84,6 @@ mapshaper --dp -i 100 states.shp -o states_simple.shp
 ```bash
 mapshaper --precision 0.01 countries_wgs84.shp -f geojson
 ```
-
-
-### TopoJSON
-
-`--quantization`     Specify TopoJSON quantization as the maximum number of differentiable points along either dimension, for compatibility with Mike Bostock's [topojson](https://github.com/mbostock/topojson/wiki/Command-Line-Reference#quantization) program.
-
-`--no-quantization`  Export TopoJSON without quantization. Coordinates are encoded at full precision instead of using lossy delta encoding.
-
-`--topojson-precision`	Set TopoJSON rounding precision as a fraction of the average segment length. This overrides the default encoding precision of 0.02 of avg. segment length.
-
-**Note:** Each named geometry object of a TopoJSON input file is processed as a separate layer.
-
 
 ### Data field calculations
 
