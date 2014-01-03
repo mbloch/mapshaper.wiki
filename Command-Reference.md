@@ -46,7 +46,7 @@ mapshaper shapefiles/*.shp -o geojson/ -f geojson
 
 `--visvalingam`   Use Visvalingam simplification. Polylines are simplified by iteratively removing the point that forms the least-area triangle with two adjacent points.
  
-`--modified`	A modified version of Visvalingam simplification. Points located at the vertex of more acute angles are preferentially removed, for a smoother appearance. This is mapshaper's default simplfication method.
+`--modified`	A modified version of Visvalingam simplification. Points located at the vertex of more acute angles are preferentially removed, for a smoother appearance. This is mapshaper's default simplification method.
 
 `-p` `--pct`	Proportion of removable points to retain. Accepts values from 0 (maximum simplification) to 1 (no simplification).
 
