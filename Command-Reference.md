@@ -1,4 +1,5 @@
-This documentation applies to version 0.1.14 of mapshaper’s command line tool. Run `mapshaper -v` to check your version.
+
+This documentation applies to version 0.1.14 of mapshaper's command line tool. Run `mapshaper -v` to check your version.
 
 ### Usage
 
@@ -46,7 +47,7 @@ mapshaper shapefiles/*.shp -o geojson/ -f geojson
 
 `--visvalingam`   Use Visvalingam simplification. Polylines are simplified by iteratively removing the point that forms the least-area triangle with two adjacent points.
  
-`--modified`	A modified version of Visvalingam simplification. Points located at the vertex of more acute angles are preferentially removed, for a smoother appearance. This is mapshaper's default simplification method.
+`--modified`	A modified version of Visvalingam simplification. Points located at the vertex of more acute angles are preferentially removed, for a smoother appearance. This is mapshaper's default simplfication method.
 
 `-p` `--pct`	Proportion of removable points to retain. Accepts values from 0 (maximum simplification) to 1 (no simplification).
 
@@ -88,7 +89,7 @@ mapshaper --precision 0.01 countries_wgs84.shp -f geojson
 
 ### Data field calculations
 
-`--expression` `-e`   Create/update/delete data fields using a JS expression. Data properties are available to an expression as local variables. Additional feature-level properties are available as read-only properties of the `$` object.
+`--expression` `-e`   Create/update/delete data fields using one or more JavaScript expressions. Data properties are available as local variables. Additional feature-level properties are available as read-only properties of the `$` object.
 
 - `$.area` Area of polygon feature, after any simplification is applied
 - `$.originalArea` Area of polygon feature without simplification
@@ -108,8 +109,8 @@ mapshaper --precision 0.01 countries_wgs84.shp -f geojson
 Add two fields
 `mapshaper --expression "STATE_FIPS=COUNTY_FIPS.substr(0, 2), AREA=$.area" counties.shp`
 
-Delete a field
-`mapshaper --expression "delete ID" states.shp`
+Delete two fields
+`mapshaper --expression "delete STATE_NAME, delete GEOID" states.shp`
 
 Rename a field
 `mapshaper --expression "STATE_NAME=NAME, delete NAME" states.shp`
@@ -126,7 +127,7 @@ Print the value of a field to the console
 
 ### Joining
 
-`--join-file`	Join data from a .dbf file or comma, tab or pipe-delimited text file.
+`--join`	Join data from a .dbf file or comma, tab or pipe-delimited text file.
 
 `--join-keys`	 Fields to use as local and foreign keys, separated by a comma.
     
@@ -137,7 +138,7 @@ Print the value of a field to the console
 **Example:** Copy all fields from a csv file to the attribute table of a Shapefile. (The ':str' suffix prevents FIPS codes from being converted to numbers.)
 
 ```bash
-mapshaper --join-file demographics.txt --join-keys STATE_FIPS,FIPS:str states.shp
+mapshaper --join demographics.txt --join-keys STATE_FIPS,FIPS:str states.shp
 ```
 
 
