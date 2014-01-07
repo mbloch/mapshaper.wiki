@@ -128,15 +128,15 @@ Print the value of a field to the console
 
 ### Joining
 
-`--join`	Join data from a .dbf file or comma, tab or pipe-delimited text file.
+`--join`	Join attribute data from a .dbf file or comma, tab or pipe-delimited text file.
 
-`--join-keys`	 Fields to use as local and foreign keys, separated by a comma.
-    
-`--join-fields`	 Comma-separated list of fields to copy from the external table. If `--join-fields` is absent, all fields except the key field are copied.
+`--join-keys`	 Names of two fields to use as join keys, separated by a comma. The key field from the destination table is followed by the key field from the source table.
 
-**Note:** Mapshaper tries to identify numerical columns in delimited text files and automatically convert the data from strings to numbers. Adding a `:str` suffix to a field name prevents string-to-number conversion. This is useful for ZIP codes, postal codes and such.
+`--join-fields`	 Optional comma-separated list of fields to copy from the external table. If `--join-fields` is absent, all fields except the key field are copied.
 
-**Example:** Copy all fields from a csv file to the attribute table of a Shapefile. (The ':str' suffix prevents FIPS codes from being converted to numbers.)
+**Note:** Mapshaper tries to identify numerical columns in delimited text files and automatically convert the data from strings to numbers. Adding a `:str` suffix to a field name prevents string-to-number conversion. This is useful for FIPS codes, postal codes and such.
+
+**Example:** Copy data from a csv file to the attribute table of a Shapefile by matching values from the *STATE_FIPS* field of the Shapefile and the *FIPS* field of the csv file. (The ':str' suffix prevents FIPS codes from being converted to numbers.)
 
 ```bash
 mapshaper --join demographics.txt --join-keys STATE_FIPS,FIPS:str states.shp
