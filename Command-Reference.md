@@ -1,5 +1,5 @@
 
-This documentation applies to version 0.1.15 of mapshaper's command line tool. Run `mapshaper -v` to check your version.
+This documentation applies to version 0.1.18 of mapshaper's command line tool. Run `mapshaper -v` to check your version.
 
 ### Usage
 
@@ -15,7 +15,9 @@ By default, multiple input files are processed separately, as if running `mapsha
 
 `-o` Specify name of output file or directory. Mapshaper appends a suffix to output files if it detects a naming conflict, to avoid overwriting existing files.
 
-`-f` `--format` Specify output format (shapefile, geojson or topojson)
+`-f` `--format` Specify output format (shapefile, geojson or topojson).
+
+`--cut-table`  Detach attribute data from shapes and save as a JSON file.
 
 **Example:**   Convert all the Shapefiles in one directory into GeoJSON files in a different directory.
 
@@ -23,17 +25,49 @@ By default, multiple input files are processed separately, as if running `mapsha
 mapshaper shapefiles/*.shp -o geojson/ -f geojson
 ```
 
+### Information
+
+`-v` Print mapshaper version.
+
+`--verbose` Print verbose messages, including the time taken by each processing step.
+
+`--info` Print information instead of exporting files. Information is gathered after any processing commands are applied to the input file or files.
+
+**Example**
+
+Output from `mapshaper --info countyp010.shp`
+
+```
+Input: countyp010.shp (shapefile)
+Bounds: -179.1473399999999, 17.67439566600018, 179.7784800000003, 71.38921046500008
+Topological arcs: 12,966
+Line intersections: 0
+Geometry: polygon
+Records: 3,641 (with null geometry: 0)
+Data table:
+  Field       First value
+  AREA         0.00239414645731
+  COUNTY      'Jefferson Parish'
+  FIPS        '22051'
+  STATE       'LA'
+  STATE_FIPS  '22'
+
+```
+
+
 ### Shapefiles
 
-`--encoding`	Text encoding used for reading and writing .dbf files. Defaults to 7-bit ascii.
+`--encoding`	Text encoding used for reading and writing .dbf files. Defaults to 7-bit ascii. If the `--encoding` option is omitted and a .dbf file contains data outside of the ascii range, `mapshaper` prints an error message and halts. Some common encodings include: utf8 (all languages), iso88591/latin1 (Western European languages), big5 (traditional Chinese), gb2312 (simplified Chinese), shiftjis (Japanese), koi8r (Russian).
 
-`--encodings`	Print all the encodings that mapshaper supports.
+`--encodings`	Print all the text encodings that mapshaper supports.
 
 **Note:** Mapshaper converts type PolygonM, PolygonZ, PolylineM and PolylineZ Shapefiles to Polygon and Polyline Shapefiles.
 
 ### TopoJSON files
 
-`--quantization`     Specify TopoJSON quantization as the maximum number of differentiable points along either dimension, for compatibility with Mike Bostock's [topojson](https://github.com/mbostock/topojson/wiki/Command-Line-Reference#quantization) program.
+`--id-field`  Name of the data field to use for the `id` property of TopoJSON geometry objects. This would generally be used together with the `--cut-table` option.
+
+`--quantization`     Specify TopoJSON quantization as the maximum number of differentiable points along either dimension. Equivalent to the `--q1/--post-quantization` option of Mike Bostock's [topojson](https://github.com/mbostock/topojson/wiki/Command-Line-Reference#quantization) program.
 
 `--no-quantization`  Export TopoJSON without quantization. Coordinates are encoded at full precision instead of using lossy delta encoding.
 
@@ -89,7 +123,7 @@ mapshaper --precision 0.01 countries_wgs84.shp -f geojson
 
 ### Data field calculations
 
-`--expression` `-e`   Create/update/delete data fields using one or more JavaScript expressions. Data properties are available as local variables. Additional feature-level properties are available as read-only properties of the `$` object.
+`--expression` `-e`   Create/update/delete data fields using one or more JavaScript expressions. Data properties are available as local variables. Additional feature-level properties are available as read-only properties of the `$` object. `$.properties` is readable and writable.
 
 - `$.area` Area of polygon feature, after any simplification is applied
 - `$.originalArea` Area of polygon feature without simplification
@@ -101,7 +135,7 @@ mapshaper --precision 0.01 countries_wgs84.shp -f geojson
 - `$.bounds` Bounding box as array [xmin, ymin, xmax, ymax]
 - `$.width` Width of bounding box
 - `$.height` Height of bounding box
-- `$.properties`  Data properties (also available as local variables)
+- `$.properties`  Data properties (also available as local variables) (read/write)
 
 **Note:** Geometric properties are calculated using planar geometry.
 
@@ -111,13 +145,16 @@ Add two fields
 `mapshaper --expression "STATE_FIPS=COUNTY_FIPS.substr(0, 2), AREA=$.area" counties.shp`
 
 Delete two fields
-`mapshaper --expression "delete STATE_NAME, delete GEOID" states.shp`
+`mapshaper --e "delete STATE_NAME, delete GEOID" states.shp`
 
 Rename a field
-`mapshaper --expression "STATE_NAME=NAME, delete NAME" states.shp`
+`mapshaper --e "STATE_NAME=NAME, delete NAME" states.shp`
 
 Print the value of a field to the console
-`mapshaper --expression "console.log(NAME)" states.shp`
+`mapshaper --e "console.log(NAME)" states.shp`
+
+Assign a new data record to each feature
+`mapshaper --e "$.properties = {FID: $.id}" states.shp`
 
 
 ### Filtering
