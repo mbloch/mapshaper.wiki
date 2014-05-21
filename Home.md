@@ -1,3 +1,4 @@
 - [[Command Reference]]
+- [[v0.2 Command Reference]]
 - [[Simplification Tips]]
 - [[Topology Issues]]
