@@ -8,7 +8,7 @@ The `mapshaper` command line program is an alternative to GIS software for perfo
 Mapshaper can read and write Shapefile, GeoJSON and [TopoJSON](https://github.com/mbostock/topojson/wiki) files.
 
 
-#### Command line syntax
+**Command line syntax**
 
 ```
 mapshaper [-i] input-file(s) [input-options] [-command [command-options]] ...
@@ -24,7 +24,7 @@ Options can take one of three forms:
 - Name/value pairs with `=` separator, shown like this: `format=` and used like this: `-o format=geojson`
 - Values, shown like this: `<percentage>` and used like this: `-simplify 10%`
 
-#### Working with layers
+**Working with layers**
 
 Most of mapshaper's commands apply to layers of data features. A layer is a collection of features with the same geometry type and a consistent set of data properties (or no data properties). Mapshaper supports polygon, polyline and point layers. For all of these types, a single feature may contain one geometric shape, multiple shapes, or no shapes (i.e. null geometry).
 
@@ -45,11 +45,11 @@ When importing TopoJSON files, mapshaper treats each named object as a separate 
 mapshaper usa.topojson -filter "STATE == 'HI'" target=states name=hawaii -o hawaii.json format=geojson target=states
 ```
 
-#### More examples
+**More examples**
 
 You can perform complex transformations using a sequence of commands.
 
-**Example:** Generate a tract-level Shapefile of populated areas by aggregating census blocks with non-zero population.
+Example: Generate a tract-level Shapefile of populated areas by aggregating census blocks with non-zero population.
 ```bash
 mapshaper tabblock2010_36_pophu.shp \
   -each "TRACT=BLOCKID10.substr(0,11)" \
@@ -58,7 +58,7 @@ mapshaper tabblock2010_36_pophu.shp \
   -o
 ```
 
-**Example:** Starting with a county-level Shapefile, generate files for state and national boundaries.
+Example: Starting with a county-level Shapefile, generate files for state and national boundaries.
 ```bash
 mapshaper counties.shp \
   -dissolve STATE_FIPS name=states \
@@ -69,7 +69,7 @@ mapshaper counties.shp \
 
 ## Command Reference
 
-#### Common options
+##### Common options
 
 These options are used by multiple commands
 
