@@ -1,4 +1,3 @@
-
 This documentation applies to version 0.2.0-pre of mapshaper's command line tool. Version 0.1.18 docs are [here](https://github.com/mbloch/mapshaper/wiki/Command-Reference). Run `mapshaper -v` to check your version.
 
 ### Introduction
