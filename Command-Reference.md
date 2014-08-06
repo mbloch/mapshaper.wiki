@@ -288,7 +288,7 @@ mapshaper counties.shp -dissolve STATE -o states.shp
 
 ### -clip
 
-(Experimental) Use the polygons in the clip layer to clip polygons in the target layer(s). Takes the filename or layer id of the clip polygons. Tip: import using `auto-snap` if the clip or target layer has slightly misaligned boundaries.
+(Experimental) Use the polygons in the clip layer to clip polygons in the target layer(s). Takes the filename or layer id of the clip polygons.
 
 `<file|layer>` File or layer containing clip polygons
 
@@ -296,7 +296,7 @@ Other options: [`name` `+` `target` ](#common-options)
 
 ```bash
 # Example: Clip a polygon layer using another polygon layer.
-mapshaper usa_counties.shp auto-snap -clip land-area.shp -o
+mapshaper usa_counties.shp -clip land-area.shp -o
 ```
 
 ### -erase
