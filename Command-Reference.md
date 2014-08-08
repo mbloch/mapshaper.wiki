@@ -369,7 +369,7 @@ Other options: `+` `target=`
 
 ### -split-on-grid
 
-Split features into separate a layer using a grid of cols,rows cells. Useful for dividing a large dataset into smaller files that can be loaded dynamically into an interactive map. Use `-o index` to export a file containing the name and bounding box of the shapes in each file. Empty cells are removed from the output.
+Split features into separate a layer using a grid of cols,rows cells. Useful for dividing a large dataset into smaller files that can be loaded dynamically into an interactive map. Use `-o bbox-index` to export a file containing the name and bounding box of the shapes in each file. Empty cells are removed from the output.
 
 `<cols,rows>`  Size of the grid, e.g. `-split-on-grid 12,10`
 
