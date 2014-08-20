@@ -1,5 +1,5 @@
 
-This documentation applies to version 0.2.0 of mapshaper's command line tool. Version 0.1.18 docs are [here](https://github.com/mbloch/mapshaper/wiki/v0.1-Command-Reference). Run `mapshaper -v` to check your version.
+This documentation applies to version 0.2.3 of mapshaper's command line tool. Version 0.1.18 docs are [here](https://github.com/mbloch/mapshaper/wiki/v0.1-Command-Reference). Run `mapshaper -v` to check your version.
 
 ## Introduction
 
@@ -110,6 +110,7 @@ Mapshaper does not fully support M and Z type Shapefiles. The M and Z data is lo
 
 `encoding=`	Specify encoding used for reading .dbf files. Defaults to 7-bit ascii. If the `encoding=` option is omitted and a .dbf file contains data outside of the ascii range, mapshaper prints an error message and halts. Some common encodings include: utf8 (all languages), latin1 (Western European languages), big5 (traditional Chinese), gb2312 (simplified Chinese), shiftjis (Japanese), koi8r (Russian).
 
+`id-field=` Import Topo/GeoJSON "id" values to this data field.
 
 **Example** 
 
@@ -143,6 +144,8 @@ If the `-o` command is omitted, mapshaper generates output using default options
 `no-quantization`  Export TopoJSON without quantization. Coordinates are encoded at full precision instead of using lossy delta encoding.
 
 `topojson-precision=`	Set TopoJSON quantization as a fraction of the average segment length.
+
+`id-field=`  Specify a data field to use as the "id" property of GeoJSON features and TopoJSON geometries.
 
 Other options `target=`
 
