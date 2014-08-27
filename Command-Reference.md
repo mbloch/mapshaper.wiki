@@ -1,5 +1,5 @@
 
-This documentation applies to version 0.2.3 of mapshaper's command line tool. Version 0.1.18 docs are [here](https://github.com/mbloch/mapshaper/wiki/v0.1-Command-Reference). Run `mapshaper -v` to check your version.
+This documentation applies to version 0.2.4 of mapshaper's command line tool. Version 0.1.18 docs are [here](https://github.com/mbloch/mapshaper/wiki/v0.1-Command-Reference). Run `mapshaper -v` to check your version.
 
 ## Introduction
 
@@ -94,7 +94,7 @@ Mapshaper does not fully support M and Z type Shapefiles. The M and Z data is lo
 
 **Options**
 
-`<file(s)>` File or files to input (space-separated list).
+`<files>|-` File or files to input (space-separated list). Use `-` to import TopoJSON or GeoJSON from `/dev/stdin`.
 
 `merge-files` Merge features from multiple input files into as few layers as possible.
 
@@ -104,7 +104,7 @@ Mapshaper does not fully support M and Z type Shapefiles. The M and Z data is lo
 
 `snap-interval=`    Specify snapping distance in source units.
 
-`precision=`     Round all coordinates to a specified precision, e.g. `0.001`. Useful for reducing the size of GeoJSON files.
+`precision=`     (Deprecated) Round all coordinates to a specified precision, e.g. `0.001`. It is recommended to set coordinate precision on export, using `-o precision=`.
 
 `no-topology`  Skip topology identification to speed up processing of large files. For use with commands like `-filter` that don't require topology.
 
@@ -127,7 +127,7 @@ If the `-o` command is omitted, mapshaper generates output using default options
 
 **Options**
 
-`<file|directory>`  Name of output file or directory.
+`<file>|<directory>|-`  Name of output file or directory. Use `-` to export TopoJSON or GeoJSON to `/dev/stdout`.
 
 `format=shapefile|geojson|topojson` Specify output format. By default, the input format is used.
 
@@ -138,6 +138,8 @@ If the `-o` command is omitted, mapshaper generates output using default options
 `bbox-index`  Export a JSON file containing bounding boxes of each output layer.
 
 `id-field=`  Name of the data field to use for the `id` property of TopoJSON geometry objects. This is typically used together with the `cut-table` option.
+
+`precision=`     Round all coordinates to a specified precision, e.g. `0.001`. Useful for reducing the size of GeoJSON files.
 
 `quantization=`     Specify TopoJSON quantization as the maximum number of differentiable points along either dimension. Equivalent to the `--q1/--post-quantization` option of Mike Bostock's [topojson](https://github.com/mbostock/topojson/wiki/Command-Line-Reference#quantization) program. By default, mapshaper applies quantization equivalent to 0.02 of the average segment length.
 
