@@ -133,11 +133,11 @@ If the `-o` command is omitted, mapshaper generates output using default options
 
 `cut-table`  Detach attribute data from shapes and save as a JSON file.
 
+`id-field=`  Specify a data field to use as the "id" property of GeoJSON features and TopoJSON geometries.
+
 `bbox`  Add bbox property to TopoJSON or GeoJSON output.
 
 `bbox-index`  Export a JSON file containing bounding boxes of each output layer.
-
-`id-field=`  Name of the data field to use for the `id` property of TopoJSON geometry objects. This is typically used together with the `cut-table` option.
 
 `precision=`     Round all coordinates to a specified precision, e.g. `0.001`. Useful for reducing the size of GeoJSON files.
 
@@ -146,8 +146,6 @@ If the `-o` command is omitted, mapshaper generates output using default options
 `no-quantization`  Export TopoJSON without quantization. Coordinates are encoded at full precision instead of using lossy delta encoding.
 
 `topojson-precision=`	Set TopoJSON quantization as a fraction of the average segment length.
-
-`id-field=`  Specify a data field to use as the "id" property of GeoJSON features and TopoJSON geometries.
 
 Other options `target=`
 
