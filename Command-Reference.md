@@ -1,5 +1,5 @@
 
-This documentation applies to version 0.2.4 of mapshaper's command line tool. Version 0.1.18 docs are [here](https://github.com/mbloch/mapshaper/wiki/v0.1-Command-Reference). Run `mapshaper -v` to check your version.
+This documentation applies to version 0.2.5 of mapshaper's command line tool. Version 0.1.18 docs are [here](https://github.com/mbloch/mapshaper/wiki/v0.1-Command-Reference). Run `mapshaper -v` to check your version.
 
 ## Introduction
 
@@ -121,7 +121,7 @@ mapshaper countries_wgs84.shp encoding=latin1 precision=0.01 -o format=geojson
 
 ### -o (output)
 
-Save edited content to a file or files. Mapshaper appends a suffix to output files if it detects a naming conflict, to avoid overwriting existing files.
+Save edited content to a file or files. By default, Mapshaper appends a suffix to output files if it detects a naming conflict, to avoid overwriting existing files.
 
 If the `-o` command is omitted, mapshaper generates output using default options, except when the `-info` command is used.
 
@@ -130,6 +130,8 @@ If the `-o` command is omitted, mapshaper generates output using default options
 `<file>|<directory>|-`  Name of output file or directory. Use `-` to export TopoJSON or GeoJSON to `/dev/stdout`.
 
 `format=shapefile|geojson|topojson` Specify output format. By default, the input format is used.
+
+`force`  Let output files overwrite existing files if there is a name conflict, instead of renaming.
 
 `cut-table`  Detach attribute data from shapes and save as a JSON file.
 
