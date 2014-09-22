@@ -1,4 +1,3 @@
-
 This documentation applies to version 0.2.6 of mapshaper's command line tool. Version 0.1.18 docs are [here](https://github.com/mbloch/mapshaper/wiki/v0.1-Command-Reference). Run `mapshaper -v` to check your version.
 
 ## Introduction
@@ -90,6 +89,9 @@ By default, multiple input files are processed separately, as if running mapshap
 
 Each named geometry object of a TopoJSON input file is imported as a separate layer.
 
+```bash
+mapshaper combine-files shapefiles/*.shp -o map.json format=topojson
+```
 Mapshaper does not fully support M and Z type Shapefiles. The M and Z data is lost when these files are imported. 
 
 **Options**
