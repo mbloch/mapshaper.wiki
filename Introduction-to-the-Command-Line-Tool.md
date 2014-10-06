@@ -6,12 +6,12 @@ Mapshaper can read and write Shapefile, GeoJSON and [TopoJSON](https://github.co
 **Command line syntax**
 
 ```
-mapshaper [-i] input-file(s) [input-options] [-command [command-options]] ...
+mapshaper [-i] input-file(s) [input-options] [-command [options]] ...
 mapshaper -h [command]
 mapshaper -encodings|version
 ```
 
-Starting with version 0.2.0, mapshaper accepts a sequence of processing commands. Each command consists of a command name preceded by `-` and followed by a list of options. The initial input command `-i` can be omitted.
+Mapshaper accepts a sequence of processing commands. Each command consists of a command name preceded by `-` and followed by a list of options. The initial input command `-i` can be omitted.
 
 Options can take one of three forms:
 
