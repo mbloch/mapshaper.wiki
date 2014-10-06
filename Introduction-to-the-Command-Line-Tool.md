@@ -31,13 +31,18 @@ mapshaper counties.shp -simplify 20% -o counties2.shp
 
 Version 0.2 adds support for working with multiple layers. The following example shows how to import a layer of province boundaries, create a second layer consisting of just the shared boundaries, simplify the geometry and save both layers as GeoJSON files. In this example, the `-innerlines` command is invoked with two options: `+`, which creates a new layer instead of replacing the target layer, and `name=lines`, which renames the new layer. The output is two files, `out/provinces.json` and `out/lines.json`.
 ```bash
-mapshaper provinces.shp -simplify 20% -innerlines + name=lines -o format=geojson out/
+mapshaper provinces.shp \
+  -simplify 20% \
+  -innerlines + name=lines \
+  -o format=geojson out/
 ```
 
 When importing TopoJSON files, mapshaper treats each named object as a separate layer. The next example shows how to import a TopoJSON file containing an object named `states`, extract the feature for Hawaii and save it as a GeoJSON file. In this example, invoking `-filter` with `target=states` applies the filter command to the layer named `states`. Invoking `-o` with the option `target=states` tells mapshaper to export just the `states` layer. Without the `target=` option, mapshaper would export all of the layers from the original TopoJSON file as separate GeoJSON files.
 
 ```bash
-mapshaper usa.topojson -filter "STATE == 'HI'" target=states -o hawaii.json format=geojson target=states
+mapshaper usa.topojson \
+  -filter "STATE == 'HI'" target=states \
+  -o hawaii.json format=geojson target=states
 ```
 
 **More examples**
