@@ -1,3 +1,4 @@
+- [[Introduction to the Command Line Tool]]
 - [[Command Reference]]
 - [[Simplification Tips]]
 - [[Topology Issues]]
