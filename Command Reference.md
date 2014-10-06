@@ -1,74 +1,38 @@
-This documentation applies to version 0.2.6 of mapshaper's command line tool. Version 0.1.18 docs are [here](https://github.com/mbloch/mapshaper/wiki/v0.1-Command-Reference). Run `mapshaper -v` to check your version.
+This documentation applies to version 0.2.8 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
-## Introduction
+### Index of commands
 
-The `mapshaper` command line program is an alternative to GIS software for performing common map making tasks like simplifying polygons, editing attribute data, joining external data tables, dissolving, clipping and erasing polygon layers, and more. 
+**File I/O**
+[-i (input)](#-i-input)
+[-o (output)](#-o-output)
 
-Mapshaper can read and write Shapefile, GeoJSON and [TopoJSON](https://github.com/mbostock/topojson/wiki) files.
+**Editing**
+[-simplify](#-simplify)
+[-each](#-each)
+[-filter](#-filter)
+[-join](#-join)
+[-dissolve](#-dissolve)
+[-clip](#-dissolve)
+[-erase](#-erase)
+[-explode](#-explode)
+[-merge-layers](#-merge-layers)
+[-rename-layers](#-rename-layers)
+[-filter-fields](#-filter-fields)
+[-innerlines](#-innerlines)
+[-lines](#-lines)
+[-split](#-split)
+[-split-on-grid](#-split-on-grid)
+[-subdivide](#-subdivide)
 
-
-**Command line syntax**
-
-```
-mapshaper [-i] input-file(s) [input-options] [-command [command-options]] ...
-mapshaper -h [command]
-mapshaper -encodings|version
-```
-
-Starting with version 0.2.0, mapshaper accepts a sequence of processing commands. Each command consists of a command name preceded by `-` and followed by a list of options. The initial input command `-i` can be omitted.
-
-Options can take one of three forms:
-
-- Flags, shown below like this: `bbox` and used like this: `-o bbox`
-- Name/value pairs with `=` separator, shown like this: `format=` and used like this: `-o format=geojson`
-- Values, shown like this: `<percentage>` and used like this: `-simplify 10%`
-
-**Working with layers**
-
-Most of mapshaper's commands apply to layers of data features. A layer is a collection of features with the same geometry type and a consistent set of data properties (or no data properties). Mapshaper supports polygon, polyline and point layers. For all of these types, a single feature may contain one geometric shape, multiple shapes, or no shapes (i.e. null geometry).
-
-The simplest way to use mapshaper is to edit a single layer of features. For example, you can simplify a polygon dataset like this:
-
-```bash
-mapshaper counties.shp -simplify 20% -o counties2.shp
-```
-
-Version 0.2 adds support for working with multiple layers. The following example shows how to import a layer of province boundaries, create a second layer consisting of just the shared boundaries, simplify the geometry and save both layers as GeoJSON files. In this example, the `-innerlines` command is invoked with two options: `+`, which creates a new layer instead of replacing the target layer, and `name=lines`, which renames the new layer. The output is two files, `out/provinces.json` and `out/lines.json`.
-```bash
-mapshaper provinces.shp -simplify 20% -innerlines + name=lines -o format=geojson out/
-```
-
-When importing TopoJSON files, mapshaper treats each named object as a separate layer. The next example shows how to import a TopoJSON file containing an object named `states`, extract the feature for Hawaii and save it as a GeoJSON file. In this example, invoking `-filter` with `target=states` applies the filter command to the layer named `states`. Invoking `-o` with the option `target=states` tells mapshaper to export just the `states` layer. Without the `target=` option, mapshaper would export all of the layers from the original TopoJSON file as separate GeoJSON files.
-
-```bash
-mapshaper usa.topojson -filter "STATE == 'HI'" target=states -o hawaii.json format=geojson target=states
-```
-
-**More examples**
-
-You can perform complex transformations using a sequence of commands.
-
-Example: Generate a tract-level Shapefile of populated areas by aggregating census blocks with non-zero population.
-```bash
-mapshaper tabblock2010_36_pophu.shp \
-  -each "TRACT=BLOCKID10.substr(0,11)" \
-  -filter "POP10 > 0" \
-  -dissolve TRACT sum-fields=POP10 \
-  -o
-```
-
-Example: Starting with a county-level Shapefile, generate files for state and national boundaries.
-```bash
-mapshaper counties.shp \
-  -dissolve STATE_FIPS name=states \
-  -dissolve + name=usa \
-  -o 
-```
+**Information**
+[-info](#-info)
+[-encodings](#-encodings)
+[-version](#-version)
+[-verbose](#-verbose)
+[-help](#-help)
 
 
-## Command Reference
-
-##### Common options
+### Common options
 
 These options are used by multiple commands
 
@@ -79,7 +43,7 @@ These options are used by multiple commands
 `no-replace` `+` Retain the target layer(s) of a command instead of replacing with the output of the command. Use together with the `name=` option to assign a name to the new layer(s).
 
 
-### -i (input)
+## -i (input)
 
 Input one or more Shapefiles, GeoJSON files or TopoJSON files.
 
@@ -96,7 +60,7 @@ Mapshaper does not fully support M and Z type Shapefiles. The M and Z data is lo
 
 **Options**
 
-`<files>|-` File or files to input (space-separated list). Use `-` to import TopoJSON or GeoJSON from `/dev/stdin`.
+`<files>` File or files to input (space-separated list). Use `-` to import TopoJSON or GeoJSON from `/dev/stdin`.
 
 `merge-files` Merge features from multiple input files into as few layers as possible.
 
@@ -333,6 +297,20 @@ Merge layers with compatible geometry types and attribute fields.
 
 Options: `name=` `target=`
 
+### -rename-layers
+
+Assign new names to layers. If fewer names are given than there are layers, the last name in the list is repeated with numbers appended (e.g. layer1, layer2).
+
+`<name(s)>`  One or more layer names (comma-separated).
+
+`target=`  Rename a subset of all layers.
+
+```bash
+# Example: Create a TopoJSON file with sensible object names
+mapshaper ne_50m_rivers_lake_centerlines.shp ne_50m_land.shp \
+  -rename-layers water,land -o layers.topojson 
+```
+
 ### -filter-fields
 
 Filter and rename data fields. Takes the names of fields to retain in the output table as a comma-separated list. To rename a field from A to B, use the assignment operator: B=A.
@@ -408,6 +386,9 @@ Print information about the current state of your dataset. Useful for listing th
 mapshaper mystery_file.json -info
 ```
 
+### -encodings
+Print list of supported text encodings (for .dbf import).
+
 ### -version
 
 Print mapshaper version.
@@ -416,7 +397,7 @@ Print mapshaper version.
 
 Print verbose messages, including the time taken by each processing step.
 
-### -h (help)
+### -help
 
 Print usage tips and a list of commands.
 
