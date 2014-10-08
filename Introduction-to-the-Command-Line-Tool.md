@@ -3,33 +3,35 @@ The `mapshaper` command line program is an alternative to GIS software for perfo
 Mapshaper can read and write Shapefile, GeoJSON and [TopoJSON](https://github.com/mbostock/topojson/wiki) files.
 
 
-**Command line syntax**
+### Command line syntax ###
 
+Mapshaper accepts a sequence of processing commands. Each command consists of a command name prefixed with a hyphen and followed by a list of command options. (The initial input command name `-i` is optional.)
+
+Example
+```bash
+# Read a Shapefile, simplify using Douglas-Peucker, output as GeoJSON
+mapshaper -i provinces.shp -simplify dp 20% -o format=geojson out.json
 ```
-mapshaper [-i] input-file(s) [input-options] [-command [options]] ...
-mapshaper -h [command]
-mapshaper -encodings|version
-```
 
-Mapshaper accepts a sequence of processing commands. Each command consists of a command name preceded by `-` and followed by a list of options. The initial input command `-i` can be omitted.
+Command options can take one of three forms:
 
-Options can take one of three forms:
+  - Values, like `provinces.shp` and `20%` in the above example
 
-- Flags, shown in the [command reference](https://github.com/mbloch/mapshaper/wiki/Command-Reference) like this: `bbox` and used like this: `-o bbox`
-- Name/value pairs with `=` separator, shown like this: `format=` and used like this: `-o format=geojson`
-- Values, shown like this: `<percentage>` and used like this: `-simplify 10%`
+  - Flags, like `dp`
 
-**Working with layers**
+  - Name/value pairs, like `format=geojson`
+
+### Working with layers ###
 
 Most of mapshaper's commands apply to layers of data features. A layer is a collection of features with the same geometry type and a consistent set of data properties (or no data properties). Mapshaper supports polygon, polyline and point layers. For all of these types, a single feature may contain one geometric shape, multiple shapes, or no shapes (i.e. null geometry).
 
-The simplest way to use mapshaper is to edit a single layer of features. For example, you can simplify a polygon dataset like this:
+The simplest way to use mapshaper is to import a single layer of features, edit it, and save to a file:
 
 ```bash
-mapshaper counties.shp -simplify 20% -o counties2.shp
+mapshaper counties.shp -filter "$.isNull === false" -o counties_notnull.shp
 ```
 
-Version 0.2 adds support for working with multiple layers. The following example shows how to import a layer of province boundaries, create a second layer consisting of just the shared boundaries, simplify the geometry and save both layers as GeoJSON files. In this example, the `-innerlines` command is invoked with two options: `+`, which creates a new layer instead of replacing the target layer, and `name=lines`, which renames the new layer. The output is two files, `out/provinces.json` and `out/lines.json`.
+Version 0.2.0 introduced support for multiple layers. The following example shows how to import a layer of province boundaries, create a second layer consisting of just the shared boundaries, simplify the geometry and save both layers as GeoJSON files. In this example, the `-innerlines` command is invoked with two options: `+`, which creates a new layer instead of replacing the target layer, and `name=lines`, which renames the new layer. The output is two files, `out/provinces.json` and `out/lines.json`.
 ```bash
 mapshaper provinces.shp \
   -simplify 20% \
@@ -45,7 +47,8 @@ mapshaper usa.topojson \
   -o hawaii.json format=geojson target=states
 ```
 
-**More examples**
+
+### More examples ###
 
 You can perform complex transformations using a sequence of commands.
 
@@ -63,5 +66,5 @@ Example: Starting with a county-level Shapefile, generate files for state and na
 mapshaper counties.shp \
   -dissolve STATE_FIPS name=states \
   -dissolve + name=usa \
-  -o 
+  -o
 ```
