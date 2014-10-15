@@ -1,4 +1,4 @@
-This documentation applies to version 0.2.8 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.2.9 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ### Index of commands
 
@@ -97,27 +97,29 @@ If the `-o` command is omitted, mapshaper generates output using default options
 
 `format=shapefile|geojson|topojson` Specify output format. If the `format=` option is missing, Mapshaper tries to infer the format from the output filename. If no filename is given, Mapshaper uses the input format.
 
+`target=` Specify layer(s) to export (comma-separated list). Default is all layers.
+
 `force`  Let output files overwrite existing files if there is a name conflict, instead of renaming.
 
 `cut-table`  Detach attribute data from shapes and save as a JSON file.
 
 `drop-table`  Remove attribute data from output.
 
-`id-field=`  Specify a data field to use as the "id" property of GeoJSON features and TopoJSON geometries.
-
-`bbox`  Add bbox property to TopoJSON or GeoJSON output.
+`precision=`  Round all coordinates to a specified precision, e.g. `0.001`. Useful for reducing the size of GeoJSON files.
 
 `bbox-index`  Export a JSON file containing bounding boxes of each output layer.
 
-`precision=`     Round all coordinates to a specified precision, e.g. `0.001`. Useful for reducing the size of GeoJSON files.
+`id-field=`  (Topo/GeoJSON) Specify a data field to use as the "id" property of GeoJSON features and TopoJSON geometries.
 
-`quantization=`     Specify TopoJSON quantization as the maximum number of differentiable points along either dimension. Equivalent to the `--q1/--post-quantization` option of Mike Bostock's [topojson](https://github.com/mbostock/topojson/wiki/Command-Line-Reference#quantization) program. By default, mapshaper applies quantization equivalent to 0.02 of the average segment length.
+`bbox`  (Topo/GeoJSON) Add bbox property to the top-level object.
 
-`no-quantization`  Export TopoJSON without quantization. Coordinates are encoded at full precision instead of using lossy delta encoding.
+`quantization=`     (TopoJSON) Specify quantization as the maximum number of differentiable points along either dimension. Equivalent to the `--q1/--post-quantization` option of Mike Bostock's [topojson](https://github.com/mbostock/topojson/wiki/Command-Line-Reference#quantization) program. By default, mapshaper applies quantization equivalent to 0.02 of the average segment length.
 
-`topojson-precision=`	Set TopoJSON quantization as a fraction of the average segment length.
+`no-quantization`  (TopoJSON) Arc coordinates are encoded at full precision and without delta-encoding.
 
-Other options `target=`
+`presimplify` (TopoJSON) Add a threshold value to each arc vertex in the z position (i.e. [x, y, z]). Useful for dynamically simplifying paths using vertex filtering. Given W as the width of the map viewport in pixels, S as the ratio of content width to viewport width, and pz as the presimplify value of a point, the following expression tests if the point should be excluded from the output path: `pz > 0 && pz < 10000 / (W * S)`.
+
+`topojson-precision=`	(TopoJSON) Set quantization as a fraction of the average segment length.
 
 **Example:**   Convert all the Shapefiles in one directory into GeoJSON files in a different directory.
 
@@ -261,7 +263,7 @@ mapshaper counties.shp -dissolve STATE -o states.shp
 
 ### -clip
 
-(Experimental) Use the polygons in the clip layer to clip polygons in the target layer(s). Takes the filename or layer id of the clip polygons.
+(Experimental) Use the polygons in the clip layer to clip polygons, polylines or points in the target layer(s). Takes the filename or layer id of the clip polygons.
 
 `<file|layer>` File or layer containing clip polygons
 
@@ -274,7 +276,7 @@ mapshaper usa_counties.shp -clip land-area.shp -o
 
 ### -erase
 
-(Experimental) Use the polygons in the erase layer to erase polygons in the target layer(s). Takes the filename or layer id of the erase polygons.
+(Experimental) Use the polygons in the erase layer to erase polygons, polylines or points in the target layer(s). Takes the filename or layer id of the erase polygons.
 
 `<file|layer>` File or layer containing erase polygons
 
@@ -373,8 +375,10 @@ Options: `<expression>` `target=`
 **Example:**
 ```bash
 # Aggregate census tracts into groups of less than 1,000,000 population and less than 100 sq km in area.
-mapshaper -subdivide "sum('POPULATION') >= 1000000 && sum('$.area') > 1e8" \
--dissolve sum-fields=POPULATION -o merge-layers tract_groups.shp -i census_tracts.shp
+mapshaper tracts.shp
+  -subdivide "sum('POPULATION') >= 1000000 && sum('$.area') > 1e8" \
+  -dissolve sum-fields=POPULATION
+  -o merge-layers tract_groups.shp -i census_tracts.shp
 ```
 
 ### -info
