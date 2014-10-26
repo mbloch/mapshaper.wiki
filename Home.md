@@ -3,4 +3,4 @@
 - [[Web Interface]]
 - [[Simplification Tips]]
 - [[Topology Issues]]
-- [[Using mapshaper programmatically]]
+- [[Using Mapshaper Programmatically]]
