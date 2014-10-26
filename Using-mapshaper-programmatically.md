@@ -48,7 +48,7 @@ Datasets are groups of one or more layers containing arc references to a single 
 
 * `layers` An array of layer objects (see below)
 * `arcs` (optional) ArcCollection type containing paths for all of the polygon and polygon layers in the dataset
-* `info` (optional) Metadata about the layer, collected on file import
+* `info` (optional) Metadata about the dataset, collected on file import
 
 **layer**
 
