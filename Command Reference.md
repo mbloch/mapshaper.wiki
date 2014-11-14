@@ -1,4 +1,4 @@
-This documentation applies to version 0.2.9 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.2.12 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ### Index of commands
 
@@ -8,18 +8,23 @@ This documentation applies to version 0.2.9 of mapshaper's command line program.
 
 **Editing**
 [-simplify](#-simplify)
-[-each](#-each)
-[-filter](#-filter)
-[-join](#-join)
 [-dissolve](#-dissolve)
-[-clip](#-dissolve)
+[-dissolve2](#-dissolve2)
+[-clip](#-clip)
 [-erase](#-erase)
 [-explode](#-explode)
-[-merge-layers](#-merge-layers)
-[-rename-layers](#-rename-layers)
-[-filter-fields](#-filter-fields)
 [-innerlines](#-innerlines)
 [-lines](#-lines)
+[-points](#-points)
+
+[-join](#-join)
+[-each](#-each)
+[-filter](#-filter)
+[-filter-islands](#-filter-islands)
+[-filter-fields](#-filter-fields)
+
+[-rename-layers](#-rename-layers)
+[-merge-layers](#-merge-layers)
 [-split](#-split)
 [-split-on-grid](#-split-on-grid)
 [-subdivide](#-subdivide)
@@ -62,7 +67,7 @@ Mapshaper does not fully support M and Z type Shapefiles. The M and Z data is lo
 
 `<files>` File or files to input (space-separated list). Use `-` to import TopoJSON or GeoJSON from `/dev/stdin`.
 
-`merge-files` Merge features from multiple input files into as few layers as possible.
+`merge-files` (Deprecated) Merge features from multiple input files into as few layers as possible. Preferred method: import files to separate layers using `-i combine-files`, then use the `-merge-layers` command to merge layers. 
 
 `combine-files` Import multiple files to separate layers with shared topology. Useful for generating a single TopoJSON file containing multiple geometry objects.
 
@@ -109,9 +114,11 @@ If the `-o` command is omitted, mapshaper generates output using default options
 
 `bbox-index`  Export a JSON file containing bounding boxes of each output layer.
 
-`id-field=`  (Topo/GeoJSON) Specify a data field to use as the "id" property of GeoJSON features and TopoJSON geometries.
-
 `bbox`  (Topo/GeoJSON) Add bbox property to the top-level object.
+
+`pretty`  (Topo/GeoJSON) Format output for readability.
+
+`id-field=`  (Topo/GeoJSON) Specify a data field to use as the "id" property of GeoJSON features and TopoJSON geometries.
 
 `quantization=`     (TopoJSON) Specify quantization as the maximum number of differentiable points along either dimension. Equivalent to the `--q1/--post-quantization` option of Mike Bostock's [topojson](https://github.com/mbostock/topojson/wiki/Command-Line-Reference#quantization) program. By default, mapshaper applies quantization equivalent to 0.02 of the average segment length.
 
@@ -164,9 +171,137 @@ mapshaper counties.shp -simplify 10% -o
 mapshaper states.shp -simplify dp interval=100 -o simplified/
 ```
 
+
+### -dissolve
+
+Aggregate shapes in a polygon layer using a data field, or aggregate all shapes if no field is given. Able to erase boundaries between adjacent polygons, but not overlapping polygons.
+
+`<field>`  Name of a data field to dissolve on.
+
+`sum-fields=` Fields to sum when dissolving (comma-sep. list).
+          
+`copy-fields=`  Fields to copy when dissolving (comma-sep. list). Copies values from the first feature in each group of dissolved features.
+
+Other options: `name=` `+` `target=`
+
+```bash
+# Example: Aggregate county polygons to states.
+mapshaper counties.shp -dissolve STATE -o states.shp
+```
+
+
+### -dissolve2
+
+(Experimental) Similar to `-dissolve`, but able to dissolve overlapping polygons as well as adjacent polygons.
+
+Options: `<field>` `sum-fields=` `copy-fields=` `name=` `+` `target=`
+
+
+### -clip
+
+(Experimental) Use the polygons in the clip layer to clip polygons, polylines or points in the target layer(s). Takes the filename or layer id of the clip polygons.
+
+`<file|layer>` File or layer containing clip polygons
+
+Other options: [`name` `+` `target` ](#common-options)
+
+```bash
+# Example: Clip a polygon layer using another polygon layer.
+mapshaper usa_counties.shp -clip land-area.shp -o
+```
+
+
+### -erase
+
+(Experimental) Use the polygons in the erase layer to erase polygons, polylines or points in the target layer(s). Takes the filename or layer id of the erase polygons.
+
+`<file|layer>` File or layer containing erase polygons
+
+Other options: [`name` `+` `target` ](#common-options)
+
+```bash
+# Example: Erase a polygon layer using another polygon layer.
+mapshaper usa_counties.shp -erase lakes.shp -o
+```
+
+
+### -explode
+
+Divide each multi-part feature into several single-part features.
+
+Options: `target=`
+
+
+### -innerlines
+
+Create a polyline layer consisting of shared boundaries with no attribute data.
+
+Options: `name=` `+` `target=`
+
+```bash
+# Example: Extract the boundary between two states.
+mapshaper states.shp -filter 'STATE=="OR" || STATE=="WA"' -innerlines -o
+```
+
+### -lines
+
+Convert polygons to topological boundaries. With no argument, external (unshared) boundaries are attributed as TYPE 0 and internal (shared) boundaries are TYPE 1. Giving a field name adds an intermediate level of hierarchy at TYPE 1, with the lowest-level internal boundaries set to TYPE 2. Giving a comma-sep. list of fields adds additional levels of hierarchy.
+
+`<field(s)>` (Optional) comma-separeated list of attribute fields.
+
+Other options: `name=` `+` `target=`
+
+```bash
+# Example: Classify national, state and county boundaries.
+mapshaper counties.shp -lines STATE_FIPS -o boundaries.shp
+```
+
+### -points
+
+Create a point layer using coordinates in a data table.
+
+`x=` Name of field containing x coordinate values.
+
+`y=` Name of field containing y coordinate values.
+
+Other options: `name=` `+` `target=`
+
+```bash
+# Example: Create a point layer containing centroids from a polygon layer
+mapshaper counties.shp -each 'cx=$.centroidX, cy=$.centroidY' -points x=cx y=cy -o centroids.shp
+```
+
+
+### -join
+
+Join attribute data from a .dbf file or comma, tab or pipe-delimited text file.
+
+Mapshaper tries to identify numerical columns in delimited text files and automatically convert the data from strings to numbers. Adding a `:str` suffix to a field name prevents string-to-number conversion. This is useful for FIPS codes, postal codes and such.
+
+`<file>`  File containing data records.
+
+`keys=`  Names of two fields to use as join keys, separated by a comma. The key field from the destination table is followed by the key field from the source table.
+
+`fields=`  Optional comma-separated list of fields to copy from the external table. If `fields=` option is absent, all fields except the key field are copied.
+
+`where=`  Use a JS expression to filter records from the source table.
+
+Other options: `encoding=` `target=`
+
+**Example**
+
+Copy data from a csv file to the attribute table of a Shapefile by matching values from the *STATE_FIPS* field of the Shapefile and the *FIPS* field of the csv file. (The ':str' suffix prevents FIPS codes from being converted to numbers.)
+
+```bash
+mapshaper states.shp -join demographics.txt keys=STATE_FIPS,FIPS:str
+```
+
+
 ### -each
 
 Apply a JavaScript expression to each feature in a layer. Data properties are available as local variables. Additional feature-level properties are available as read-only properties of the `$` object.
+
+**Tip:** Enclose JS expressions in single quotes (not double quotes), to avoid shell expansion of certain characters.
 
 Options:`<expression>` `target=`
 
@@ -198,106 +333,56 @@ Note: Geometric properties are calculated using planar geometry, except for the 
 
 ```bash
 # Create two fields
-mapshaper counties.shp -each "STATE_FIPS=COUNTY_FIPS.substr(0, 2), AREA=$.area"
+mapshaper counties.shp -each 'STATE_FIPS=COUNTY_FIPS.substr(0, 2), AREA=$.area'
 
 # Delete two fields
-mapshaper states.shp -each "delete STATE_NAME, delete GEOID"
+mapshaper states.shp -each 'delete STATE_NAME, delete GEOID'
 
 # Rename a field
-mapshaper states.shp -each "STATE_NAME=NAME, delete NAME"
+mapshaper states.shp -each 'STATE_NAME=NAME, delete NAME'
 
 # Print the value of a field to the console
-mapshaper states.shp -each "console.log(NAME)"
+mapshaper states.shp -each 'console.log(NAME)'
 
 # Assign a new data record to each feature
-mapshaper states.shp -each "$.properties = {FID: $.id}"
+mapshaper states.shp -each '$.properties = {FID: $.id}'
 ```
+
 
 ### -filter
 
-Apply a boolean JavaScript expression to each feature, removing features that evaluate to false. Uses the same execution environment as [`-each`](#-each).
+Delete features or parts of features. Options may be used in combination.
 
-Options: `<expression>` `target=`
+`<expression>` Apply a boolean JavaScript expression to each feature, removing features that evaluate to false. Uses the same execution environment as [`-each`](#-each).
 
-  
-### -join
+`remove-empty` Delete features with null geometry.
 
-Join attribute data from a .dbf file or comma, tab or pipe-delimited text file.
+[`target`](#common-options)
 
-Mapshaper tries to identify numerical columns in delimited text files and automatically convert the data from strings to numbers. Adding a `:str` suffix to a field name prevents string-to-number conversion. This is useful for FIPS codes, postal codes and such.
 
-`<file>`  File containing data records.
+### -filter-islands
 
-`keys=`	 Names of two fields to use as join keys, separated by a comma. The key field from the destination table is followed by the key field from the source table.
+Remove small detached polygon rings (islands).
 
-`fields=`	 Optional comma-separated list of fields to copy from the external table. If `fields=` option is absent, all fields except the key field are copied.
+`min-area=` Remove low-area islands.
 
-`where=`  Use a JS expression to filter records from the source table.
+`min-vertices=` Remove low-vertex-count islands.
 
-Other options: `encoding=` `target=`
+`remove-empty` Delete features with null geometry.
 
-**Example**
+[`target`](#common-options)
 
-Copy data from a csv file to the attribute table of a Shapefile by matching values from the *STATE_FIPS* field of the Shapefile and the *FIPS* field of the csv file. (The ':str' suffix prevents FIPS codes from being converted to numbers.)
 
-```bash
-mapshaper states.shp -join demographics.txt keys=STATE_FIPS,FIPS:str
-```
+### -filter-fields
 
-### -dissolve
+Filter and rename data fields. Takes the names of fields to retain in the output table as a comma-separated list. To rename a field from A to B, use the assignment operator: B=A.
 
-Aggregate shapes in a polygon layer using a data field, or aggregate all shapes if no field is given.
-
-`<field>`  Name of a data field to dissolve on.
-
-`sum-fields=`	Fields to sum when dissolving (comma-sep. list).
-          
-`copy-fields=`	Fields to copy when dissolving (comma-sep. list). Copies values from the first feature in each group of dissolved features.
-
-Other options: `name=` `+` `target=`
+Options: `<field(s)>` `target=`
 
 ```bash
-# Example: Aggregate county polygons to states.
-mapshaper counties.shp -dissolve STATE -o states.shp
+# Example: Retain two fields, rename one from STATE_FIPS to FIPS
+mapshaper states.shp -filter-fields FID,FIPS=STATE_FIPS
 ```
-
-### -clip
-
-(Experimental) Use the polygons in the clip layer to clip polygons, polylines or points in the target layer(s). Takes the filename or layer id of the clip polygons.
-
-`<file|layer>` File or layer containing clip polygons
-
-Other options: [`name` `+` `target` ](#common-options)
-
-```bash
-# Example: Clip a polygon layer using another polygon layer.
-mapshaper usa_counties.shp -clip land-area.shp -o
-```
-
-### -erase
-
-(Experimental) Use the polygons in the erase layer to erase polygons, polylines or points in the target layer(s). Takes the filename or layer id of the erase polygons.
-
-`<file|layer>` File or layer containing erase polygons
-
-Other options: [`name` `+` `target` ](#common-options)
-
-```bash
-# Example: Erase a polygon layer using another polygon layer.
-mapshaper usa_counties.shp -erase lakes.shp -o
-```
-
-### -explode
-
-Divide each multi-part feature into several single-part features.
-
-Options: `target=`
-
-### -merge-layers
-
-Merge layers with compatible geometry types and attribute fields.
-
-Options: `name=` `target=`
 
 ### -rename-layers
 
@@ -313,40 +398,14 @@ mapshaper ne_50m_rivers_lake_centerlines.shp ne_50m_land.shp \
   -rename-layers water,land -o layers.topojson 
 ```
 
-### -filter-fields
 
-Filter and rename data fields. Takes the names of fields to retain in the output table as a comma-separated list. To rename a field from A to B, use the assignment operator: B=A.
+### -merge-layers
 
-Options: `<field(s)>` `target=`
+Merge layers with compatible geometry types and attribute fields.
 
-```bash
-# Example: Retain two fields, rename one from STATE_FIPS to FIPS
-mapshaper states.shp -filter-fields FID,FIPS=STATE_FIPS
-```
+Options: `name=` `target=`
 
-### -innerlines
 
-Create a polyline layer consisting of shared boundaries with no attribute data.
-
-Options: `name=` `+` `target=`
-
-```bash
-# Example: Extract the boundary between two states.
-mapshaper states.shp -filter "STATE=='OR' || STATE=='WA'" -innerlines -o
-```
-
-### -lines
-
-Convert polygons to topological boundaries. With no argument, external (unshared) boundaries are attributed as TYPE 0 and internal (shared) boundaries are TYPE 1. Giving a field name adds an intermediate level of hierarchy at TYPE 1, with the lowest-level internal boundaries set to TYPE 2. Giving a comma-sep. list of fields adds additional levels of hierarchy.
-
-`<field(s)>` (Optional) comma-separeated list of attribute fields.
-
-Other options: `name=` `+` `target=`
-
-```bash
-# Example: Classify national, state and county boundaries.
-mapshaper counties.shp -lines STATE_FIPS -o boundaries.shp
-```
 
 ### -split
 
