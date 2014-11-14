@@ -117,7 +117,7 @@ If the `-o` command is omitted, mapshaper generates output using default options
 
 `bbox`  (Topo/GeoJSON) Add bbox property to the top-level object.
 
-`prettfiy`  (Topo/GeoJSON) Format output for readability.
+`prettify`  (Topo/GeoJSON) Format output for readability.
 
 `id-field=`  (Topo/GeoJSON) Specify a data field to use as the "id" property of GeoJSON features and TopoJSON geometries.
 
