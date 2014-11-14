@@ -3,10 +3,12 @@ This documentation applies to version 0.2.12 of mapshaper's command line program
 ### Index of commands
 
 **File I/O**
+
 [-i (input)](#-i-input)
 [-o (output)](#-o-output)
 
 **Editing**
+
 [-simplify](#-simplify)
 [-dissolve](#-dissolve)
 [-dissolve2](#-dissolve2)
@@ -16,13 +18,11 @@ This documentation applies to version 0.2.12 of mapshaper's command line program
 [-innerlines](#-innerlines)
 [-lines](#-lines)
 [-points](#-points)
-
 [-join](#-join)
 [-each](#-each)
 [-filter](#-filter)
 [-filter-islands](#-filter-islands)
 [-filter-fields](#-filter-fields)
-
 [-rename-layers](#-rename-layers)
 [-merge-layers](#-merge-layers)
 [-split](#-split)
@@ -30,6 +30,7 @@ This documentation applies to version 0.2.12 of mapshaper's command line program
 [-subdivide](#-subdivide)
 
 **Information**
+
 [-info](#-info)
 [-encodings](#-encodings)
 [-version](#-version)
