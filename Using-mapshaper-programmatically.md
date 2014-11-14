@@ -1,4 +1,4 @@
-This page is for developers who want to use mapshaper's geoprocessing functions in their own Node applications. Updated for version 0.2.11
+This page is for developers who want to use mapshaper's geoprocessing functions in their own Node applications. Updated for version 0.2.12
 
 ### Option one: use make (or equivalent)
 
@@ -32,7 +32,7 @@ mapshaper.**applyCommands**(*commands*, *json*, *done*)
 * *json* A TopoJSON or GeoJSON dataset as object or string
 * *done* A Node-style callback: function(Error, data)
 
-Similar to runCommands(), but receives and returns data in JSON format. The `data` parameter of the *done* callback is an array of outputs in either TopoJSON or GeoJSON format, depending on the input format and whether a `-o format=` command is present in the *commands* string.
+Similar to runCommands(), but receives and returns data in GeoJSON or TopoJSON format. The `data` parameter of the *done* callback is either a single Geo/TopoJSON object or an array of objects. The output format matches the input format, unless overridden by `-o format=`.
 
 ### Option four: call individual functions for each command
 
