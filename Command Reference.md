@@ -1,4 +1,4 @@
-This documentation applies to version 0.2.12 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.2.13 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ### Index of commands
 
@@ -20,6 +20,7 @@ This documentation applies to version 0.2.12 of mapshaper's command line program
 [-points](#-points)
 [-join](#-join)
 [-each](#-each)
+[-sort](#-sort)
 [-filter](#-filter)
 [-filter-islands](#-filter-islands)
 [-filter-fields](#-filter-fields)
@@ -31,6 +32,7 @@ This documentation applies to version 0.2.12 of mapshaper's command line program
 
 **Information**
 
+[-calc](#-calc)
 [-info](#-info)
 [-encodings](#-encodings)
 [-version](#-version)
@@ -119,7 +121,7 @@ If the `-o` command is omitted, mapshaper generates output using default options
 
 `prettify`  (Topo/GeoJSON) Format output for readability.
 
-`id-field=`  (Topo/GeoJSON) Specify a data field to use as the "id" property of GeoJSON features and TopoJSON geometries.
+`id-field=`  (Topo/GeoJSON) Specify one or more data fields to use as the "id" property of GeoJSON features and TopoJSON geometries (comma-separated list). When exporting multiple layers to a TopoJSON file, you can pass a list of field names. The first listed name that is present in a layer's attribute table will be used as the id field for that layer.
 
 `quantization=`     (TopoJSON) Specify quantization as the maximum number of differentiable points along either dimension. Equivalent to the `--q1/--post-quantization` option of Mike Bostock's [topojson](https://github.com/mbostock/topojson/wiki/Command-Line-Reference#quantization) program. By default, mapshaper applies quantization equivalent to 0.02 of the average segment length.
 
@@ -259,17 +261,24 @@ mapshaper counties.shp -lines STATE_FIPS -o boundaries.shp
 
 ### -points
 
-Create a point layer using coordinates in a data table.
+Create a point layer either from polygon geometry or from values in the attribute table.
 
 `x=` Name of field containing x coordinate values.
 
 `y=` Name of field containing y coordinate values.
 
+`centroid` Create points at the centroid of the largest ring of each polygon feature. Point placement is currrently not affected by holes.
+
+`inner` Create points in the interior of the largest ring of each polygon feature. Inner points are located away from polygon boundaries.
+
 Other options: `name=` `+` `target=`
 
 ```bash
-# Example: Create a point layer containing centroids from a polygon layer
-mapshaper counties.shp -each 'cx=$.centroidX, cy=$.centroidY' -points x=cx y=cy -o centroids.shp
+# Example: Create points in the interior of each polygon 
+mapshaper counties.shp -points inner -o points.shp
+
+# Example: Create points in the interior of each polygon (alternate method) 
+mapshaper counties.shp -each 'cx=$.innerX, cy=$.innerY' -points x=cx y=cy -o points.shp
 ```
 
 
@@ -302,7 +311,7 @@ mapshaper states.shp -join demographics.txt keys=STATE_FIPS,FIPS:str
 
 Apply a JavaScript expression to each feature in a layer. Data properties are available as local variables. Additional feature-level properties are available as read-only properties of the `$` object.
 
-**Tip:** Enclose JS expressions in single quotes (not double quotes), to avoid shell expansion of certain characters.
+**Tip:** Enclose JS expressions in single quotes (not double quotes), to avoid shell expansion of '!' and other characters.
 
 Options:`<expression>` `target=`
 
@@ -318,8 +327,10 @@ Point layers
 Polygon layers
 - `$.area` Area of polygon feature, after any simplification is applied
 - `$.originalArea` Area of polygon feature without simplification
-- `$.centroidX` X-coord of centroid (uses largest part of multipart features)
+- `$.centroidX` X-coord of centroid
 - `$.centroidY` Y-coord of centroid
+- `$.innerX` X-coord of an interior point (for anchoring symbols or labels)
+- `$.innerY` Y-coord of an interior point
 
 Polygon and polyline layers
 - `$.partCount` 1 for single-part features, >1 for multi-part features, 0 for null features
@@ -328,7 +339,9 @@ Polygon and polyline layers
 - `$.width` Width of bounding box
 - `$.height` Height of bounding box
 
-Note: Geometric properties are calculated using planar geometry, except for the area of unprojected polygons, which is calculated using spherical geometry in units of square meters.
+**\*** Centroids are calculated for the largest ring of multi-part polygons, and do not account for holes.
+
+**Note:** Geometric properties are calculated using planar geometry, except for the area of unprojected polygons, which is calculated using spherical geometry in units of square meters.
 
 **Examples**
 
@@ -349,14 +362,26 @@ mapshaper states.shp -each 'console.log(NAME)'
 mapshaper states.shp -each '$.properties = {FID: $.id}'
 ```
 
+### -sort
+
+Sort features in a data layer using a JavaScript expression.
+
+`<expression>` Apply a JavaScript expression to each feature, using the resulting values for sorting the features. Uses the same execution environment as [`-each`](#-each).
+
+`ascending` Sort in ascending order (this is the default).
+
+`descending` Sort in descending order.
+
+[`target`](#common-options)
+
 
 ### -filter
 
-Delete features or parts of features. Options may be used in combination.
+Apply a boolean JavaScript expression to each feature, removing features that evaluate to false.
 
-`<expression>` Apply a boolean JavaScript expression to each feature, removing features that evaluate to false. Uses the same execution environment as [`-each`](#-each).
+`<expression>`  JS expression. Uses the same execution environment as [`-each`](#-each).
 
-`remove-empty` Delete features with null geometry.
+`remove-empty` Delete features with null geometry. May be used by itself or in combination with an `<expression>`.
 
 [`target`](#common-options)
 
@@ -439,6 +464,38 @@ mapshaper tracts.shp
   -subdivide "sum('POPULATION') >= 1000000 && sum('$.area') > 1e8" \
   -dissolve sum-fields=POPULATION
   -o merge-layers tract_groups.shp -i census_tracts.shp
+```
+
+### -calc
+
+Calculate basic descriptive statistics on a data table and display the results, using a JavaScript expression. `-calc` expressions follow the same rules as [`-each`](#-each) expressions. The following functions are implemented: 
+
+* `count()`
+* `sum()`
+* `average()`
+* `median()`
+* `min()`
+* `max()`
+
+These functions are also available as members of the `_` object, in case they are hidden by data properties with the same name.
+
+**Options**
+
+`<expression>` JS expression containing calls to one or more `-calc` functions.
+
+`where=`  Perform calculations on a subset of features, using a JS expression as a filter (similar to [`-filter`](#-filter) command).
+
+`target`
+
+**Examples**
+
+```bash
+# Calculate the sum of a data field
+mapshaper ny-census-blocks.shp -calc 'sum(POPULATION)'
+
+# Count census blocks in NY with zero population
+mapshaper ny-census-blocks.shp -calc 'count()' where='POPULATION == 0'
+
 ```
 
 ### -info
