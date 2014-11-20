@@ -1,34 +1,102 @@
-The `mapshaper` command line program is an alternative to GIS software for performing common map making tasks like simplifying polygons, editing attribute data, joining external data tables, dissolving, clipping and erasing polygon layers, and more. 
-
-Mapshaper can read and write Shapefile, GeoJSON and [TopoJSON](https://github.com/mbostock/topojson/wiki) files.
+## Some useful commands, with examples
 
 
-### Command line syntax ###
-
-Mapshaper accepts a sequence of processing commands. Each command consists of a command name prefixed with a hyphen and followed by a list of command options. (The initial input command name `-i` is optional.)
-
-Example
+##### Get help using mapshaper
 ```bash
-# Read a Shapefile, simplify using Douglas-Peucker, output as GeoJSON
-mapshaper -i provinces.shp -simplify dp 20% -o format=geojson out.json
+# List all the available commands
+mapshaper -help
+
+# See the options for one command
+mapshaper -help simplify
 ```
 
-Command options can take one of three forms:
+##### Get information about a dataset
+```bash
+# Summarize a dataset and list attribute fields
+mapshaper mystery_data.json -info
 
-  - Values, like `provinces.shp` and `20%` in the above example
+# Calculate some statistics about attribute data
+# (POPULATION and INCOME are names of attribute fields)
+mapshaper provinces.shp -calc 'sum(POPULATION), min(INCOME), max(INCOME), count()'
+```
 
-  - Flags, like `dp`
+##### Convert between Shapefile, GeoJSON and TopoJSON formats
+```bash
+# Convert all the Shapefiles in a directory into GeoJSON.
+mapshaper *.shp -o format=geojson
+```
 
-  - Name/value pairs, like `format=geojson`
+##### Simplify a polygon layer (works for polylines too)
+```bash
+# Retain 10% of removable vertices
+mapshaper counties.shp -simplify 10% -o
+```
 
-### Working with layers ###
+##### Clip a layer of polygons, lines or points using polygons in a second layer
 
-Most of mapshaper's commands apply to layers of data features. A layer is a collection of features with the same geometry type and a consistent set of data properties (or no data properties). Mapshaper supports polygon, polyline and point layers. For all of these types, a single feature may contain one geometric shape, multiple shapes, or no shapes (i.e. null geometry).
+```bash
+mapshaper states.shp -clip land_area.shp -o clipped.shp
+```
+
+##### Erase parts of a polygon, line or point layer using a second polygon layer
+
+```bash
+mapshaper land_areas.shp -erase water_bodies.shp -o erased.shp
+```
+
+##### Aggregate polygons by dissolving edges
+```bash
+# Dissolve polygons in a feature layer into a single polygon
+mapshaper states.shp -dissolve -o country.shp
+
+# Generate state-level polygons by dissolving a layer of counties
+# (STATE_FIPS, POPULATION and STATE_NAME are attribute field names)
+mapshaper counties.shp -dissolve STATE_FIPS copy-fields=STATE_NAME sum-fields=POPULATION -o states.shp
+```
+
+##### Join an external data table to a feature layer
+```bash
+# Join a csv table to a Shapefile
+# Tip: the :str suffix prevents FIPS field from being converted to numbers
+mapshaper states.shp -join demographics.csv keys=STATE_FIPS,FIPS:str -o joined.shp
+
+# Join the dbf table from one Shapefile to another Shapefile
+mapshaper states.shp -join states2.dbf keys=STATE,STATE -o joined.shp
+```
+
+##### Edit the attribute table
+```bash
+# Add data fields using a JavaScript expression.
+mapshaper counties.shp -each "STATE_FIPS=CNTY_FIPS.substr(0, 2), AREA=$.area"
+```
+
+##### Use a sequence of commands
+```bash
+# Generate a tract-level Shapefile of populated areas by dissolving census blocks with non-zero population.
+mapshaper tabblock2010_36_pophu.shp \
+  -each 'TRACT=BLOCKID10.substr(0,11)' \
+  -filter 'POP10 > 0' \
+  -dissolve TRACT sum-fields=POP10 \
+  -o
+```
+
+```bash
+# From a county-level Shapefile, generate files for state and national boundaries.
+mapshaper counties.shp \
+  -dissolve STATE_FIPS name=states \
+  -dissolve + name=usa \
+  -o
+```
+
+
+## Working with layers
+
+Most of mapshaper's commands apply to layers of data features. A layer is a collection of features with the same geometry type and a consistent set of data properties (or no data properties). Mapshaper supports polygon, polyline and point layers. For all of these types, a single feature may contain one geometric shape, multiple shapes, or no shapes (i.e. null/empty geometry).
 
 The simplest way to use mapshaper is to import a single layer of features, edit it, and save to a file:
 
 ```bash
-mapshaper counties.shp -filter "$.isNull === false" -o counties_notnull.shp
+mapshaper counties.shp -filter '$.isNull === false' -o counties_notnull.shp
 ```
 
 Version 0.2.0 introduced support for multiple layers. The following example shows how to import a layer of province boundaries, create a second layer consisting of just the shared boundaries, simplify the geometry and save both layers as GeoJSON files. In this example, the `-innerlines` command is invoked with two options: `+`, which creates a new layer instead of replacing the target layer, and `name=lines`, which renames the new layer. The output is two files, `out/provinces.json` and `out/lines.json`.
@@ -43,28 +111,6 @@ When importing TopoJSON files, mapshaper treats each named object as a separate 
 
 ```bash
 mapshaper usa.topojson \
-  -filter "STATE == 'HI'" target=states \
+  -filter 'STATE == "HI"' target=states \
   -o hawaii.json format=geojson target=states
-```
-
-
-### More examples ###
-
-You can perform complex transformations using a sequence of commands.
-
-Example: Generate a tract-level Shapefile of populated areas by aggregating census blocks with non-zero population.
-```bash
-mapshaper tabblock2010_36_pophu.shp \
-  -each "TRACT=BLOCKID10.substr(0,11)" \
-  -filter "POP10 > 0" \
-  -dissolve TRACT sum-fields=POP10 \
-  -o
-```
-
-Example: Starting with a county-level Shapefile, generate files for state and national boundaries.
-```bash
-mapshaper counties.shp \
-  -dissolve STATE_FIPS name=states \
-  -dissolve + name=usa \
-  -o
 ```
