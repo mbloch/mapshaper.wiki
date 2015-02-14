@@ -1,4 +1,22 @@
-This documentation applies to version 0.2.13 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.2.16 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+
+
+### Command line syntax
+
+Mapshaper takes a list of commands and runs them in sequence. A command consists of the name of a command, prefixed by a hyphen, followed by options for the command. The initial import command `-i` can be omitted. Example:
+
+```bash
+# Read a Shapefile, simplify using Douglas-Peucker, output as GeoJSON
+mapshaper -i provinces.shp -simplify dp 20% -o format=geojson out.json
+```
+
+Command options can take three forms:
+
+  - Values, like `provinces.shp` and `20%` in the above example
+
+  - Flags, like `dp`
+
+  - Name/value pairs, like `format=geojson`
 
 ### Index of commands
 
@@ -131,7 +149,7 @@ If the `-o` command is omitted, mapshaper generates output using default options
 
 `topojson-precision=`	(TopoJSON) Set quantization as a fraction of the average segment length.
 
-**Example:**   Convert all the Shapefiles in one directory into GeoJSON files in a different directory.
+**Example**   Convert all the Shapefiles in one directory into GeoJSON files in a different directory.
 
 ```bash
 mapshaper shapefiles/*.shp -o output/ format=geojson
@@ -262,7 +280,7 @@ mapshaper counties.shp -lines STATE_FIPS -o boundaries.shp
 ### -points
 
 Create a point layer either from polygon geometry or from values in the attribute table.
-
+d
 `x=` Name of field containing x coordinate values.
 
 `y=` Name of field containing y coordinate values.
@@ -419,19 +437,25 @@ Assign new names to layers. If fewer names are given than there are layers, the 
 `target=`  Rename a subset of all layers.
 
 ```bash
-# Example: Create a TopoJSON file with sensible object names
-mapshaper ne_50m_rivers_lake_centerlines.shp ne_50m_land.shp \
+# Example: Create a TopoJSON file with sensible object names.
+mapshaper ne_50m_rivers_lake_centerlines.shp ne_50m_land.shp combine-files \
   -rename-layers water,land -o layers.topojson 
 ```
 
 
 ### -merge-layers
 
-Merge layers with compatible geometry types and attribute fields.
+Merge features from several layers into a single layer. Layers can only be merged if they have compatible geometry types and attribute fields.
 
 Options: `name=` `target=`
 
-
+```bash
+# Example: Combine features from several Shapefiles into a single Shapefile.
+# -i combine-files is used because files are processed separately by default.
+mapshaper -i OR.shp WA.shp CA.shp AK.shp combine-files \
+	-merge-layers \
+	-o pacific_states.shp
+```
 
 ### -split
 
@@ -457,7 +481,7 @@ Subdivide expressions can call several functions that operate on a group of feat
 
 Options: `<expression>` `target=`
 
-**Example:**
+**Example**
 ```bash
 # Aggregate census tracts into groups of less than 1,000,000 population and less than 100 sq km in area.
 mapshaper tracts.shp
@@ -494,13 +518,13 @@ These functions are also available as members of the `_` object, in case they ar
 mapshaper ny-census-blocks.shp -calc 'sum(POPULATION)'
 
 # Count census blocks in NY with zero population
-mapshaper ny-census-blocks.shp -calc 'count()' where='POPULATION == 0'
+mapshaper ny-census-blocks.shp -calc '_.count()' where='POPULATION == 0'
 
 ```
 
 ### -info
 
-Print information about the current state of your dataset. Useful for listing the field names of an attribute table.
+Print information about a dataset. Useful for seeing the fields in a layer's attribute data table. Also useful for summarizing the result of a series of commands.
 
 ```bash
 # Example: Get information about an unknown GeoJSON or TopoJSON dataset
