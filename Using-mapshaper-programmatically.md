@@ -10,13 +10,10 @@ If you include mapshaper as a dependency in the `package.json` file of a Node.js
 
 ### Option two: mapshaper.runCommands()
 
-mapshaper.**runCommands**(*commands* [, *dataset* ], *done*)
+mapshaper.**runCommands**(*commands*, *done*)
 
-* *commands* A command line string or an array of parsed command objects
-* *dataset* Optional dataset object (see section below on data types)
+* *commands* A command line string or an array of parsed command objects, starting with the `-i` command
 * *done* A Node-style callback: function(Error, dataset)
-
-When the *dataset* parameter is missing, *commands* should start with the `-i` command. 
 
 **Example** Convert a directory of Shapefiles to GeoJSON
 ```
@@ -26,13 +23,13 @@ mapshaper.runCommands('-i shapefiles/*.shp -o geojson/ format=geojson force');
 
 ### Option three: mapshaper.applyCommands()
 
-mapshaper.**applyCommands**(*commands*, *json*, *done*)
+mapshaper.**applyCommands**(*commands*, *content*, *done*)
 
 * *commands* A string containing command line arguments
-* *json* A TopoJSON or GeoJSON dataset as object or string
+* *content* Contents of a data file; accepts delimited text, Geo/TopoJSON strings or Geo/TopoJSON objects.
 * *done* A Node-style callback: function(Error, data)
 
-Similar to runCommands(), but receives and returns data in GeoJSON or TopoJSON format. The `data` parameter of the *done* callback is either a single Geo/TopoJSON object or an array of objects. The output format matches the input format, unless overridden by `-o format=`.
+Similar to runCommands(), but receives an input dataset and returns one or more output datasets. The `data` parameter of the *done* callback is either a single dataset or an array of datasets. The output format matches the input format, unless overridden by `-o format=`.
 
 ### Option four: call individual functions for each command
 
