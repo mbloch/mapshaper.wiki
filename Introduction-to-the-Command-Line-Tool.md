@@ -20,10 +20,13 @@ mapshaper mystery_data.json -info
 mapshaper provinces.shp -calc 'sum(POPULATION), min(INCOME), max(INCOME), count()'
 ```
 
-##### Convert between Shapefile, GeoJSON and TopoJSON formats
+##### Convert between file formats
 ```bash
 # Convert all the Shapefiles in a directory into GeoJSON.
 mapshaper *.shp -o format=geojson
+
+# Convert a CSV file with lat/lng fields to a GeoJSON file containing point features.
+mapshaper locations.csv -points x=lng y=lat -o format=geojson
 ```
 
 ##### Simplify a polygon layer (works for polylines too)
@@ -57,8 +60,8 @@ mapshaper counties.shp -dissolve STATE_FIPS copy-fields=STATE_NAME sum-fields=PO
 ##### Join an external data table to a feature layer
 ```bash
 # Join a csv table to a Shapefile
-# Tip: the :str suffix prevents FIPS field from being converted to numbers
-mapshaper states.shp -join demographics.csv keys=STATE_FIPS,FIPS:str -o joined.shp
+# Tip: the FIPS:str type definition prevents the values in the FIPS field from being converted to numbers
+mapshaper states.shp -join demographics.csv keys=STATE_FIPS,FIPS -field-types=FIPS:str -o joined.shp
 
 # Join the dbf table from one Shapefile to another Shapefile
 mapshaper states.shp -join states2.dbf keys=STATE,STATE -o joined.shp
