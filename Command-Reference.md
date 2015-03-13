@@ -1,4 +1,4 @@
-This documentation applies to version 0.2.16 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.2.18 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 
 ### Command line syntax
@@ -71,7 +71,7 @@ These options are used by multiple commands
 
 ## -i (input)
 
-Input one or more Shapefiles, GeoJSON files or TopoJSON files.
+Input one or more Shapefiles, GeoJSON, TopoJSON, DBF or delimited text files.
 
 The `-i` command is assumed if `$ mapshaper` is followed by an input filename.
 
@@ -82,7 +82,7 @@ Each named geometry object of a TopoJSON input file is imported as a separate la
 ```bash
 mapshaper combine-files shapefiles/*.shp -o map.json format=topojson
 ```
-Mapshaper does not fully support M and Z type Shapefiles. The M and Z data is lost when these files are imported. 
+Mapshaper does not fully support M and Z type Shapefiles. The M and Z data is lost when these files are imported.
 
 **Options**
 
@@ -102,13 +102,15 @@ Mapshaper does not fully support M and Z type Shapefiles. The M and Z data is lo
 
 `encoding=`	Specify encoding used for reading .dbf files. Defaults to 7-bit ascii. If the `encoding=` option is omitted and a .dbf file contains data outside of the ascii range, mapshaper prints an error message and halts. Some common encodings include: utf8 (all languages), latin1 (Western European languages), big5 (traditional Chinese), gb2312 (simplified Chinese), shiftjis (Japanese), koi8r (Russian).
 
-`id-field=` Import Topo/GeoJSON "id" values to this data field.
+`id-field=` (Topo/GeoJSON) Import values of "id" property to this data field.
+
+`field-types=` Type hints for importing delimited text. Takes a comma-separated list of field names with type hints appended; e.g. `FIPS:str,zipcode:str`. Recognized type hints include `:str` or `:string`, `:num` or `:number`. Without a type hint, fields containing text data that looks like numeric data, like ZIP Codes, will be converted to numbers.
 
 **Example** 
 
 ```bash
-# Input a Shapefile with text data in the latin1 encoding and round the coordinates for GeoJSON output.
-mapshaper countries_wgs84.shp encoding=latin1 precision=0.01 -o format=geojson
+# Input a Shapefile with text data in the latin1 encoding and see what kind of data it contains
+mapshaper countries_wgs84.shp encoding=latin1 -info
 ```
 
 ### -o (output)
@@ -121,7 +123,7 @@ If the `-o` command is omitted, mapshaper generates output using default options
 
 `<file>|<directory>|-`  Name of output file or directory. Use `-` to export TopoJSON or GeoJSON to `/dev/stdout`.
 
-`format=shapefile|geojson|topojson` Specify output format. If the `format=` option is missing, Mapshaper tries to infer the format from the output filename. If no filename is given, Mapshaper uses the input format.
+`format=shapefile|geojson|topojson|dbf|csv|tsv` Specify output format. If the `format=` option is missing, Mapshaper tries to infer the format from the output filename. If no filename is given, Mapshaper uses the input format.
 
 `target=` Specify layer(s) to export (comma-separated list). Default is all layers.
 
@@ -304,13 +306,13 @@ mapshaper counties.shp -each 'cx=$.innerX, cy=$.innerY' -points x=cx y=cy -o poi
 
 Join attribute data from a .dbf file or comma, tab or pipe-delimited text file.
 
-Mapshaper tries to identify numerical columns in delimited text files and automatically convert the data from strings to numbers. Adding a `:str` suffix to a field name prevents string-to-number conversion. This is useful for FIPS codes, postal codes and such.
-
 `<file>`  File containing data records.
 
 `keys=`  Names of two fields to use as join keys, separated by a comma. The key field from the destination table is followed by the key field from the source table.
 
 `fields=`  Optional comma-separated list of fields to copy from the external table. If `fields=` option is absent, all fields except the key field are copied.
+
+`field-types=` Optional comma-separated list of type hints (when joining a CSV file or other delimited text file). See `-i field-types=` above.
 
 `where=`  Use a JS expression to filter records from the source table.
 
