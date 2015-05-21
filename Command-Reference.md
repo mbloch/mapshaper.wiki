@@ -1,4 +1,4 @@
-This documentation applies to version 0.2.18 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.2.20 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 
 ### Command line syntax
@@ -42,6 +42,7 @@ Command options can take three forms:
 [-filter](#-filter)
 [-filter-islands](#-filter-islands)
 [-filter-fields](#-filter-fields)
+[-rename-fields](#-rename-fields)
 [-rename-layers](#-rename-layers)
 [-merge-layers](#-merge-layers)
 [-split](#-split)
@@ -100,7 +101,7 @@ Mapshaper does not fully support M and Z type Shapefiles. The M and Z data is lo
 
 `no-topology`  Skip topology identification to speed up processing of large files. For use with commands like `-filter` that don't require topology.
 
-`encoding=`	Specify encoding used for reading .dbf files. Defaults to 7-bit ascii. If the `encoding=` option is omitted and a .dbf file contains data outside of the ascii range, mapshaper prints an error message and halts. Some common encodings include: utf8 (all languages), latin1 (Western European languages), big5 (traditional Chinese), gb2312 (simplified Chinese), shiftjis (Japanese), koi8r (Russian).
+`encoding=`	Specify encoding used for reading .dbf files and delimited text files. If the `encoding` option is missing, mapshaper will try to detect the encoding of .dbf files. Dbf encoding can also be set using a .cpg file.
 
 `id-field=` (Topo/GeoJSON) Import values of "id" property to this data field.
 
@@ -222,9 +223,11 @@ Options: `<field>` `sum-fields=` `copy-fields=` `name=` `+` `target=`
 
 ### -clip
 
-(Experimental) Use the polygons in the clip layer to clip polygons, polylines or points in the target layer(s). Takes the filename or layer id of the clip polygons.
+(Experimental) Remove features or portions of features that fall outside a clipping area.
 
-`<file|layer>` File or layer containing clip polygons
+`<file|layer>` Clip to a set of polygon features. Takes the filename or layer id of the clip polygons.
+
+`bbox=<xmin,ymin,xmax,ymax>` Delete features or portions of features that fall outside a bounding box
 
 Other options: [`name` `+` `target` ](#common-options)
 
@@ -236,9 +239,11 @@ mapshaper usa_counties.shp -clip land-area.shp -o
 
 ### -erase
 
-(Experimental) Use the polygons in the erase layer to erase polygons, polylines or points in the target layer(s). Takes the filename or layer id of the erase polygons.
+(Experimental) Remove features of portions of features that fall inside an area.
 
-`<file|layer>` File or layer containing erase polygons
+`<file|layer>` File or layer containing erase polygons. Takes the filename or layer id of the erase polygons.
+
+`bbox=<xmin,ymin,xmax,ymax>` Delete features or portions of features that fall inside a bounding box. Similar to `-clip bbox=`.
 
 Other options: [`name` `+` `target` ](#common-options)
 
@@ -421,14 +426,26 @@ Remove small detached polygon rings (islands).
 
 ### -filter-fields
 
-Filter and rename data fields. Takes the names of fields to retain in the output table as a comma-separated list. To rename a field from A to B, use the assignment operator: B=A.
+Delete fields in an attribute table. Takes the names of fields to retain in the output table as a comma-separated list.
 
 Options: `<field(s)>` `target=`
 
 ```bash
-# Example: Retain two fields, rename one from STATE_FIPS to FIPS
-mapshaper states.shp -filter-fields FID,FIPS=STATE_FIPS
+# Example: Retain two fields
+mapshaper states.shp -filter-fields FID,NAME
 ```
+
+### -rename-fields
+
+Rename data fields. Takes the names of fields to rename as a comma-separated list. To rename a field from A to B, use the assignment operator: B=A.
+
+Options: `<field(s)>` `target=`
+
+```bash
+# Example: rename STATE_FIPS to FIPS and STATE_NAME to NAME
+mapshaper states.shp -rename-fields FIPS=STATE_FIPS,NAME=STATE_NAME
+```
+
 
 ### -rename-layers
 
@@ -494,7 +511,7 @@ mapshaper tracts.shp
 
 ### -calc
 
-Calculate basic descriptive statistics on a data table and display the results, using a JavaScript expression. `-calc` expressions follow the same rules as [`-each`](#-each) expressions. The following functions are implemented: 
+Calculate basic descriptive statistics on a data table and display the results, using a JavaScript expression. The following functions are implemented: 
 
 * `count()`
 * `sum()`
@@ -503,7 +520,7 @@ Calculate basic descriptive statistics on a data table and display the results, 
 * `min()`
 * `max()`
 
-These functions are also available as members of the `_` object, in case they are hidden by data properties with the same name.
+`count()` takes no arguments; the other functions take as an argument a JS expression or field name. Argument expressions take the same form as `-each` expressions.
 
 **Options**
 
