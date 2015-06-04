@@ -164,7 +164,7 @@ Mapshaper supports Douglas-Peucker simplification and two kinds of Visvalingam s
 
 Douglas-Peucker (a.k.a. Ramer-Douglas-Peucker) produces simplified lines that remain within a specified distance of the original line. It is effective for thinning dense vertices but tends to form spikes at high simplification.
 
-Visvalingam simplification iteratively removes the least important point from a polyline. The importance of points is measured using a metric based on the geometry of the triangle formed by each non-endpoint vertex and the two neighboring vertices. The `-visvalingam` option uses the "effective area" metric--points forming smaller-area triangles are removed first.
+Visvalingam simplification iteratively removes the least important point from a polyline. The importance of points is measured using a metric based on the geometry of the triangle formed by each non-endpoint vertex and the two neighboring vertices. The `-visvalingam` option uses the "effective area" metric &mdash; points forming smaller-area triangles are removed first.
 
 Mapshaper's default simplification method uses Visvalingam simplification but modifies the area metric by underweighting the effective area of points at the vertex of more acute angles, resulting in a smoother appearance.
 
@@ -486,7 +486,7 @@ Other options: `+` `target=`
 
 ### -split-on-grid
 
-Split features into separate a layer using a grid of cols,rows cells. Useful for dividing a large dataset into smaller files that can be loaded dynamically into an interactive map. Use `-o bbox-index` to export a file containing the name and bounding box of the shapes in each file. Empty cells are removed from the output.
+Split features into separate layers using a grid of cols,rows cells. Useful for dividing a large dataset into smaller files that can be loaded dynamically into an interactive map. Use `-o bbox-index` to export a file containing the name and bounding box of the shapes in each file. Empty cells are removed from the output.
 
 `<cols,rows>`  Size of the grid, e.g. `-split-on-grid 12,10`
 
