@@ -1,4 +1,4 @@
-This documentation applies to version 0.2.20 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.2.23 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 
 ### Command line syntax
@@ -408,7 +408,7 @@ Apply a boolean JavaScript expression to each feature, removing features that ev
 
 `remove-empty` Delete features with null geometry. May be used by itself or in combination with an `<expression>`.
 
-[`target`](#common-options)
+Other options: [`name` `+` `target` ](#common-options)
 
 
 ### -filter-islands
