@@ -321,6 +321,8 @@ Join attribute data from a .dbf file or comma, tab or pipe-delimited text file.
 
 `where=`  Use a JS expression to filter records from the source table.
 
+`force`  Allow values in the target data table to be overwritten by values in the source table when both tables contain identically named fields.
+
 Other options: `encoding=` `target=`
 
 **Example**
