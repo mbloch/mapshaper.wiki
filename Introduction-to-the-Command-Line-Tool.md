@@ -4,10 +4,10 @@
 ##### Get help using mapshaper
 ```bash
 # List all the available commands
-mapshaper -help
+mapshaper -h
 
-# See the options for one command
-mapshaper -help simplify
+# See detailed options for one command
+mapshaper -h simplify
 ```
 
 ##### Get information about a dataset
@@ -15,9 +15,8 @@ mapshaper -help simplify
 # Summarize a dataset and list attribute fields
 mapshaper mystery_data.json -info
 
-# Calculate some statistics about attribute data
-# (POPULATION and INCOME are names of attribute fields)
-mapshaper provinces.shp -calc 'sum(POPULATION), min(INCOME), max(INCOME), count()'
+# Calculate some statistics about attribute data (INCOME is a field name)
+mapshaper provinces.shp -calc 'min(INCOME)' -calc 'median(INCOME)' -calc 'max(INCOME)'
 ```
 
 ##### Convert between file formats
