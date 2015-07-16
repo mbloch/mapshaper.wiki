@@ -1,25 +1,570 @@
-This documentation applies to version 0.3.0 of mapshaper's web interface.
+This documentation applies to version 0.3.1 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
-### Introduction
 
-Mapshaper's web interface is useful for simplifying polygon and polyline datasets interactively. It also supports [command line editing](https://github.com/mbloch/mapshaper/wiki/Command-Reference) via a built-in console. 
+### Command line syntax
 
-### Using the web interface
+Mapshaper takes a list of commands and runs them in sequence. A command consists of the name of a command, prefixed by a hyphen, followed by options for the command. The initial import command `-i` can be omitted. Example:
 
-The latest version of the web interface is online at [www.mapshaper.org](http://www.mapshaper.org).
+```bash
+# Read a Shapefile, simplify using Douglas-Peucker, output as GeoJSON
+mapshaper -i provinces.shp -simplify dp 20% -o format=geojson out.json
+```
 
-The mapshaper distribution includes the script `mapshaper-gui`, which starts a Node web server on localhost and loads mapshaper in a browser at the address `http://localhost:5555`. Use the `--port` option to run mapshaper on a different port.
+Command options can take three forms:
 
-All processing is done on the client side. Your data stays private, even when using the public website.
+  - Values, like `provinces.shp` and `20%` in the above example
 
-### Importing Shapefile attribute data
+  - Flags, like `dp`
 
-To import Shapefile attributes, drag the .dbf file onto the browser window.
+  - Name/value pairs, like `format=geojson`
 
-If an error message appears warning about an unkown text encoding, you will have to re-import your file, after specifying the correct text encoding in mapshaper's import options dialog. For example, for a file in the Big-5 encoding, you would enter `encoding=big5`.
+### Index of commands
 
-### Browser support
+**File I/O**
 
-Mapshaper works in recent versions of Chrome, Firefox, Internet Explorer and Opera. If you encounter out-of-memory errors while editing a large file, try Firefox, which has been used successfully with Shapefiles larger than 1GB.
+[-i (input)](#-i-input)
+[-o (output)](#-o-output)
 
-Exporting is not supported in Safari.
+**Editing**
+
+[-simplify](#-simplify)
+[-dissolve](#-dissolve)
+[-dissolve2](#-dissolve2)
+[-clip](#-clip)
+[-erase](#-erase)
+[-explode](#-explode)
+[-innerlines](#-innerlines)
+[-lines](#-lines)
+[-points](#-points)
+[-join](#-join)
+[-each](#-each)
+[-sort](#-sort)
+[-filter](#-filter)
+[-filter-islands](#-filter-islands)
+[-filter-fields](#-filter-fields)
+[-rename-fields](#-rename-fields)
+[-rename-layers](#-rename-layers)
+[-merge-layers](#-merge-layers)
+[-split](#-split)
+[-split-on-grid](#-split-on-grid)
+[-subdivide](#-subdivide)
+
+**Information**
+
+[-calc](#-calc)
+[-info](#-info)
+[-encodings](#-encodings)
+[-version](#-version)
+[-verbose](#-verbose)
+[-help](#-help)
+
+
+### Common options
+
+These options are used by multiple commands
+
+`name=` Rename the layer (or layers) targeted by a command.
+
+`target=` Specify the layer or layers targeted by a command. Takes the name of a layer, the array index of a layer, or a comma-separated list of layer names or indices. Names may contain the `*` wildcard.
+
+`no-replace` `+` Retain the target layer(s) of a command instead of replacing with the output of the command. Use together with the `name=` option to assign a name to the new layer(s).
+
+
+## -i (input)
+
+Input one or more Shapefiles, GeoJSON, TopoJSON, DBF or delimited text files.
+
+The `-i` command is assumed if `$ mapshaper` is followed by an input filename.
+
+By default, multiple input files are processed separately, as if running mapshaper multiple times with the same set of commands. `merge-files` and `combine-files` change this behavior.
+
+Each named geometry object of a TopoJSON input file is imported as a separate layer.
+
+```bash
+mapshaper combine-files shapefiles/*.shp -o map.json format=topojson
+```
+Mapshaper does not fully support M and Z type Shapefiles. The M and Z data is lost when these files are imported.
+
+**Options**
+
+`<files>` File or files to input (space-separated list). Use `-` to import TopoJSON or GeoJSON from `/dev/stdin`.
+
+`merge-files` (Deprecated) Merge features from multiple input files into as few layers as possible. Preferred method: import files to separate layers using `-i combine-files`, then use the `-merge-layers` command to merge layers. 
+
+`combine-files` Import multiple files to separate layers with shared topology. Useful for generating a single TopoJSON file containing multiple geometry objects.
+
+`auto-snap`     Snap together vertices within a small distance threshold. This option is intended to fix minor coordinate misalignments in adjacent polygons. The snapping distance is 0.0025 of the average segment length.
+
+`snap-interval=`    Specify snapping distance in source units.
+
+`precision=`     (Deprecated) Round all coordinates to a specified precision, e.g. `0.001`. It is recommended to set coordinate precision on export, using `-o precision=`.
+
+`no-topology`  Skip topology identification to speed up processing of large files. For use with commands like `-filter` that don't require topology.
+
+`encoding=`	Specify encoding used for reading .dbf files and delimited text files. If the `encoding` option is missing, mapshaper will try to detect the encoding of .dbf files. Dbf encoding can also be set using a .cpg file.
+
+`id-field=` (Topo/GeoJSON) Import values of "id" property to this data field.
+
+`field-types=` Type hints for importing delimited text. Takes a comma-separated list of field names with type hints appended; e.g. `FIPS:str,zipcode:str`. Recognized type hints include `:str` or `:string`, `:num` or `:number`. Without a type hint, fields containing text data that looks like numeric data, like ZIP Codes, will be converted to numbers.
+
+**Example** 
+
+```bash
+# Input a Shapefile with text data in the latin1 encoding and see what kind of data it contains
+mapshaper countries_wgs84.shp encoding=latin1 -info
+```
+
+### -o (output)
+
+Save edited content to a file or files. By default, Mapshaper appends a suffix to output files if it detects a naming conflict, to avoid overwriting existing files.
+
+If the `-o` command is omitted, mapshaper generates output using default options, except when the `-info` command is used.
+
+**Options**
+
+`<file>|<directory>|-`  Name of output file or directory. Use `-` to export TopoJSON or GeoJSON to `/dev/stdout`.
+
+`format=shapefile|geojson|topojson|dbf|csv|tsv` Specify output format. If the `format=` option is missing, Mapshaper tries to infer the format from the output filename. If no filename is given, Mapshaper uses the input format.
+
+`target=` Specify layer(s) to export (comma-separated list). Default is all layers.
+
+`force`  Let output files overwrite existing files if there is a name conflict, instead of renaming.
+
+`cut-table`  Detach attribute data from shapes and save as a JSON file.
+
+`drop-table`  Remove attribute data from output.
+
+`precision=`  Round all coordinates to a specified precision, e.g. `0.001`. Useful for reducing the size of GeoJSON files.
+
+`bbox-index`  Export a JSON file containing bounding boxes of each output layer.
+
+`bbox`  (Topo/GeoJSON) Add bbox property to the top-level object.
+
+`prettify`  (Topo/GeoJSON) Format output for readability.
+
+`id-field=`  (Topo/GeoJSON) Specify one or more data fields to use as the "id" property of GeoJSON features and TopoJSON geometries (comma-separated list). When exporting multiple layers to a TopoJSON file, you can pass a list of field names. The first listed name that is present in a layer's attribute table will be used as the id field for that layer.
+
+`quantization=`     (TopoJSON) Specify quantization as the maximum number of differentiable points along either dimension. Equivalent to the `--q1/--post-quantization` option of Mike Bostock's [topojson](https://github.com/mbostock/topojson/wiki/Command-Line-Reference#quantization) program. By default, mapshaper applies quantization equivalent to 0.02 of the average segment length.
+
+`no-quantization`  (TopoJSON) Arc coordinates are encoded at full precision and without delta-encoding.
+
+`presimplify` (TopoJSON) Add a threshold value to each arc vertex in the z position (i.e. [x, y, z]). Useful for dynamically simplifying paths using vertex filtering. Given W as the width of the map viewport in pixels, S as the ratio of content width to viewport width, and pz as the presimplify value of a point, the following expression tests if the point should be excluded from the output path: `pz > 0 && pz < 10000 / (W * S)`.
+
+`topojson-precision=`	(TopoJSON) Set quantization as a fraction of the average segment length.
+
+**Example**   Convert all the Shapefiles in one directory into GeoJSON files in a different directory.
+
+```bash
+mapshaper shapefiles/*.shp -o output/ format=geojson
+```
+
+### -simplify
+
+Mapshaper supports Douglas-Peucker simplification and two kinds of Visvalingam simplification.
+
+Douglas-Peucker (a.k.a. Ramer-Douglas-Peucker) produces simplified lines that remain within a specified distance of the original line. It is effective for thinning dense vertices but tends to form spikes at high simplification.
+
+Visvalingam simplification iteratively removes the least important point from a polyline. The importance of points is measured using a metric based on the geometry of the triangle formed by each non-endpoint vertex and the two neighboring vertices. The `-visvalingam` option uses the "effective area" metric &mdash; points forming smaller-area triangles are removed first.
+
+Mapshaper's default simplification method uses Visvalingam simplification but modifies the area metric by underweighting the effective area of points at the vertex of more acute angles, resulting in a smoother appearance.
+
+When working with multiple polygon and polyline layers, the `-simplify` command is applied to all of the layers.
+
+**Options**
+
+`<percentage>` Percentage of removable points to retain. Accepts values in the range `0%-100%` or `0-1`.
+
+`dp` `rdp`	Use Douglas-Peucker simplification.
+
+`visvalingam`   Use Visvalingam simplification with the "effective area" metric.
+
+`interval=`	 Specify simplification resolution in linear units as an alternative to the `<percentage>` option. Uses meters when simplifying unprojected datasets in 3D space (see `cartesian` option below), otherwise uses the same units as the source data.
+
+`cartesian`  By default, mapshaper simplifies decimal degree coordinates in 3D space. The `cartesian` option treats decimal lat,lng coordinates as planar coordinates.
+
+`keep-shapes`   Prevent polygon features from disappearing at high simplification. For multipart features, mapshaper preserves the part with the largest original bounding box.
+
+`no-repair`	By default, mapshaper rolls back simplification along pairs of intersecting line segments by re-introducing removed points until either the intersection disappears or there are no more points to add. This option disables intersection repair.
+
+**Examples**
+```bash
+# Simplify counties.shp using the default algorithm, retaining 10% of removable vertices.
+mapshaper counties.shp -simplify 10% -o
+
+# Use Douglas-Peucker simplification with a 100 meter threshold.
+mapshaper states.shp -simplify dp interval=100 -o simplified/
+```
+
+
+### -dissolve
+
+Aggregate shapes in a polygon layer using a data field, or aggregate all shapes if no field is given. Able to erase boundaries between adjacent polygons, but not overlapping polygons.
+
+`<field>`  Name of a data field to dissolve on.
+
+`sum-fields=` Fields to sum when dissolving (comma-sep. list).
+          
+`copy-fields=`  Fields to copy when dissolving (comma-sep. list). Copies values from the first feature in each group of dissolved features.
+
+Other options: `name=` `+` `target=`
+
+```bash
+# Example: Aggregate county polygons to states.
+mapshaper counties.shp -dissolve STATE -o states.shp
+```
+
+
+### -dissolve2
+
+(Experimental) Similar to `-dissolve`, but able to dissolve overlapping polygons as well as adjacent polygons.
+
+Options: `<field>` `sum-fields=` `copy-fields=` `name=` `+` `target=`
+
+
+### -clip
+
+(Experimental) Remove features or portions of features that fall outside a clipping area.
+
+`<file|layer>` Clip to a set of polygon features. Takes the filename or layer id of the clip polygons.
+
+`bbox=<xmin,ymin,xmax,ymax>` Delete features or portions of features that fall outside a bounding box
+
+Other options: [`name` `+` `target` ](#common-options)
+
+```bash
+# Example: Clip a polygon layer using another polygon layer.
+mapshaper usa_counties.shp -clip land-area.shp -o
+```
+
+
+### -erase
+
+(Experimental) Remove features of portions of features that fall inside an area.
+
+`<file|layer>` File or layer containing erase polygons. Takes the filename or layer id of the erase polygons.
+
+`bbox=<xmin,ymin,xmax,ymax>` Delete features or portions of features that fall inside a bounding box. Similar to `-clip bbox=`.
+
+Other options: [`name` `+` `target` ](#common-options)
+
+```bash
+# Example: Erase a polygon layer using another polygon layer.
+mapshaper usa_counties.shp -erase lakes.shp -o
+```
+
+
+### -explode
+
+Divide each multi-part feature into several single-part features.
+
+Options: `target=`
+
+
+### -innerlines
+
+Create a polyline layer consisting of shared boundaries with no attribute data.
+
+Options: `name=` `+` `target=`
+
+```bash
+# Example: Extract the boundary between two states.
+mapshaper states.shp -filter 'STATE=="OR" || STATE=="WA"' -innerlines -o
+```
+
+### -lines
+
+Convert polygons to topological boundaries. With no argument, external (unshared) boundaries are attributed as TYPE 0 and internal (shared) boundaries are TYPE 1. Giving a field name adds an intermediate level of hierarchy at TYPE 1, with the lowest-level internal boundaries set to TYPE 2. Giving a comma-sep. list of fields adds additional levels of hierarchy.
+
+`<field(s)>` (Optional) comma-separeated list of attribute fields.
+
+Other options: `name=` `+` `target=`
+
+```bash
+# Example: Classify national, state and county boundaries.
+mapshaper counties.shp -lines STATE_FIPS -o boundaries.shp
+```
+
+### -points
+
+Create a point layer either from polygon geometry or from values in the attribute table.
+d
+`x=` Name of field containing x coordinate values.
+
+`y=` Name of field containing y coordinate values.
+
+`centroid` Create points at the centroid of the largest ring of each polygon feature. Point placement is currrently not affected by holes.
+
+`inner` Create points in the interior of the largest ring of each polygon feature. Inner points are located away from polygon boundaries.
+
+Other options: `name=` `+` `target=`
+
+```bash
+# Example: Create points in the interior of each polygon 
+mapshaper counties.shp -points inner -o points.shp
+
+# Example: Create points in the interior of each polygon (alternate method) 
+mapshaper counties.shp -each 'cx=$.innerX, cy=$.innerY' -points x=cx y=cy -o points.shp
+```
+
+
+### -join
+
+Join attribute data from a .dbf file or comma, tab or pipe-delimited text file.
+
+`<file>`  File containing data records.
+
+`keys=`  Names of two fields to use as join keys, separated by a comma. The key field from the destination table is followed by the key field from the source table.
+
+`fields=`  Optional comma-separated list of fields to copy from the external table. If `fields=` option is absent, all fields except the key field are copied.
+
+`field-types=` Optional comma-separated list of type hints (when joining a CSV file or other delimited text file). See `-i field-types=` above.
+
+`where=`  Use a JS expression to filter records from the source table.
+
+`force`  Allow values in the target data table to be overwritten by values in the source table when both tables contain identically named fields.
+
+Other options: `encoding=` `target=`
+
+**Example**
+
+Copy data from a csv file to the attribute table of a Shapefile by matching values from the *STATE_FIPS* field of the Shapefile and the *FIPS* field of the csv file. (The ':str' suffix prevents FIPS codes from being converted to numbers.)
+
+```bash
+mapshaper states.shp -join demographics.txt keys=STATE_FIPS,FIPS:str
+```
+
+
+### -each
+
+Apply a JavaScript expression to each feature in a layer. Data properties are available as local variables. Additional feature-level properties are available as read-only properties of the `$` object.
+
+**Tip:** Enclose JS expressions in single quotes (not double quotes), to avoid shell expansion of '!' and other characters.
+
+Options:`<expression>` `target=`
+
+**Properties of `$`**
+
+All layer types
+- `$.id` Numerical id of the feature (0-based)
+- `$.properties`  Data properties (also available as local variables) (read/write)
+
+Point layers
+- `$.coordinates` An array of [x, y] coordinates with one or more members, or null (read/write)
+
+Polygon layers
+- `$.area` Area of polygon feature, after any simplification is applied
+- `$.originalArea` Area of polygon feature without simplification
+- `$.centroidX` X-coord of centroid
+- `$.centroidY` Y-coord of centroid
+- `$.innerX` X-coord of an interior point (for anchoring symbols or labels)
+- `$.innerY` Y-coord of an interior point
+
+Polygon and polyline layers
+- `$.partCount` 1 for single-part features, >1 for multi-part features, 0 for null features
+- `$.isNull` True if feature has null geometry
+- `$.bounds` Bounding box as array [xmin, ymin, xmax, ymax]
+- `$.width` Width of bounding box
+- `$.height` Height of bounding box
+
+**\*** Centroids are calculated for the largest ring of multi-part polygons, and do not account for holes.
+
+**Note:** Geometric properties are calculated using planar geometry, except for the area of unprojected polygons, which is calculated using spherical geometry in units of square meters.
+
+**Examples**
+
+```bash
+# Create two fields
+mapshaper counties.shp -each 'STATE_FIPS=COUNTY_FIPS.substr(0, 2), AREA=$.area'
+
+# Delete two fields
+mapshaper states.shp -each 'delete STATE_NAME, delete GEOID'
+
+# Rename a field
+mapshaper states.shp -each 'STATE_NAME=NAME, delete NAME'
+
+# Print the value of a field to the console
+mapshaper states.shp -each 'console.log(NAME)'
+
+# Assign a new data record to each feature
+mapshaper states.shp -each '$.properties = {FID: $.id}'
+```
+
+### -sort
+
+Sort features in a data layer using a JavaScript expression.
+
+`<expression>` Apply a JavaScript expression to each feature, using the resulting values for sorting the features. Uses the same execution environment as [`-each`](#-each).
+
+`ascending` Sort in ascending order (this is the default).
+
+`descending` Sort in descending order.
+
+[`target`](#common-options)
+
+
+### -filter
+
+Apply a boolean JavaScript expression to each feature, removing features that evaluate to false.
+
+`<expression>`  JS expression. Uses the same execution environment as [`-each`](#-each).
+
+`remove-empty` Delete features with null geometry. May be used by itself or in combination with an `<expression>`.
+
+Other options: [`name` `+` `target` ](#common-options)
+
+
+### -filter-islands
+
+Remove small detached polygon rings (islands).
+
+`min-area=` Remove low-area islands.
+
+`min-vertices=` Remove low-vertex-count islands.
+
+`remove-empty` Delete features with null geometry.
+
+[`target`](#common-options)
+
+
+### -filter-fields
+
+Delete fields in an attribute table. Takes the names of fields to retain in the output table as a comma-separated list.
+
+Options: `<field(s)>` `target=`
+
+```bash
+# Example: Retain two fields
+mapshaper states.shp -filter-fields FID,NAME
+```
+
+### -rename-fields
+
+Rename data fields. Takes the names of fields to rename as a comma-separated list. To rename a field from A to B, use the assignment operator: B=A.
+
+Options: `<field(s)>` `target=`
+
+```bash
+# Example: rename STATE_FIPS to FIPS and STATE_NAME to NAME
+mapshaper states.shp -rename-fields FIPS=STATE_FIPS,NAME=STATE_NAME
+```
+
+
+### -rename-layers
+
+Assign new names to layers. If fewer names are given than there are layers, the last name in the list is repeated with numbers appended (e.g. layer1, layer2).
+
+`<name(s)>`  One or more layer names (comma-separated).
+
+`target=`  Rename a subset of all layers.
+
+```bash
+# Example: Create a TopoJSON file with sensible object names.
+mapshaper ne_50m_rivers_lake_centerlines.shp ne_50m_land.shp combine-files \
+  -rename-layers water,land -o layers.topojson 
+```
+
+
+### -merge-layers
+
+Merge features from several layers into a single layer. Layers can only be merged if they have compatible geometry types and attribute fields.
+
+Options: `name=` `target=`
+
+```bash
+# Example: Combine features from several Shapefiles into a single Shapefile.
+# -i combine-files is used because files are processed separately by default.
+mapshaper -i OR.shp WA.shp CA.shp AK.shp combine-files \
+	-merge-layers \
+	-o pacific_states.shp
+```
+
+### -split
+
+Splits features into multiple layers based on the values in a data field. Split-apart layers are exported as separate files (Shapefile, GeoJSON) or as separate named objects in a single file (TopoJSON), unless `-merge-layers` is used to recombine the layers.
+
+`<field>`  Name of an attribute field
+
+Other options: `+` `target=`
+
+### -split-on-grid
+
+Split features into separate layers using a grid of cols,rows cells. Useful for dividing a large dataset into smaller files that can be loaded dynamically into an interactive map. Use `-o bbox-index` to export a file containing the name and bounding box of the shapes in each file. Empty cells are removed from the output.
+
+`<cols,rows>`  Size of the grid, e.g. `-split-on-grid 12,10`
+
+Other options: `target=` 
+
+### -subdivide
+
+Recursively divide a layer using a boolean JS expression. The expression is first evaluated against all features in the layer. If true, the features are spatially partitioned either vertically or horizontally, according to whether the aggregate bounding box is relatively tall or wide. See example below.
+
+Subdivide expressions can call several functions that operate on a group of features. The `sum()` function takes a feature-level expression as an argument and returns the summed result after applying the expression to each feature in the group. Similar functions include `min()` `max()` `average()` and `median()`.
+
+Options: `<expression>` `target=`
+
+**Example**
+```bash
+# Aggregate census tracts into groups of less than 1,000,000 population and less than 100 sq km in area.
+mapshaper tracts.shp
+  -subdivide "sum('POPULATION') >= 1000000 && sum('$.area') > 1e8" \
+  -dissolve sum-fields=POPULATION
+  -o merge-layers tract_groups.shp -i census_tracts.shp
+```
+
+### -calc
+
+Calculate basic descriptive statistics on a data table and display the results, using a JavaScript expression. The following functions are implemented: 
+
+* `count()`
+* `sum()`
+* `average()`
+* `median()`
+* `min()`
+* `max()`
+
+`count()` takes no arguments; the other functions take as an argument a JS expression or field name. Argument expressions take the same form as `-each` expressions.
+
+**Options**
+
+`<expression>` JS expression containing calls to one or more `-calc` functions.
+
+`where=`  Perform calculations on a subset of features, using a JS expression as a filter (similar to [`-filter`](#-filter) command).
+
+`target`
+
+**Examples**
+
+```bash
+# Calculate the sum of a data field
+mapshaper ny-census-blocks.shp -calc 'sum(POPULATION)'
+
+# Count census blocks in NY with zero population
+mapshaper ny-census-blocks.shp -calc '_.count()' where='POPULATION == 0'
+
+```
+
+### -info
+
+Print information about a dataset. Useful for seeing the fields in a layer's attribute data table. Also useful for summarizing the result of a series of commands.
+
+```bash
+# Example: Get information about an unknown GeoJSON or TopoJSON dataset
+mapshaper mystery_file.json -info
+```
+
+### -encodings
+Print list of supported text encodings (for .dbf import).
+
+### -version
+
+Print mapshaper version.
+
+### -verbose
+
+Print verbose messages, including the time taken by each processing step.
+
+### -help
+
+Print usage tips and a list of commands.
+
+`<command>` Show options for a single command, e.g. `mapshaper -h join`.
