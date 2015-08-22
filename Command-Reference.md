@@ -1,4 +1,4 @@
-This documentation applies to version 0.3.1 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.3.8 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 
 ### Command line syntax
@@ -93,7 +93,9 @@ Mapshaper does not fully support M and Z type Shapefiles. The M and Z data is lo
 
 `combine-files` Import multiple files to separate layers with shared topology. Useful for generating a single TopoJSON file containing multiple geometry objects.
 
-`auto-snap`     Snap together vertices within a small distance threshold. This option is intended to fix minor coordinate misalignments in adjacent polygons. The snapping distance is 0.0025 of the average segment length.
+`snap`     Snap together vertices within a small distance threshold. This option is intended to fix minor coordinate misalignments in adjacent polygons. The snapping distance is 0.0025 of the average segment length.
+
+`auto-snap`     (deprecated) Alias for `snap`.
 
 `snap-interval=`    Specify snapping distance in source units.
 
@@ -106,6 +108,8 @@ Mapshaper does not fully support M and Z type Shapefiles. The M and Z data is lo
 `id-field=` (Topo/GeoJSON) Import values of "id" property to this data field.
 
 `field-types=` Type hints for importing delimited text. Takes a comma-separated list of field names with type hints appended; e.g. `FIPS:str,zipcode:str`. Recognized type hints include `:str` or `:string`, `:num` or `:number`. Without a type hint, fields containing text data that looks like numeric data, like ZIP Codes, will be converted to numbers.
+
+`name=`  Rename the imported layer (or layers).
 
 **Example** 
 
@@ -134,9 +138,11 @@ If the `-o` command is omitted, mapshaper generates output using default options
 
 `drop-table`  Remove attribute data from output.
 
-`precision=`  Round all coordinates to a specified precision, e.g. `0.001`. Useful for reducing the size of GeoJSON files.
+`precision=`  Round all coordinates to a specified precision, e.g. `precision=0.001`. Useful for reducing the size of GeoJSON files.
 
 `bbox-index`  Export a JSON file containing bounding boxes of each output layer.
+
+`delimiter=`  (CSV) Set the field delimiter for CSV/delimited text output; e.g. `delimiter=|`.
 
 `bbox`  (Topo/GeoJSON) Add bbox property to the top-level object.
 
@@ -309,17 +315,19 @@ mapshaper counties.shp -each 'cx=$.innerX, cy=$.innerY' -points x=cx y=cy -o poi
 
 ### -join
 
-Join attribute data from a .dbf file or comma, tab or pipe-delimited text file.
+Join attribute data from a source layer or file to a target layer. If the `keys=` option is used, Mapshaper will join records by matching the values of key fields. If the `keys=` option is missing, Mapshaper will perform a point-to-polygon or polygon-to-point spatial join.
 
-`<file>`  File containing data records.
+`<file|layer>`  File or layer containing data records to join.
 
 `keys=`  Names of two fields to use as join keys, separated by a comma. The key field from the destination table is followed by the key field from the source table.
 
-`fields=`  Optional comma-separated list of fields to copy from the external table. If `fields=` option is absent, all fields except the key field are copied.
+`fields=`  A comma-separated list of fields to copy from the external table. If `fields=` option is absent, all fields except the key field are copied.
 
-`field-types=` Optional comma-separated list of type hints (when joining a CSV file or other delimited text file). See `-i field-types=` above.
+`field-types=` A comma-separated list of type hints (when joining a CSV file or other delimited text file). See `-i field-types=` above.
 
-`where=`  Use a JS expression to filter records from the source table.
+`sum-fields=` A comma-separated list of fields to sum when several source records match the same target record.
+
+`where=`  Use a JS expression to filter records from the source table. The expression has the same syntax as the expression used by the `-filter` command.
 
 `force`  Allow values in the target data table to be overwritten by values in the source table when both tables contain identically named fields.
 
@@ -338,9 +346,13 @@ mapshaper states.shp -join demographics.txt keys=STATE_FIPS,FIPS:str
 
 Apply a JavaScript expression to each feature in a layer. Data properties are available as local variables. Additional feature-level properties are available as read-only properties of the `$` object.
 
-**Tip:** Enclose JS expressions in single quotes (not double quotes), to avoid shell expansion of '!' and other characters.
+**Tips:** Enclose JS expressions in single quotes (not double quotes), to avoid shell expansion of '!' and other characters. In a makefile, escape the `$` character by doubling it, like this: `$$`.
 
-Options:`<expression>` `target=`
+`<expression>`  JavaScript expression to apply to each feature.
+
+`where=`  Secondary JS expression for targetting a subset of features.
+
+`target=`  Layer to target.
 
 **Properties of `$`**
 
