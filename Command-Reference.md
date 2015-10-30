@@ -1,4 +1,4 @@
-This documentation applies to version 0.3.8 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.3.11 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 
 ### Command line syntax
@@ -184,7 +184,9 @@ When working with multiple polygon and polyline layers, the `-simplify` command 
 
 `visvalingam`   Use Visvalingam simplification with the "effective area" metric.
 
-`interval=`	 Specify simplification resolution in linear units as an alternative to the `<percentage>` option. Uses meters when simplifying unprojected datasets in 3D space (see `cartesian` option below), otherwise uses the same units as the source data.
+`resolution=`  Specify simplification amount using an output resolution (e.g. `1000x800`).
+
+`interval=`	 Specify simplification amount in units of distance. Uses meters when simplifying unprojected datasets in 3D space (see `cartesian` option below), otherwise uses the same units as the source data.
 
 `cartesian`  By default, mapshaper simplifies decimal degree coordinates in 3D space. The `cartesian` option treats decimal lat,lng coordinates as planar coordinates.
 
@@ -362,6 +364,8 @@ All layer types
 
 Point layers
 - `$.coordinates` An array of [x, y] coordinates with one or more members, or null (read/write)
+- `$.x`  X-coord of point, or `null` if geometry is empty. Returns x-coord of the first point of multi-point features.
+- `$.y`  Y-coord of point or `null`.
 
 Polygon layers
 - `$.area` Area of polygon feature, after any simplification is applied
