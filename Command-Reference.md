@@ -1,4 +1,4 @@
-This documentation applies to version 0.3.11 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.3.13 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 
 ### Command line syntax
@@ -72,7 +72,9 @@ These options are used by multiple commands
 
 ## -i (input)
 
-Input one or more Shapefiles, GeoJSON, TopoJSON, DBF or delimited text files.
+Input one or more Shapefiles, JSON, DBF or delimited text files.
+
+JSON files must be GeoJSON, TopoJSON, or an array of data records.
 
 The `-i` command is assumed if `$ mapshaper` is followed by an input filename.
 
@@ -122,13 +124,11 @@ mapshaper countries_wgs84.shp encoding=latin1 -info
 
 Save edited content to a file or files. By default, Mapshaper appends a suffix to output files if it detects a naming conflict, to avoid overwriting existing files.
 
-If the `-o` command is omitted, mapshaper generates output using default options, except when the `-info` command is used.
-
 **Options**
 
 `<file>|<directory>|-`  Name of output file or directory. Use `-` to export TopoJSON or GeoJSON to `/dev/stdout`.
 
-`format=shapefile|geojson|topojson|dbf|csv|tsv` Specify output format. If the `format=` option is missing, Mapshaper tries to infer the format from the output filename. If no filename is given, Mapshaper uses the input format.
+`format=shapefile|geojson|topojson|json|dbf|csv|tsv` Specify output format. If the `format=` option is missing, Mapshaper tries to infer the format from the output filename. If no filename is given, Mapshaper uses the input format. The `json` format is an array of objects containing data properties for each feature.
 
 `target=` Specify layer(s) to export (comma-separated list). Default is all layers.
 
@@ -184,7 +184,11 @@ When working with multiple polygon and polyline layers, the `-simplify` command 
 
 `visvalingam`   Use Visvalingam simplification with the "effective area" metric.
 
-`resolution=`  Specify simplification amount using an output resolution (e.g. `1000x800`).
+`weighted`   Use weighted Visvalingam simplification (this is the default). Points located at the vertex of more acute angles are preferentially removed, for a smoother appearance.
+
+`weighting=`  Coefficient for weighting Visvalingam simplification (default is 0.7). Higher values produce smoother output. `weighting=0` is equivalent to unweighted Visvalingam simplification.
+
+`resolution=`  Use an output resolution (e.g. `1000x800`) to control the amount of simplification.
 
 `interval=`	 Specify simplification amount in units of distance. Uses meters when simplifying unprojected datasets in 3D space (see `cartesian` option below), otherwise uses the same units as the source data.
 
@@ -193,6 +197,8 @@ When working with multiple polygon and polyline layers, the `-simplify` command 
 `keep-shapes`   Prevent polygon features from disappearing at high simplification. For multipart features, mapshaper preserves the part with the largest original bounding box.
 
 `no-repair`	By default, mapshaper rolls back simplification along pairs of intersecting line segments by re-introducing removed points until either the intersection disappears or there are no more points to add. This option disables intersection repair.
+
+`stats`  Display summary statistics relating to the geometry of simplified paths.
 
 **Examples**
 ```bash
@@ -382,7 +388,7 @@ Polygon and polyline layers
 - `$.width` Width of bounding box
 - `$.height` Height of bounding box
 
-**\*** Centroids are calculated for the largest ring of multi-part polygons, and do not account for holes.
+**Note:** Centroids are calculated for the largest ring of multi-part polygons, and do not account for holes.
 
 **Note:** Geometric properties are calculated using planar geometry, except for the area of unprojected polygons, which is calculated using spherical geometry in units of square meters.
 
