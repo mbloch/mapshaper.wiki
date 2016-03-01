@@ -1,4 +1,4 @@
-This documentation applies to version 0.3.13 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.3.16 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 
 ### Command line syntax
@@ -72,20 +72,17 @@ These options are used by multiple commands
 
 ## -i (input)
 
-Input one or more Shapefiles, JSON, DBF or delimited text files.
+Input one or more files in Shapefile, JSON, DBF or delimited text format.
 
-JSON files must be GeoJSON, TopoJSON, or an array of data records.
+The `-i` command is assumed if `mapshaper` is followed by an input filename.
 
-The `-i` command is assumed if `$ mapshaper` is followed by an input filename.
-
-By default, multiple input files are processed separately, as if running mapshaper multiple times with the same set of commands. `merge-files` and `combine-files` change this behavior.
+JSON files can be GeoJSON, TopoJSON, or an array of data records.
 
 Each named geometry object of a TopoJSON input file is imported as a separate layer.
 
-```bash
-mapshaper combine-files shapefiles/*.shp -o map.json format=topojson
-```
 Mapshaper does not fully support M and Z type Shapefiles. The M and Z data is lost when these files are imported.
+
+By default, multiple input files are processed separately, as if running mapshaper multiple times with the same set of commands. `merge-files` and `combine-files` change this behavior.
 
 **Options**
 
@@ -170,9 +167,9 @@ Mapshaper supports Douglas-Peucker simplification and two kinds of Visvalingam s
 
 Douglas-Peucker (a.k.a. Ramer-Douglas-Peucker) produces simplified lines that remain within a specified distance of the original line. It is effective for thinning dense vertices but tends to form spikes at high simplification.
 
-Visvalingam simplification iteratively removes the least important point from a polyline. The importance of points is measured using a metric based on the geometry of the triangle formed by each non-endpoint vertex and the two neighboring vertices. The `-visvalingam` option uses the "effective area" metric &mdash; points forming smaller-area triangles are removed first.
+Visvalingam simplification iteratively removes the least important point from a polyline. The importance of points is measured using a metric based on the geometry of the triangle formed by each non-endpoint vertex and the two neighboring vertices. The `visvalingam` option uses the "effective area" metric &mdash; points forming smaller-area triangles are removed first.
 
-Mapshaper's default simplification method uses Visvalingam simplification but modifies the area metric by underweighting the effective area of points at the vertex of more acute angles, resulting in a smoother appearance.
+Mapshaper's default simplification method uses Visvalingam simplification but weights the effective area of each point so that smaller-angle vertices are preferentially removed, resulting in a smoother appearance.
 
 When working with multiple polygon and polyline layers, the `-simplify` command is applied to all of the layers.
 
@@ -192,7 +189,7 @@ When working with multiple polygon and polyline layers, the `-simplify` command 
 
 `interval=`	 Specify simplification amount in units of distance. Uses meters when simplifying unprojected datasets in 3D space (see `cartesian` option below), otherwise uses the same units as the source data.
 
-`cartesian`  By default, mapshaper simplifies decimal degree coordinates in 3D space. The `cartesian` option treats decimal lat,lng coordinates as planar coordinates.
+`planar`  By default, mapshaper simplifies decimal degree coordinates in 3D space (using geocentric x,y,z coordinates). The `planar` option treats lng,lat coordinates as x,y coordinates on a Cartesian plane.
 
 `keep-shapes`   Prevent polygon features from disappearing at high simplification. For multipart features, mapshaper preserves the part with the largest original bounding box.
 
@@ -212,9 +209,13 @@ mapshaper states.shp -simplify dp interval=100 -o simplified/
 
 ### -dissolve
 
-Aggregate shapes in a polygon layer using a data field, or aggregate all shapes if no field is given. Able to erase boundaries between adjacent polygons, but not overlapping polygons.
+Aggregate groups of features using a data field, or aggregate all features if no field is given. For polygon layers, `-dissolve` merges adjacent polygons by erasing shared boundaries. For point layers, `-dissolve` replaces a group of points with their centroid. Polyline layers are not supported.
 
 `<field>`  Name of a data field to dissolve on.
+
+`weight=`  [points] Name of a field or a JS expression for generating weighted centroids. For example, the following command estimates the "center of mass" of the U.S. population: ` mapshaper census_tracts.shp -points -dissolve weight=POPULATION`
+
+`planar`   [points] Treat decimal degree coordinates as planar cartesian coordinates when calculating dissolve centroids. (By default, mapshaper calculates the centroids of lat-long point data in 3D space.)
 
 `sum-fields=` Fields to sum when dissolving (comma-sep. list).
           
@@ -237,7 +238,7 @@ Options: `<field>` `sum-fields=` `copy-fields=` `name=` `+` `target=`
 
 ### -clip
 
-(Experimental) Remove features or portions of features that fall outside a clipping area.
+Remove features or portions of features that fall outside a clipping area.
 
 `<file|layer>` Clip to a set of polygon features. Takes the filename or layer id of the clip polygons.
 
@@ -253,7 +254,7 @@ mapshaper usa_counties.shp -clip land-area.shp -o
 
 ### -erase
 
-(Experimental) Remove features of portions of features that fall inside an area.
+Remove features of portions of features that fall inside an area.
 
 `<file|layer>` File or layer containing erase polygons. Takes the filename or layer id of the erase polygons.
 
@@ -301,7 +302,7 @@ mapshaper counties.shp -lines STATE_FIPS -o boundaries.shp
 ### -points
 
 Create a point layer either from polygon geometry or from values in the attribute table.
-d
+
 `x=` Name of field containing x coordinate values.
 
 `y=` Name of field containing y coordinate values.
