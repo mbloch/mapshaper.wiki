@@ -189,7 +189,7 @@ When working with multiple polygon and polyline layers, the `-simplify` command 
 
 `interval=`	 Specify simplification amount in units of distance. Uses meters when simplifying unprojected datasets in 3D space (see `cartesian` option below), otherwise uses the same units as the source data.
 
-`planar`  By default, mapshaper simplifies decimal degree coordinates in 3D space (using geocentric x,y,z coordinates). The `planar` option treats lng,lat coordinates as x,y coordinates on a Cartesian plane.
+`cartesian`  By default, mapshaper simplifies decimal degree coordinates in 3D space (using geocentric x,y,z coordinates). The `cartesian` option treats lng,lat coordinates as x,y coordinates on a Cartesian plane.
 
 `keep-shapes`   Prevent polygon features from disappearing at high simplification. For multipart features, mapshaper preserves the part with the largest original bounding box.
 
