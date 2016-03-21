@@ -1,5 +1,4 @@
-This documentation applies to version 0.3.16 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
-
+This documentation applies to version 0.3.17 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ### Command line syntax
 
@@ -187,9 +186,9 @@ When working with multiple polygon and polyline layers, the `-simplify` command 
 
 `resolution=`  Use an output resolution (e.g. `1000x800`) to control the amount of simplification.
 
-`interval=`	 Specify simplification amount in units of distance. Uses meters when simplifying unprojected datasets in 3D space (see `cartesian` option below), otherwise uses the same units as the source data.
+`interval=`	 Specify simplification amount in units of distance. Uses meters when simplifying unprojected datasets in 3D space (see `planar` option below), otherwise uses the same units as the source data.
 
-`cartesian`  By default, mapshaper simplifies decimal degree coordinates in 3D space (using geocentric x,y,z coordinates). The `cartesian` option treats lng,lat coordinates as x,y coordinates on a Cartesian plane.
+`planar`  By default, mapshaper simplifies decimal degree coordinates in 3D space (using geocentric x,y,z coordinates). The `planar` option treats lng,lat coordinates as x,y coordinates on a Cartesian plane.
 
 `keep-shapes`   Prevent polygon features from disappearing at high simplification. For multipart features, mapshaper preserves the part with the largest original bounding box.
 
@@ -339,6 +338,10 @@ Join attribute data from a source layer or file to a target layer. If the `keys=
 `where=`  Use a JS expression to filter records from the source table. The expression has the same syntax as the expression used by the `-filter` command.
 
 `force`  Allow values in the target data table to be overwritten by values in the source table when both tables contain identically named fields.
+
+`unjoined`  Copy unjoined records from the source table to a layer named "unjoined".
+
+`unmatched`  Copy unmatched records from the destination table to a layer named "unmatched".
 
 Other options: `encoding=` `target=`
 
