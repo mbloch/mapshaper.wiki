@@ -1,4 +1,4 @@
-This documentation applies to version 0.3.17 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.3.18 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ### Command line syntax
 
@@ -122,9 +122,9 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 
 **Options**
 
-`<file>|<directory>|-`  Name of output file or directory. Use `-` to export TopoJSON or GeoJSON to `/dev/stdout`.
+`<file>|<directory>|-`  Name of output file or directory. Use `-` to export text-based formats to `/dev/stdout`.
 
-`format=shapefile|geojson|topojson|json|dbf|csv|tsv` Specify output format. If the `format=` option is missing, Mapshaper tries to infer the format from the output filename. If no filename is given, Mapshaper uses the input format. The `json` format is an array of objects containing data properties for each feature.
+`format=shapefile|geojson|topojson|json|dbf|csv|tsv|svg` Specify output format. If the `format=` option is missing, Mapshaper tries to infer the format from the output filename. If no filename is given, Mapshaper uses the input format. The `json` format is an array of objects containing data properties for each feature.
 
 `target=` Specify layer(s) to export (comma-separated list). Default is all layers.
 
@@ -144,7 +144,7 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 
 `prettify`  (Topo/GeoJSON) Format output for readability.
 
-`id-field=`  (Topo/GeoJSON) Specify one or more data fields to use as the "id" property of GeoJSON features and TopoJSON geometries (comma-separated list). When exporting multiple layers to a TopoJSON file, you can pass a list of field names. The first listed name that is present in a layer's attribute table will be used as the id field for that layer.
+`id-field=`  (Topo/GeoJSON/SVG) Specify one or more data fields to use as the "id" property of GeoJSON, TopoJSON or SVG features (comma-separated list). When exporting multiple layers, you can pass a list of field names. The first listed name that is present in a layer's attribute table will be used as the id field for that layer.
 
 `quantization=`     (TopoJSON) Specify quantization as the maximum number of differentiable points along either dimension. Equivalent to the `--q1/--post-quantization` option of Mike Bostock's [topojson](https://github.com/mbostock/topojson/wiki/Command-Line-Reference#quantization) program. By default, mapshaper applies quantization equivalent to 0.02 of the average segment length.
 
@@ -153,6 +153,10 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 `presimplify` (TopoJSON) Add a threshold value to each arc vertex in the z position (i.e. [x, y, z]). Useful for dynamically simplifying paths using vertex filtering. Given W as the width of the map viewport in pixels, S as the ratio of content width to viewport width, and pz as the presimplify value of a point, the following expression tests if the point should be excluded from the output path: `pz > 0 && pz < 10000 / (W * S)`.
 
 `topojson-precision=`	(TopoJSON) Set quantization as a fraction of the average segment length.
+
+`width=`    (SVG) Set the width of the SVG viewport (default is 800).
+
+`margin=`   (SVG) Set the margin between coordinate data and the edge of the viewport (default is 1).
 
 **Example**   Convert all the Shapefiles in one directory into GeoJSON files in a different directory.
 
