@@ -1,4 +1,4 @@
-This documentation applies to version 0.3.18 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.3.19 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ### Command line syntax
 
@@ -47,6 +47,7 @@ Command options can take three forms:
 [-split](#-split)
 [-split-on-grid](#-split-on-grid)
 [-subdivide](#-subdivide)
+[-svg-style](#-svg-style)
 
 **Information**
 
@@ -247,7 +248,7 @@ Remove features or portions of features that fall outside a clipping area.
 
 `bbox=<xmin,ymin,xmax,ymax>` Delete features or portions of features that fall outside a bounding box
 
-Other options: [`name` `+` `target` ](#common-options)
+Other options: [`name` `+` `target`](#common-options)
 
 ```bash
 # Example: Clip a polygon layer using another polygon layer.
@@ -540,6 +541,25 @@ mapshaper tracts.shp
   -dissolve sum-fields=POPULATION
   -o merge-layers tract_groups.shp -i census_tracts.shp
 ```
+
+### -svg-style
+
+Add common SVG style attributes for SVG export and display in the web UI. Style options take either a literal value or a JS expression. See the [`-each`](#-each) command for help with expressions.
+
+`class=` one or more CSS classes, separated by spaces (e.g. `class="light semi-transparent"`)
+
+`fill=` fill color (e.g. `#eee` `pink` `rgba(0, 0, 0, 0.2)`)
+
+`stroke=` stroke color
+
+`stroke-width=` stroke width
+
+`opacity=` symbol opacity (e.g. `opacity=0.5`)
+
+`r=` circle radius (point features are exported as circles)
+
+Other options: `target=`
+
 
 ### -calc
 
