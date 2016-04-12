@@ -519,13 +519,20 @@ Other options: `+` `target=`
 
 **Examples**
 ```bash
-# Split Shapefile records (geometry + attributes) into new GeoJSON files.
-# Uses source file/layer name + ascending number, e.g.- states-1.json, states-2.json, etc.
+# Split Shapefile records (geometry & attributes) into new GeoJSON files.
+# Uses source file name + ascending number,
+# e.g.- states-1.json, states-2.json, etc.
 mapshaper states.shp -split -o format=geojson
 
-# Split Shapefile records (geometry + attributes) into new GeoJSON files using a Field name.
-# Uses split- + field data from each record, e.g.- split-NEW MEXICO.json, split-NEVADA.json, etc.
+# Split Shapefile records (geometry & attributes) into new GeoJSON files using a Field name (A).
+# Uses source file name + field data from each record + [ASC] number,
+# e.g.- states-NEW MEXICO-1.json, states-NEVADA-2.json, etc.
 mapshaper states.shp -split field=STATE -o format=geojson
+
+# Split Shapefile records (geometry & attributes) into new GeoJSON files using a Field name (B).
+# Uses split- + field data from each record,
+# e.g.- split-NEW MEXICO.json, split-NEVADA.json, etc.
+mapshaper states.shp name='' -split STATE -o format=geojson
 ```
 
 ### -split-on-grid
