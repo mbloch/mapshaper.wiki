@@ -517,6 +517,17 @@ Splits features into multiple layers based on the values in a data field. Split-
 
 Other options: `+` `target=`
 
+**Examples**
+```bash
+# Split Shapefile records (geometry + attributes) into new GeoJSON files.
+# Uses source file/layer name + ascending number, e.g.- states-1.json, states-2.json, etc.
+mapshaper states.shp -split -o format=geojson
+
+# Split Shapefile records (geometry + attributes) into new GeoJSON files using a Field name.
+# Uses split- + field data from each record, e.g.- split-NEW MEXICO.json, split-NEVADA.json, etc.
+mapshaper states.shp -split field=STATE -o format=geojson
+```
+
 ### -split-on-grid
 
 Split features into separate layers using a grid of cols,rows cells. Useful for dividing a large dataset into smaller files that can be loaded dynamically into an interactive map. Use `-o bbox-index` to export a file containing the name and bounding box of the shapes in each file. Empty cells are removed from the output.
