@@ -1,4 +1,4 @@
-This documentation applies to version 0.3.19 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.3.20 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ### Command line syntax
 
@@ -511,7 +511,7 @@ mapshaper -i OR.shp WA.shp CA.shp AK.shp combine-files \
 
 ### -split
 
-Splits features into multiple layers based on the values in a data field. Split-apart layers are exported as separate files (Shapefile, GeoJSON) or as separate named objects in a single file (TopoJSON), unless `-merge-layers` is used to recombine the layers.
+Distributes features in the target layer into multiple output layers based on the values in a data field. If no data field is supplied, features are split into individual layers.
 
 `<field>`  Name of an attribute field
 
@@ -519,20 +519,20 @@ Other options: `+` `target=`
 
 **Examples**
 ```bash
-# Split Shapefile records (geometry & attributes) into new GeoJSON files.
-# Uses source file name + ascending number,
-# e.g.- states-1.json, states-2.json, etc.
-mapshaper states.shp -split -o format=geojson
+# Split features from a named layer into new GeoJSON files using a data field.
+# Output names use the original layer name + data values,
+# e.g. states-AK.json, states-AL.json, etc.
+mapshaper states.shp -split STATE -o format=geojson
 
-# Split Shapefile records (geometry & attributes) into new GeoJSON files using a Field name (A).
-# Uses source file name + field data from each record + [ASC] number,
-# e.g.- states-NEW MEXICO-1.json, states-NEVADA-2.json, etc.
-mapshaper states.shp -split field=STATE -o format=geojson
-
-# Split Shapefile records (geometry & attributes) into new GeoJSON files using a Field name (B).
-# Uses split- + field data from each record,
-# e.g.- split-NEW MEXICO.json, split-NEVADA.json, etc.
+# Split features from an unnamed layer into new GeoJSON files using a data field.
+# Output names contain data values,
+# e.g. AK.json, AL.json, etc.
 mapshaper states.shp name='' -split STATE -o format=geojson
+
+# Split source features into individual GeoJSON files (no data field supplied).
+# Output names use source layer name + ascending number,
+# e.g. states-1.json, states-2.json, etc.
+mapshaper states.shp -split -o format=geojson
 ```
 
 ### -split-on-grid
