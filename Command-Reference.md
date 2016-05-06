@@ -1,4 +1,4 @@
-This documentation applies to version 0.3.20 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.3.23 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ### Command line syntax
 
@@ -40,6 +40,7 @@ Command options can take three forms:
 [-sort](#-sort)
 [-filter](#-filter)
 [-filter-islands](#-filter-islands)
+[-filter-slivers](#-filter-slivers)
 [-filter-fields](#-filter-fields)
 [-rename-fields](#-rename-fields)
 [-rename-layers](#-rename-layers)
@@ -53,6 +54,7 @@ Command options can take three forms:
 
 [-calc](#-calc)
 [-info](#-info)
+[-inspect](#-inspect)
 [-encodings](#-encodings)
 [-version](#-version)
 [-verbose](#-verbose)
@@ -457,6 +459,17 @@ Remove small detached polygon rings (islands).
 [`target`](#common-options)
 
 
+### -filter-slivers
+
+Remove small polygon rings.
+
+`min-area=` Area threshold for removal.
+
+`remove-empty` Delete features with null geometry.
+
+[`target`](#common-options)
+
+
 ### -filter-fields
 
 Delete fields in an attribute table. Takes the names of fields to retain in the output table as a comma-separated list.
@@ -608,7 +621,6 @@ mapshaper ny-census-blocks.shp -calc 'sum(POPULATION)'
 
 # Count census blocks in NY with zero population
 mapshaper ny-census-blocks.shp -calc '_.count()' where='POPULATION == 0'
-
 ```
 
 ### -info
@@ -618,6 +630,19 @@ Print information about a dataset. Useful for seeing the fields in a layer's att
 ```bash
 # Example: Get information about an unknown GeoJSON or TopoJSON dataset
 mapshaper mystery_file.json -info
+```
+
+### -inspect
+
+Print information about the data attributes of a feature.
+
+`<expression>` JS expression for selecting a feature (see the [`-each`](#-each) command for documentation about JS expressions).
+
+`target`
+
+```bash
+# Example: View attribute data for a state
+mapshaper states.geojson -inspect 'NAME == "Delaware"'
 ```
 
 ### -encodings
