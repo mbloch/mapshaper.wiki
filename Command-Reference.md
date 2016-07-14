@@ -1,4 +1,4 @@
-This documentation applies to version 0.3.23 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.3.27 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ### Command line syntax
 
@@ -49,6 +49,7 @@ Command options can take three forms:
 [-split-on-grid](#-split-on-grid)
 [-subdivide](#-subdivide)
 [-svg-style](#-svg-style)
+[-proj](#-proj)
 
 **Information**
 
@@ -56,6 +57,7 @@ Command options can take three forms:
 [-info](#-info)
 [-inspect](#-inspect)
 [-encodings](#-encodings)
+[-projections](#-projections)
 [-version](#-version)
 [-verbose](#-verbose)
 [-help](#-help)
@@ -248,7 +250,9 @@ Remove features or portions of features that fall outside a clipping area.
 
 `<file|layer>` Clip to a set of polygon features. Takes the filename or layer id of the clip polygons.
 
-`bbox=<xmin,ymin,xmax,ymax>` Delete features or portions of features that fall outside a bounding box
+`bbox=<xmin,ymin,xmax,ymax>` Delete features or portions of features that fall outside a bounding box.
+
+`remove-slivers` Remove tiny sliver polygons created by clipping.
 
 Other options: [`name` `+` `target`](#common-options)
 
@@ -265,6 +269,8 @@ Remove features of portions of features that fall inside an area.
 `<file|layer>` File or layer containing erase polygons. Takes the filename or layer id of the erase polygons.
 
 `bbox=<xmin,ymin,xmax,ymax>` Delete features or portions of features that fall inside a bounding box. Similar to `-clip bbox=`.
+
+`remove-slivers` Remove tiny sliver polygons created by erasing.
 
 Other options: [`name` `+` `target` ](#common-options)
 
@@ -592,6 +598,28 @@ Add common SVG style attributes for SVG export and display in the web UI. Style 
 Other options: `target=`
 
 
+### -proj
+
+Project a dataset using a proj4 string or alias (use the [`-projections`](#-projections) command to list available projections). This command affects all layers.
+
+`densify` Interpolate vertices along long line segments so they can transform into curved lines after reprojection.
+
+**Examples**
+```bash
+# Convert a GeoJSON file to New York Long Island state plane coords, using a proj4 string
+mapshaper nyc.json -proj +proj=lcc +lat_1=41.03333333333333 +lat_2=40.66666666666666 \
++lat_0=40.16666666666666 +lon_0=-74 +x_0=300000 +y_0=0 +ellps=GRS80 +datum=NAD83 +units=m \
+-o
+
+# Convert an unprojected U.S. Shapefile into a customized version of the Albers Equal Area projection.
+mapshaper us_states.shp -proj albersusa -o
+
+# Convert a projected Shapefile to WGS84 coordinates
+mapshaper area.shp -proj wgs84 -o
+```
+
+
+
 ### -calc
 
 Calculate basic descriptive statistics on a data table and display the results, using a JavaScript expression. The following functions are implemented: 
@@ -647,6 +675,9 @@ mapshaper states.geojson -inspect 'NAME == "Delaware"'
 
 ### -encodings
 Print list of supported text encodings (for .dbf import).
+
+### -projections
+Print list of supported proj4 projection ids and projection aliases.
 
 ### -version
 
