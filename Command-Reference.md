@@ -1,4 +1,4 @@
-This documentation applies to version 0.3.27 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.3.30 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ### Command line syntax
 
@@ -26,41 +26,42 @@ Command options can take three forms:
 
 **Editing**
 
-[-simplify](#-simplify)
+[-clip](#-clip)
 [-dissolve](#-dissolve)
 [-dissolve2](#-dissolve2)
-[-clip](#-clip)
+[-each](#-each)
 [-erase](#-erase)
 [-explode](#-explode)
-[-innerlines](#-innerlines)
-[-lines](#-lines)
-[-points](#-points)
-[-join](#-join)
-[-each](#-each)
-[-sort](#-sort)
 [-filter](#-filter)
+[-filter-fields](#-filter-fields)
 [-filter-islands](#-filter-islands)
 [-filter-slivers](#-filter-slivers)
-[-filter-fields](#-filter-fields)
+[-graticule](#-graticule)
+[-innerlines](#-innerlines)
+[-join](#-join)
+[-lines](#-lines)
+[-merge-layers](#-merge-layers)
+[-points](#-points)
+[-proj](#-proj)
 [-rename-fields](#-rename-fields)
 [-rename-layers](#-rename-layers)
-[-merge-layers](#-merge-layers)
+[-simplify](#-simplify)
+[-sort](#-sort)
 [-split](#-split)
 [-split-on-grid](#-split-on-grid)
 [-subdivide](#-subdivide)
 [-svg-style](#-svg-style)
-[-proj](#-proj)
 
 **Information**
 
 [-calc](#-calc)
+[-encodings](#-encodings)
+[-help](#-help)
 [-info](#-info)
 [-inspect](#-inspect)
-[-encodings](#-encodings)
 [-projections](#-projections)
-[-version](#-version)
 [-verbose](#-verbose)
-[-help](#-help)
+[-version](#-version)
 
 
 ### Common options
@@ -169,50 +170,23 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 mapshaper shapefiles/*.shp -o output/ format=geojson
 ```
 
-### -simplify
+### -clip
 
-Mapshaper supports Douglas-Peucker simplification and two kinds of Visvalingam simplification.
+Remove features or portions of features that fall outside a clipping area.
 
-Douglas-Peucker (a.k.a. Ramer-Douglas-Peucker) produces simplified lines that remain within a specified distance of the original line. It is effective for thinning dense vertices but tends to form spikes at high simplification.
+`<file|layer>` Clip to a set of polygon features. Takes the filename or layer id of the clip polygons.
 
-Visvalingam simplification iteratively removes the least important point from a polyline. The importance of points is measured using a metric based on the geometry of the triangle formed by each non-endpoint vertex and the two neighboring vertices. The `visvalingam` option uses the "effective area" metric &mdash; points forming smaller-area triangles are removed first.
+`bbox=<xmin,ymin,xmax,ymax>` Delete features or portions of features that fall outside a bounding box.
 
-Mapshaper's default simplification method uses Visvalingam simplification but weights the effective area of each point so that smaller-angle vertices are preferentially removed, resulting in a smoother appearance.
+`remove-slivers` Remove tiny sliver polygons created by clipping.
 
-When working with multiple polygon and polyline layers, the `-simplify` command is applied to all of the layers.
+Other options: [`name` `+` `target`](#common-options)
 
-**Options**
-
-`<percentage>` Percentage of removable points to retain. Accepts values in the range `0%-100%` or `0-1`.
-
-`dp` `rdp`	Use Douglas-Peucker simplification.
-
-`visvalingam`   Use Visvalingam simplification with the "effective area" metric.
-
-`weighted`   Use weighted Visvalingam simplification (this is the default). Points located at the vertex of more acute angles are preferentially removed, for a smoother appearance.
-
-`weighting=`  Coefficient for weighting Visvalingam simplification (default is 0.7). Higher values produce smoother output. `weighting=0` is equivalent to unweighted Visvalingam simplification.
-
-`resolution=`  Use an output resolution (e.g. `1000x800`) to control the amount of simplification.
-
-`interval=`	 Specify simplification amount in units of distance. Uses meters when simplifying unprojected datasets in 3D space (see `planar` option below), otherwise uses the same units as the source data.
-
-`planar`  By default, mapshaper simplifies decimal degree coordinates in 3D space (using geocentric x,y,z coordinates). The `planar` option treats lng,lat coordinates as x,y coordinates on a Cartesian plane.
-
-`keep-shapes`   Prevent polygon features from disappearing at high simplification. For multipart features, mapshaper preserves the part with the largest original bounding box.
-
-`no-repair`	By default, mapshaper rolls back simplification along pairs of intersecting line segments by re-introducing removed points until either the intersection disappears or there are no more points to add. This option disables intersection repair.
-
-`stats`  Display summary statistics relating to the geometry of simplified paths.
-
-**Examples**
 ```bash
-# Simplify counties.shp using the default algorithm, retaining 10% of removable vertices.
-mapshaper counties.shp -simplify 10% -o
-
-# Use Douglas-Peucker simplification with a 100 meter threshold.
-mapshaper states.shp -simplify dp interval=100 -o simplified/
+# Example: Clip a polygon layer using another polygon layer.
+mapshaper usa_counties.shp -clip land-area.shp -o
 ```
+
 
 
 ### -dissolve
@@ -242,129 +216,6 @@ mapshaper counties.shp -dissolve STATE -o states.shp
 (Experimental) Similar to `-dissolve`, but able to dissolve overlapping polygons as well as adjacent polygons.
 
 Options: `<field>` `sum-fields=` `copy-fields=` `name=` `+` `target=`
-
-
-### -clip
-
-Remove features or portions of features that fall outside a clipping area.
-
-`<file|layer>` Clip to a set of polygon features. Takes the filename or layer id of the clip polygons.
-
-`bbox=<xmin,ymin,xmax,ymax>` Delete features or portions of features that fall outside a bounding box.
-
-`remove-slivers` Remove tiny sliver polygons created by clipping.
-
-Other options: [`name` `+` `target`](#common-options)
-
-```bash
-# Example: Clip a polygon layer using another polygon layer.
-mapshaper usa_counties.shp -clip land-area.shp -o
-```
-
-
-### -erase
-
-Remove features of portions of features that fall inside an area.
-
-`<file|layer>` File or layer containing erase polygons. Takes the filename or layer id of the erase polygons.
-
-`bbox=<xmin,ymin,xmax,ymax>` Delete features or portions of features that fall inside a bounding box. Similar to `-clip bbox=`.
-
-`remove-slivers` Remove tiny sliver polygons created by erasing.
-
-Other options: [`name` `+` `target` ](#common-options)
-
-```bash
-# Example: Erase a polygon layer using another polygon layer.
-mapshaper usa_counties.shp -erase lakes.shp -o
-```
-
-
-### -explode
-
-Divide each multi-part feature into several single-part features.
-
-Options: `target=`
-
-
-### -innerlines
-
-Create a polyline layer consisting of shared boundaries with no attribute data.
-
-Options: `name=` `+` `target=`
-
-```bash
-# Example: Extract the boundary between two states.
-mapshaper states.shp -filter 'STATE=="OR" || STATE=="WA"' -innerlines -o
-```
-
-### -lines
-
-Convert polygons to topological boundaries. With no argument, external (unshared) boundaries are attributed as TYPE 0 and internal (shared) boundaries are TYPE 1. Giving a field name adds an intermediate level of hierarchy at TYPE 1, with the lowest-level internal boundaries set to TYPE 2. Giving a comma-sep. list of fields adds additional levels of hierarchy.
-
-`<field(s)>` (Optional) comma-separeated list of attribute fields.
-
-Other options: `name=` `+` `target=`
-
-```bash
-# Example: Classify national, state and county boundaries.
-mapshaper counties.shp -lines STATE_FIPS -o boundaries.shp
-```
-
-### -points
-
-Create a point layer either from polygon geometry or from values in the attribute table.
-
-`x=` Name of field containing x coordinate values.
-
-`y=` Name of field containing y coordinate values.
-
-`centroid` Create points at the centroid of the largest ring of each polygon feature. Point placement is currrently not affected by holes.
-
-`inner` Create points in the interior of the largest ring of each polygon feature. Inner points are located away from polygon boundaries.
-
-Other options: `name=` `+` `target=`
-
-```bash
-# Example: Create points in the interior of each polygon 
-mapshaper counties.shp -points inner -o points.shp
-
-# Example: Create points in the interior of each polygon (alternate method) 
-mapshaper counties.shp -each 'cx=$.innerX, cy=$.innerY' -points x=cx y=cy -o points.shp
-```
-
-
-### -join
-
-Join attribute data from a source layer or file to a target layer. If the `keys=` option is used, Mapshaper will join records by matching the values of key fields. If the `keys=` option is missing, Mapshaper will perform a point-to-polygon or polygon-to-point spatial join.
-
-`<file|layer>`  File or layer containing data records to join.
-
-`keys=`  Names of two fields to use as join keys, separated by a comma. The key field from the destination table is followed by the key field from the source table.
-
-`fields=`  A comma-separated list of fields to copy from the external table. If `fields=` option is absent, all fields except the key field are copied.
-
-`field-types=` A comma-separated list of type hints (when joining a CSV file or other delimited text file). See `-i field-types=` above.
-
-`sum-fields=` A comma-separated list of fields to sum when several source records match the same target record.
-
-`where=`  Use a JS expression to filter records from the source table. The expression has the same syntax as the expression used by the `-filter` command.
-
-`force`  Allow values in the target data table to be overwritten by values in the source table when both tables contain identically named fields.
-
-`unjoined`  Copy unjoined records from the source table to a layer named "unjoined".
-
-`unmatched`  Copy unmatched records from the destination table to a layer named "unmatched".
-
-Other options: `encoding=` `target=`
-
-**Example**
-
-Copy data from a csv file to the attribute table of a Shapefile by matching values from the *STATE_FIPS* field of the Shapefile and the *FIPS* field of the csv file. (The ':str' suffix prevents FIPS codes from being converted to numbers.)
-
-```bash
-mapshaper states.shp -join demographics.txt keys=STATE_FIPS,FIPS:str
-```
 
 
 ### -each
@@ -428,17 +279,30 @@ mapshaper states.shp -each 'console.log(NAME)'
 mapshaper states.shp -each '$.properties = {FID: $.id}'
 ```
 
-### -sort
 
-Sort features in a data layer using a JavaScript expression.
+### -erase
 
-`<expression>` Apply a JavaScript expression to each feature, using the resulting values for sorting the features. Uses the same execution environment as [`-each`](#-each).
+Remove features of portions of features that fall inside an area.
 
-`ascending` Sort in ascending order (this is the default).
+`<file|layer>` File or layer containing erase polygons. Takes the filename or layer id of the erase polygons.
 
-`descending` Sort in descending order.
+`bbox=<xmin,ymin,xmax,ymax>` Delete features or portions of features that fall inside a bounding box. Similar to `-clip bbox=`.
 
-[`target`](#common-options)
+`remove-slivers` Remove tiny sliver polygons created by erasing.
+
+Other options: [`name` `+` `target` ](#common-options)
+
+```bash
+# Example: Erase a polygon layer using another polygon layer.
+mapshaper usa_counties.shp -erase lakes.shp -o
+```
+
+
+### -explode
+
+Divide each multi-part feature into several single-part features.
+
+Options: `target=`
 
 
 ### -filter
@@ -451,6 +315,16 @@ Apply a boolean JavaScript expression to each feature, removing features that ev
 
 Other options: [`name` `+` `target` ](#common-options)
 
+### -filter-fields
+
+Delete fields in an attribute table. Takes the names of fields to retain in the output table as a comma-separated list.
+
+Options: `<field(s)>` `target=`
+
+```bash
+# Example: Retain two fields
+mapshaper states.shp -filter-fields FID,NAME
+```
 
 ### -filter-islands
 
@@ -476,15 +350,126 @@ Remove small polygon rings.
 [`target`](#common-options)
 
 
-### -filter-fields
+### -graticule
 
-Delete fields in an attribute table. Takes the names of fields to retain in the output table as a comma-separated list.
+Create a graticule layer appropriate for a world map centered on longitude 0
 
-Options: `<field(s)>` `target=`
+
+### -innerlines
+
+Create a polyline layer consisting of shared boundaries with no attribute data.
+
+Options: `name=` `+` `target=`
 
 ```bash
-# Example: Retain two fields
-mapshaper states.shp -filter-fields FID,NAME
+# Example: Extract the boundary between two states.
+mapshaper states.shp -filter 'STATE=="OR" || STATE=="WA"' -innerlines -o
+```
+
+
+### -join
+
+Join attribute data from a source layer or file to a target layer. If the `keys=` option is used, Mapshaper will join records by matching the values of key fields. If the `keys=` option is missing, Mapshaper will perform a point-to-polygon or polygon-to-point spatial join.
+
+`<file|layer>`  File or layer containing data records to join.
+
+`keys=`  Names of two fields to use as join keys, separated by a comma. The key field from the destination table is followed by the key field from the source table.
+
+`fields=`  A comma-separated list of fields to copy from the external table. If `fields=` option is absent, all fields except the key field are copied.
+
+`field-types=` A comma-separated list of type hints (when joining a CSV file or other delimited text file). See `-i field-types=` above.
+
+`sum-fields=` A comma-separated list of fields to sum when several source records match the same target record.
+
+`where=`  Use a JS expression to filter records from the source table. The expression has the same syntax as the expression used by the `-filter` command.
+
+`force`  Allow values in the target data table to be overwritten by values in the source table when both tables contain identically named fields.
+
+`unjoined`  Copy unjoined records from the source table to a layer named "unjoined".
+
+`unmatched`  Copy unmatched records from the destination table to a layer named "unmatched".
+
+Other options: `encoding=` `target=`
+
+**Example**
+
+Copy data from a csv file to the attribute table of a Shapefile by matching values from the *STATE_FIPS* field of the Shapefile and the *FIPS* field of the csv file. (The ':str' suffix prevents FIPS codes from being converted to numbers.)
+
+```bash
+mapshaper states.shp -join demographics.txt keys=STATE_FIPS,FIPS:str
+```
+
+### -lines
+
+Convert polygons to topological boundaries. With no argument, external (unshared) boundaries are attributed as TYPE 0 and internal (shared) boundaries are TYPE 1. Giving a field name adds an intermediate level of hierarchy at TYPE 1, with the lowest-level internal boundaries set to TYPE 2. Giving a comma-sep. list of fields adds additional levels of hierarchy.
+
+`<field(s)>` (Optional) comma-separeated list of attribute fields.
+
+Other options: `name=` `+` `target=`
+
+```bash
+# Example: Classify national, state and county boundaries.
+mapshaper counties.shp -lines STATE_FIPS -o boundaries.shp
+```
+
+
+### -merge-layers
+
+Merge features from several layers into a single layer. Layers can only be merged if they have compatible geometry types and attribute fields.
+
+Options: `name=` `target=`
+
+```bash
+# Example: Combine features from several Shapefiles into a single Shapefile.
+# -i combine-files is used because files are processed separately by default.
+mapshaper -i OR.shp WA.shp CA.shp AK.shp combine-files \
+	-merge-layers \
+	-o pacific_states.shp
+```
+
+### -points
+
+Create a point layer either from polygon geometry or from values in the attribute table.
+
+`x=` Name of field containing x coordinate values.
+
+`y=` Name of field containing y coordinate values.
+
+`centroid` Create points at the centroid of the largest ring of each polygon feature. Point placement is currrently not affected by holes.
+
+`inner` Create points in the interior of the largest ring of each polygon feature. Inner points are located away from polygon boundaries.
+
+Other options: `name=` `+` `target=`
+
+```bash
+# Example: Create points in the interior of each polygon 
+mapshaper counties.shp -points inner -o points.shp
+
+# Example: Create points in the interior of each polygon (alternate method) 
+mapshaper counties.shp -each 'cx=$.innerX, cy=$.innerY' -points x=cx y=cy -o points.shp
+```
+
+### -proj
+
+Project a dataset using a proj4 string or alias (use the [`-projections`](#-projections) command to list available projections). This command affects all layers of a dataset.
+
+`densify` Interpolate vertices along long line segments as needed to approximate curved lines. 
+
+`from=` Define the pre-projected coordinate system, if unknown. This option is not needed if the source coordinate system is defined by a .prj file, or if the source CS is WGS84.
+
+**Examples**
+```bash
+# Convert a GeoJSON file to New York Long Island state plane coords, using a proj4 string
+mapshaper nyc.json -proj +proj=lcc +lat_1=41.03333333333333 +lat_2=40.66666666666666 \
++lat_0=40.16666666666666 +lon_0=-74 +x_0=300000 +y_0=0 +ellps=GRS80 +datum=NAD83 +units=m \
+-o
+
+# Convert an unprojected U.S. Shapefile into a composite projection with Alaska
+# and Hawaii repositioned and rescaled to fit in the lower left corner.
+mapshaper us_states.shp -proj albersusa -o
+
+# Convert a projected Shapefile to WGS84 coordinates
+mapshaper area.shp -proj wgs84 -o
 ```
 
 ### -rename-fields
@@ -513,20 +498,63 @@ mapshaper ne_50m_rivers_lake_centerlines.shp ne_50m_land.shp combine-files \
   -rename-layers water,land -o layers.topojson 
 ```
 
+### -simplify
 
-### -merge-layers
+Mapshaper supports Douglas-Peucker simplification and two kinds of Visvalingam simplification.
 
-Merge features from several layers into a single layer. Layers can only be merged if they have compatible geometry types and attribute fields.
+Douglas-Peucker (a.k.a. Ramer-Douglas-Peucker) produces simplified lines that remain within a specified distance of the original line. It is effective for thinning dense vertices but tends to form spikes at high simplification.
 
-Options: `name=` `target=`
+Visvalingam simplification iteratively removes the least important point from a polyline. The importance of points is measured using a metric based on the geometry of the triangle formed by each non-endpoint vertex and the two neighboring vertices. The `visvalingam` option uses the "effective area" metric &mdash; points forming smaller-area triangles are removed first.
 
+Mapshaper's default simplification method uses Visvalingam simplification but weights the effective area of each point so that smaller-angle vertices are preferentially removed, resulting in a smoother appearance.
+
+When working with multiple polygon and polyline layers, the `-simplify` command is applied to all of the layers.
+
+**Options**
+
+`<percentage>` Percentage of removable points to retain. Accepts values in the range `0%-100%` or `0-1`.
+
+`dp` `rdp`	Use Douglas-Peucker simplification.
+
+`visvalingam`   Use Visvalingam simplification with the "effective area" metric.
+
+`weighted`   Use weighted Visvalingam simplification (this is the default). Points located at the vertex of more acute angles are preferentially removed, for a smoother appearance.
+
+`weighting=`  Coefficient for weighting Visvalingam simplification (default is 0.7). Higher values produce smoother output. `weighting=0` is equivalent to unweighted Visvalingam simplification.
+
+`resolution=`  Use an output resolution (e.g. `1000x800`) to control the amount of simplification.
+
+`interval=`	 Specify simplification amount in units of distance. Uses meters when simplifying unprojected datasets in 3D space (see `planar` option below), otherwise uses the same units as the source data.
+
+`planar`  By default, mapshaper simplifies decimal degree coordinates in 3D space (using geocentric x,y,z coordinates). The `planar` option treats lng,lat coordinates as x,y coordinates on a Cartesian plane.
+
+`keep-shapes`   Prevent polygon features from disappearing at high simplification. For multipart features, mapshaper preserves the part with the largest original bounding box.
+
+`no-repair`	By default, mapshaper rolls back simplification along pairs of intersecting line segments by re-introducing removed points until either the intersection disappears or there are no more points to add. This option disables intersection repair.
+
+`stats`  Display summary statistics relating to the geometry of simplified paths.
+
+**Examples**
 ```bash
-# Example: Combine features from several Shapefiles into a single Shapefile.
-# -i combine-files is used because files are processed separately by default.
-mapshaper -i OR.shp WA.shp CA.shp AK.shp combine-files \
-	-merge-layers \
-	-o pacific_states.shp
+# Simplify counties.shp using the default algorithm, retaining 10% of removable vertices.
+mapshaper counties.shp -simplify 10% -o
+
+# Use Douglas-Peucker simplification with a 100 meter threshold.
+mapshaper states.shp -simplify dp interval=100 -o simplified/
 ```
+
+### -sort
+
+Sort features in a data layer using a JavaScript expression.
+
+`<expression>` Apply a JavaScript expression to each feature, using the resulting values for sorting the features. Uses the same execution environment as [`-each`](#-each).
+
+`ascending` Sort in ascending order (this is the default).
+
+`descending` Sort in descending order.
+
+[`target`](#common-options)
+
 
 ### -split
 
@@ -598,28 +626,6 @@ Add common SVG style attributes for SVG export and display in the web UI. Style 
 Other options: `target=`
 
 
-### -proj
-
-Project a dataset using a proj4 string or alias (use the [`-projections`](#-projections) command to list available projections). This command affects all layers.
-
-`densify` Interpolate vertices along long line segments so they can transform into curved lines after reprojection.
-
-**Examples**
-```bash
-# Convert a GeoJSON file to New York Long Island state plane coords, using a proj4 string
-mapshaper nyc.json -proj +proj=lcc +lat_1=41.03333333333333 +lat_2=40.66666666666666 \
-+lat_0=40.16666666666666 +lon_0=-74 +x_0=300000 +y_0=0 +ellps=GRS80 +datum=NAD83 +units=m \
--o
-
-# Convert an unprojected U.S. Shapefile into a customized version of the Albers Equal Area projection.
-mapshaper us_states.shp -proj albersusa -o
-
-# Convert a projected Shapefile to WGS84 coordinates
-mapshaper area.shp -proj wgs84 -o
-```
-
-
-
 ### -calc
 
 Calculate basic descriptive statistics on a data table and display the results, using a JavaScript expression. The following functions are implemented: 
@@ -651,6 +657,15 @@ mapshaper ny-census-blocks.shp -calc 'sum(POPULATION)'
 mapshaper ny-census-blocks.shp -calc '_.count()' where='POPULATION == 0'
 ```
 
+### -encodings
+Print list of supported text encodings (for .dbf import).
+
+### -help
+
+Print usage tips and a list of commands.
+
+`<command>` Show options for a single command, e.g. `mapshaper -h join`.
+
 ### -info
 
 Print information about a dataset. Useful for seeing the fields in a layer's attribute data table. Also useful for summarizing the result of a series of commands.
@@ -673,22 +688,13 @@ Print information about the data attributes of a feature.
 mapshaper states.geojson -inspect 'NAME == "Delaware"'
 ```
 
-### -encodings
-Print list of supported text encodings (for .dbf import).
-
 ### -projections
 Print list of supported proj4 projection ids and projection aliases.
-
-### -version
-
-Print mapshaper version.
 
 ### -verbose
 
 Print verbose messages, including the time taken by each processing step.
 
-### -help
+### -version
 
-Print usage tips and a list of commands.
-
-`<command>` Show options for a single command, e.g. `mapshaper -h join`.
+Print mapshaper version.
