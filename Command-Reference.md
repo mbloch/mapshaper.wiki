@@ -51,6 +51,7 @@ Command options can take three forms:
 [-split-on-grid](#-split-on-grid)
 [-subdivide](#-subdivide)
 [-svg-style](#-svg-style)
+[-uniq](#-uniq)
 
 **Information**
 
@@ -309,7 +310,7 @@ Options: `target=`
 
 Apply a boolean JavaScript expression to each feature, removing features that evaluate to false.
 
-`<expression>`  JS expression. Uses the same execution environment as [`-each`](#-each).
+`<expression>`  JS expression. Uses the same expression syntax as [`-each`](#-each).
 
 `remove-empty` Delete features with null geometry. May be used by itself or in combination with an `<expression>`.
 
@@ -626,6 +627,25 @@ Add common SVG style attributes for SVG export and display in the web UI. Style 
 Other options: `target=`
 
 
+### -uniq
+
+Delete features with the same id as a previous feature
+
+`<expression>`  JS expression to obtain the id of a feature. Uses the same expression syntax as [`-each`](#-each).
+
+`target=`
+
+```bash
+# Example: Retain only the largest parts of each multipart polygon
+mapshaper polygons.shp \
+	-each 'fid = $.id' \
+	-explode \
+	-sort '$.area' descending \
+	-uniq 'fid' \
+	-o
+```
+
+
 ### -calc
 
 Calculate basic descriptive statistics on a data table and display the results, using a JavaScript expression. The following functions are implemented: 
@@ -645,7 +665,7 @@ Calculate basic descriptive statistics on a data table and display the results, 
 
 `where=`  Perform calculations on a subset of features, using a JS expression as a filter (similar to [`-filter`](#-filter) command).
 
-`target`
+`target=`
 
 **Examples**
 
