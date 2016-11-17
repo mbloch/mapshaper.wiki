@@ -1,4 +1,4 @@
-This documentation applies to version 0.3.30 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.3.37 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ### Command line syntax
 
@@ -41,6 +41,7 @@ Command options can take three forms:
 [-join](#-join)
 [-lines](#-lines)
 [-merge-layers](#-merge-layers)
+[-point-grid](#-point-grid)
 [-points](#-points)
 [-proj](#-proj)
 [-rename-fields](#-rename-fields)
@@ -221,9 +222,9 @@ Options: `<field>` `sum-fields=` `copy-fields=` `name=` `+` `target=`
 
 ### -each
 
-Apply a JavaScript expression to each feature in a layer. Data properties are available as local variables. Additional feature-level properties are available as read-only properties of the `$` object.
+Apply a JavaScript expression to each feature in a layer. Data properties are available as local variables. Additional feature-level properties are available as read-only properties of the `this` object.
 
-**Tips:** Enclose JS expressions in single quotes (not double quotes), to avoid shell expansion of '!' and other characters. In a makefile, escape the `$` character by doubling it, like this: `$$`.
+**Tip:** Enclose JS expressions in single quotes (not double quotes), to avoid shell expansion of '!' and other characters.
 
 `<expression>`  JavaScript expression to apply to each feature.
 
@@ -231,31 +232,31 @@ Apply a JavaScript expression to each feature in a layer. Data properties are av
 
 `target=`  Layer to target.
 
-**Properties of `$`**
+**Properties of `this`**
 
 All layer types
-- `$.id` Numerical id of the feature (0-based)
-- `$.properties`  Data properties (also available as local variables) (read/write)
+- `this.id` Numerical id of the feature (0-based)
+- `this.properties`  Data properties (also available as local variables) (read/write)
 
 Point layers
-- `$.coordinates` An array of [x, y] coordinates with one or more members, or null (read/write)
-- `$.x`  X-coord of point, or `null` if geometry is empty. Returns x-coord of the first point of multi-point features.
-- `$.y`  Y-coord of point or `null`.
+- `this.coordinates` An array of [x, y] coordinates with one or more members, or null (read/write)
+- `this.x`  X-coord of point, or `null` if geometry is empty. Returns x-coord of the first point of multi-point features.
+- `this.y`  Y-coord of point or `null`.
 
 Polygon layers
-- `$.area` Area of polygon feature, after any simplification is applied
-- `$.originalArea` Area of polygon feature without simplification
-- `$.centroidX` X-coord of centroid
-- `$.centroidY` Y-coord of centroid
-- `$.innerX` X-coord of an interior point (for anchoring symbols or labels)
-- `$.innerY` Y-coord of an interior point
+- `this.area` Area of polygon feature, after any simplification is applied
+- `this.originalArea` Area of polygon feature without simplification
+- `this.centroidX` X-coord of centroid
+- `this.centroidY` Y-coord of centroid
+- `this.innerX` X-coord of an interior point (for anchoring symbols or labels)
+- `this.innerY` Y-coord of an interior point
 
 Polygon and polyline layers
-- `$.partCount` 1 for single-part features, >1 for multi-part features, 0 for null features
-- `$.isNull` True if feature has null geometry
-- `$.bounds` Bounding box as array [xmin, ymin, xmax, ymax]
-- `$.width` Width of bounding box
-- `$.height` Height of bounding box
+- `this.partCount` 1 for single-part features, >1 for multi-part features, 0 for null features
+- `this.isNull` True if feature has null geometry
+- `this.bounds` Bounding box as array [xmin, ymin, xmax, ymax]
+- `this.width` Width of bounding box
+- `this.height` Height of bounding box
 
 **Note:** Centroids are calculated for the largest ring of multi-part polygons, and do not account for holes.
 
@@ -265,7 +266,7 @@ Polygon and polyline layers
 
 ```bash
 # Create two fields
-mapshaper counties.shp -each 'STATE_FIPS=COUNTY_FIPS.substr(0, 2), AREA=$.area'
+mapshaper counties.shp -each 'STATE_FIPS=COUNTY_FIPS.substr(0, 2), AREA=this.area'
 
 # Delete two fields
 mapshaper states.shp -each 'delete STATE_NAME, delete GEOID'
@@ -277,7 +278,7 @@ mapshaper states.shp -each 'STATE_NAME=NAME, delete NAME'
 mapshaper states.shp -each 'console.log(NAME)'
 
 # Assign a new data record to each feature
-mapshaper states.shp -each '$.properties = {FID: $.id}'
+mapshaper states.shp -each 'this.properties = {FID: this.id}'
 ```
 
 
@@ -382,7 +383,7 @@ Join attribute data from a source layer or file to a target layer. If the `keys=
 
 `sum-fields=` A comma-separated list of fields to sum when several source records match the same target record.
 
-`where=`  Use a JS expression to filter records from the source table. The expression has the same syntax as the expression used by the `-filter` command.
+`where=`  Use a JS expression to filter records from the source table. The expression has the same syntax as the expression used by the `-filter` command. The functions `isMax(<field>)` `isMin(<field>)` and `isMode(<field>)` can be used in many-to-one joins to select among source records.
 
 `force`  Allow values in the target data table to be overwritten by values in the source table when both tables contain identically named fields.
 
@@ -428,9 +429,21 @@ mapshaper -i OR.shp WA.shp CA.shp AK.shp combine-files \
 	-o pacific_states.shp
 ```
 
+### -point-grid
+
+Create a rectangular grid of points.
+
+`<cols,rows>`  Size of the grid, e.g. `-point-grid 100,100`.
+
+`interval=`    Distance between adjacent points, in source units (alternative to setting the number of cols and rows).
+
+`bbox=`        Fit the grid to a bounding box (xmin,ymin,xmax,ymax). Defaults to the bounding box of the other data layers, or of the world if no other layers are present.
+
+`name=`        Set the name of the point grid layer
+
 ### -points
 
-Create a point layer either from polygon geometry or from values in the attribute table.
+Create a point layer, either from polygon geometry or from values in the attribute table.
 
 `x=` Name of field containing x coordinate values.
 
@@ -447,7 +460,7 @@ Other options: `name=` `+` `target=`
 mapshaper counties.shp -points inner -o points.shp
 
 # Example: Create points in the interior of each polygon (alternate method) 
-mapshaper counties.shp -each 'cx=$.innerX, cy=$.innerY' -points x=cx y=cy -o points.shp
+mapshaper counties.shp -each 'cx=this.innerX, cy=this.innerY' -points x=cx y=cy -o points.shp
 ```
 
 ### -proj
@@ -603,7 +616,7 @@ Options: `<expression>` `target=`
 ```bash
 # Aggregate census tracts into groups of less than 1,000,000 population and less than 100 sq km in area.
 mapshaper tracts.shp
-  -subdivide "sum('POPULATION') >= 1000000 && sum('$.area') > 1e8" \
+  -subdivide "sum('POPULATION') >= 1000000 && sum('this.area') > 1e8" \
   -dissolve sum-fields=POPULATION
   -o merge-layers tract_groups.shp -i census_tracts.shp
 ```
@@ -638,9 +651,9 @@ Delete features with the same id as a previous feature
 ```bash
 # Example: Retain only the largest parts of each multipart polygon
 mapshaper polygons.shp \
-	-each 'fid = $.id' \
+	-each 'fid = this.id' \
 	-explode \
-	-sort '$.area' descending \
+	-sort 'this.area' descending \
 	-uniq 'fid' \
 	-o
 ```
@@ -657,7 +670,7 @@ Calculate basic descriptive statistics on a data table and display the results, 
 * `min()`
 * `max()`
 
-`count()` takes no arguments; the other functions take as an argument a JS expression or field name. Argument expressions take the same form as `-each` expressions.
+`count()` takes no arguments. The other functions take as an argument a JS expression or field name. Argument expressions take the same form as `-each` expressions.
 
 **Options**
 
@@ -674,7 +687,7 @@ Calculate basic descriptive statistics on a data table and display the results, 
 mapshaper ny-census-blocks.shp -calc 'sum(POPULATION)'
 
 # Count census blocks in NY with zero population
-mapshaper ny-census-blocks.shp -calc '_.count()' where='POPULATION == 0'
+mapshaper ny-census-blocks.shp -calc 'count()' where='POPULATION == 0'
 ```
 
 ### -encodings
