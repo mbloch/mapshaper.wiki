@@ -1,4 +1,4 @@
-This documentation applies to version 0.3.37 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.0 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ### Command line syntax
 
@@ -52,6 +52,7 @@ Command options can take three forms:
 [-split-on-grid](#-split-on-grid)
 [-subdivide](#-subdivide)
 [-svg-style](#-svg-style)
+[-target](#-target)
 [-uniq](#-uniq)
 
 **Information**
@@ -62,6 +63,7 @@ Command options can take three forms:
 [-info](#-info)
 [-inspect](#-inspect)
 [-projections](#-projections)
+[-quiet](#-quiet)
 [-verbose](#-verbose)
 [-version](#-version)
 
@@ -72,9 +74,9 @@ These options are used by multiple commands
 
 `name=` Rename the layer (or layers) targeted by a command.
 
-`target=` Specify the layer or layers targeted by a command. Takes the name of a layer, the array index of a layer, or a comma-separated list of layer names or indices. Names may contain the `*` wildcard.
+`target=` Specify the layer or layers targeted by a command. Takes the name of a layer, the number of a layer (first layer is 1), or a comma-separated list of layer names or numbers. Names may contain the `*` wildcard.
 
-`no-replace` `+` Retain the target layer(s) of a command instead of replacing with the output of the command. Use together with the `name=` option to assign a name to the new layer(s).
+`+` Use the output of a command to create a new layer or layers instead of replacing the target layer(s). Use together with the `name=` option to assign a name to the new layer(s).
 
 
 ## -i (input)
@@ -150,6 +152,8 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 
 `bbox`  (Topo/GeoJSON) Add bbox property to the top-level object.
 
+`extension=`  (Topo/GeoJSON) set file extension (default is ".json").
+
 `prettify`  (Topo/GeoJSON) Format output for readability.
 
 `id-field=`  (Topo/GeoJSON/SVG) Specify one or more data fields to use as the "id" property of GeoJSON, TopoJSON or SVG features (comma-separated list). When exporting multiple layers, you can pass a list of field names. The first listed name that is present in a layer's attribute table will be used as the id field for that layer.
@@ -176,7 +180,7 @@ mapshaper shapefiles/*.shp -o output/ format=geojson
 
 Remove features or portions of features that fall outside a clipping area.
 
-`<file|layer>` Clip to a set of polygon features. Takes the filename or layer id of the clip polygons.
+`<source>` Clip to a set of polygon features. Takes the filename or layer id of the clip polygons.
 
 `bbox=<xmin,ymin,xmax,ymax>` Delete features or portions of features that fall outside a bounding box.
 
@@ -284,9 +288,9 @@ mapshaper states.shp -each 'this.properties = {FID: this.id}'
 
 ### -erase
 
-Remove features of portions of features that fall inside an area.
+Remove features or portions of features that fall inside an area.
 
-`<file|layer>` File or layer containing erase polygons. Takes the filename or layer id of the erase polygons.
+`<source>` File or layer containing erase polygons. Takes the filename or layer id of the erase polygons.
 
 `bbox=<xmin,ymin,xmax,ymax>` Delete features or portions of features that fall inside a bounding box. Similar to `-clip bbox=`.
 
@@ -321,7 +325,7 @@ Other options: [`name` `+` `target` ](#common-options)
 
 Delete fields in an attribute table. Takes the names of fields to retain in the output table as a comma-separated list.
 
-Options: `<field(s)>` `target=`
+Options: `<fields>` `target=`
 
 ```bash
 # Example: Retain two fields
@@ -405,7 +409,7 @@ mapshaper states.shp -join demographics.txt keys=STATE_FIPS,FIPS:str
 
 Convert polygons to topological boundaries. With no argument, external (unshared) boundaries are attributed as TYPE 0 and internal (shared) boundaries are TYPE 1. Giving a field name adds an intermediate level of hierarchy at TYPE 1, with the lowest-level internal boundaries set to TYPE 2. Giving a comma-sep. list of fields adds additional levels of hierarchy.
 
-`<field(s)>` (Optional) comma-separeated list of attribute fields.
+`<fields>` (Optional) comma-separeated list of attribute fields.
 
 Other options: `name=` `+` `target=`
 
@@ -490,7 +494,7 @@ mapshaper area.shp -proj wgs84 -o
 
 Rename data fields. Takes the names of fields to rename as a comma-separated list. To rename a field from A to B, use the assignment operator: B=A.
 
-Options: `<field(s)>` `target=`
+Options: `<field>` `target=`
 
 ```bash
 # Example: rename STATE_FIPS to FIPS and STATE_NAME to NAME
@@ -502,7 +506,7 @@ mapshaper states.shp -rename-fields FIPS=STATE_FIPS,NAME=STATE_NAME
 
 Assign new names to layers. If fewer names are given than there are layers, the last name in the list is repeated with numbers appended (e.g. layer1, layer2).
 
-`<name(s)>`  One or more layer names (comma-separated).
+`<names>`  One or more layer names (comma-separated).
 
 `target=`  Rename a subset of all layers.
 
@@ -640,6 +644,12 @@ Add common SVG style attributes for SVG export and display in the web UI. Style 
 Other options: `target=`
 
 
+### -target
+
+Set default target layer
+
+`<target>`  Name or id of a layer (first layer is 1).
+
 ### -uniq
 
 Delete features with the same id as a previous feature
@@ -722,7 +732,12 @@ mapshaper states.geojson -inspect 'NAME == "Delaware"'
 ```
 
 ### -projections
+
 Print list of supported proj4 projection ids and projection aliases.
+
+### -quiet
+
+Inhibit console messages.
 
 ### -verbose
 
