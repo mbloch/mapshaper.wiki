@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.0 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.7 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ### Command line syntax
 
@@ -379,15 +379,17 @@ Join attribute data from a source layer or file to a target layer. If the `keys=
 
 `<file|layer>`  File or layer containing data records to join.
 
-`keys=`  Names of two fields to use as join keys, separated by a comma. The key field from the destination table is followed by the key field from the source table.
+`keys=`  Names of two fields to use as join keys, separated by a comma. The key field from the destination table is followed by the key field from the source table. If the `keys=` option is missing, mapshaper performs a spatial join.
+
+`calc=` Use JS assignments and built-in functions to convert values from the source table to (new) fields the target table. See the [`-calc` command reference](#-calc) for a list of supported functions. Useful for handling many-to-one joins. See example below.
+
+`where=`  Use a JS expression to filter records from the source table. The expression has the same syntax as the expression used by the `-filter` command. The functions `isMax(<field>)` `isMin(<field>)` and `isMode(<field>)` can be used in many-to-one joins to select among source records.
 
 `fields=`  A comma-separated list of fields to copy from the external table. If `fields=` option is absent, all fields except the key field are copied.
 
-`field-types=` A comma-separated list of type hints (when joining a CSV file or other delimited text file). See `-i field-types=` above.
-
 `sum-fields=` A comma-separated list of fields to sum when several source records match the same target record.
 
-`where=`  Use a JS expression to filter records from the source table. The expression has the same syntax as the expression used by the `-filter` command. The functions `isMax(<field>)` `isMin(<field>)` and `isMode(<field>)` can be used in many-to-one joins to select among source records.
+`field-types=` A comma-separated list of type hints (when joining a CSV file or other delimited text file). See `-i field-types=` above.
 
 `force`  Allow values in the target data table to be overwritten by values in the source table when both tables contain identically named fields.
 
@@ -397,7 +399,14 @@ Join attribute data from a source layer or file to a target layer. If the `keys=
 
 Other options: `encoding=` `target=`
 
-**Example**
+**Examples**
+
+Join a point layer to a polygon layer (spatial join), using the `calc=` option to handle many-to-one matches.
+
+```bash
+mapshaper states.shp -join join calc='median_score = median(score), mean_score = average(score), join_count = count()'
+```
+
 
 Copy data from a csv file to the attribute table of a Shapefile by matching values from the *STATE_FIPS* field of the Shapefile and the *FIPS* field of the csv file. (The ':str' suffix prevents FIPS codes from being converted to numbers.)
 
@@ -677,10 +686,14 @@ Calculate basic descriptive statistics on a data table and display the results, 
 * `sum()`
 * `average()`
 * `median()`
+* `mode()`
 * `min()`
 * `max()`
+* `collect()` returns array containing all values
+* `first()`
+* `last()`
 
-`count()` takes no arguments. The other functions take as an argument a JS expression or field name. Argument expressions take the same form as `-each` expressions.
+`count()` takes no arguments. The other functions take as an argument a JS expression or field name. Argument expressions take the same form as `-each` expressions. If no records are processed, `count()` and `sum()` return `0`, and the other functions return `null`.
 
 **Options**
 
