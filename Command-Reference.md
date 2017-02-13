@@ -404,7 +404,7 @@ Other options: `encoding=` `target=`
 Join a point layer to a polygon layer (spatial join), using the `calc=` option to handle many-to-one matches.
 
 ```bash
-mapshaper states.shp -join join calc='median_score = median(score), mean_score = average(score), join_count = count()'
+mapshaper states.shp -join points.shp calc='median_score = median(score), mean_score = average(score), join_count = count()'
 ```
 
 
