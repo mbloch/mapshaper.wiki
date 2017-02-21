@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.7 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.10 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ### Command line syntax
 
@@ -148,15 +148,13 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 
 `bbox-index`  Export a JSON file containing bounding boxes of each output layer.
 
-`delimiter=`  (CSV) Set the field delimiter for CSV/delimited text output; e.g. `delimiter=|`.
+`id-field=`  (Topo/GeoJSON/SVG) Specify one or more data fields to use as the "id" property of GeoJSON, TopoJSON or SVG features (comma-separated list). When exporting multiple layers, you can pass a list of field names. The first listed name that is present in a layer's attribute table will be used as the id field for that layer.
 
 `bbox`  (Topo/GeoJSON) Add bbox property to the top-level object.
 
 `extension=`  (Topo/GeoJSON) set file extension (default is ".json").
 
 `prettify`  (Topo/GeoJSON) Format output for readability.
-
-`id-field=`  (Topo/GeoJSON/SVG) Specify one or more data fields to use as the "id" property of GeoJSON, TopoJSON or SVG features (comma-separated list). When exporting multiple layers, you can pass a list of field names. The first listed name that is present in a layer's attribute table will be used as the id field for that layer.
 
 `quantization=`     (TopoJSON) Specify quantization as the maximum number of differentiable points along either dimension. Equivalent to the `--q1/--post-quantization` option of Mike Bostock's [topojson](https://github.com/mbostock/topojson/wiki/Command-Line-Reference#quantization) program. By default, mapshaper applies quantization equivalent to 0.02 of the average segment length.
 
@@ -166,9 +164,13 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 
 `topojson-precision=`	(TopoJSON) Set quantization as a fraction of the average segment length.
 
+`combine-layers`  (GeoJSON) Combine multiple output layers into a single GeoJSON file.
+
 `width=`    (SVG) Set the width of the SVG viewport (default is 800).
 
 `margin=`   (SVG) Set the margin between coordinate data and the edge of the viewport (default is 1).
+
+`delimiter=`  (CSV) Set the field delimiter for CSV/delimited text output; e.g. `delimiter=|`.
 
 **Example**   Convert all the Shapefiles in one directory into GeoJSON files in a different directory.
 
