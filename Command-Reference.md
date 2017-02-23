@@ -136,7 +136,7 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 
 `format=shapefile|geojson|topojson|json|dbf|csv|tsv|svg` Specify output format. If the `format=` option is missing, Mapshaper tries to infer the format from the output filename. If no filename is given, Mapshaper uses the input format. The `json` format is an array of objects containing data properties for each feature.
 
-`target=` Specify layer(s) to export (comma-separated list). Default is all layers.
+`target=` Specify layer(s) to export (comma-separated list). The default target is the output layer(s) of the previous command. Use `target=*` to select all layers.
 
 `force`  Let output files overwrite existing files if there is a name conflict, instead of renaming.
 
@@ -230,11 +230,11 @@ Options: `<field>` `sum-fields=` `copy-fields=` `name=` `+` `target=`
 
 Apply a JavaScript expression to each feature in a layer. Data properties are available as local variables. Additional feature-level properties are available as read-only properties of the `this` object.
 
-**Tip:** Enclose JS expressions in single quotes (not double quotes), to avoid shell expansion of '!' and other characters.
+**Tip:** Enclose JS expressions in single quotes when using the bash shell (Mac and Linux) to avoid shell expansion of "!" and other special characters. Using the Windows command interpreter, enclose JS expressions in double quotes.
 
 `<expression>`  JavaScript expression to apply to each feature.
 
-`where=`  Secondary JS expression for targetting a subset of features.
+`where=`  Secondary boolean JS expression for targetting a subset of features.
 
 `target=`  Layer to target.
 
@@ -317,7 +317,7 @@ Options: `target=`
 
 Apply a boolean JavaScript expression to each feature, removing features that evaluate to false.
 
-`<expression>`  JS expression. Uses the same expression syntax as [`-each`](#-each).
+`<expression>`  JS expression evaluating to `true` or `false`. Uses the same execution context as [`-each`](#-each).
 
 `remove-empty` Delete features with null geometry. May be used by itself or in combination with an `<expression>`.
 
@@ -385,7 +385,7 @@ Join attribute data from a source layer or file to a target layer. If the `keys=
 
 `calc=` Use JS assignments and built-in functions to convert values from the source table to (new) fields the target table. See the [`-calc` command reference](#-calc) for a list of supported functions. Useful for handling many-to-one joins. See example below.
 
-`where=`  Use a JS expression to filter records from the source table. The expression has the same syntax as the expression used by the `-filter` command. The functions `isMax(<field>)` `isMin(<field>)` and `isMode(<field>)` can be used in many-to-one joins to select among source records.
+`where=`  Use a boolean JS expression to filter records from the source table. The expression has the same syntax as the expression used by the `-filter` command. The functions `isMax(<field>)` `isMin(<field>)` and `isMode(<field>)` can be used in many-to-one joins to select among source records.
 
 `fields=`  A comma-separated list of fields to copy from the external table. If `fields=` option is absent, all fields except the key field are copied.
 
@@ -408,7 +408,6 @@ Join a point layer to a polygon layer (spatial join), using the `calc=` option t
 ```bash
 mapshaper states.shp -join points.shp calc='median_score = median(score), mean_score = average(score), join_count = count()'
 ```
-
 
 Copy data from a csv file to the attribute table of a Shapefile by matching values from the *STATE_FIPS* field of the Shapefile and the *FIPS* field of the csv file. (The ':str' suffix prevents FIPS codes from being converted to numbers.)
 
@@ -480,9 +479,9 @@ mapshaper counties.shp -each 'cx=this.innerX, cy=this.innerY' -points x=cx y=cy 
 
 ### -proj
 
-Project a dataset using a proj4 string or alias (use the [`-projections`](#-projections) command to list available projections). This command affects all layers of a dataset.
+Project a dataset using a proj4 string or alias (use the [`-projections`](#-projections) command to list available projections). This command affects all layers of the current dataset.
 
-`densify` Interpolate vertices along long line segments as needed to approximate curved lines. 
+`densify` Interpolate vertices along long line segments as needed to approximate curved lines.
 
 `from=` Define the pre-projected coordinate system, if unknown. This option is not needed if the source coordinate system is defined by a .prj file, or if the source CS is WGS84.
 
@@ -701,7 +700,7 @@ Calculate basic descriptive statistics on a data table and display the results, 
 
 `<expression>` JS expression containing calls to one or more `-calc` functions.
 
-`where=`  Perform calculations on a subset of features, using a JS expression as a filter (similar to [`-filter`](#-filter) command).
+`where=`  Perform calculations on a subset of features, using a boolean JS expression as a filter (similar to [`-filter`](#-filter) command).
 
 `target=`
 
