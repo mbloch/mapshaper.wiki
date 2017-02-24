@@ -6,7 +6,7 @@ Mapshaper takes a list of commands and runs them in sequence. A command consists
 
 ```bash
 # Read a Shapefile, simplify using Douglas-Peucker, output as GeoJSON
-mapshaper -i provinces.shp -simplify dp 20% -o format=geojson out.json
+mapshaper provinces.shp -simplify dp 20% -o format=geojson out.json
 ```
 
 Command options can take three forms:
@@ -72,7 +72,7 @@ Command options can take three forms:
 
 These options are used by multiple commands
 
-`name=` Rename the layer (or layers) targeted by a command.
+`name=` Rename the layer (or layers) modified by a command.
 
 `target=` Specify the layer or layers targeted by a command. Takes the name of a layer, the number of a layer (first layer is 1), or a comma-separated list of layer names or numbers. Names may contain the `*` wildcard.
 
@@ -172,10 +172,10 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 
 `delimiter=`  (CSV) Set the field delimiter for CSV/delimited text output; e.g. `delimiter=|`.
 
-**Example**   Convert all the Shapefiles in one directory into GeoJSON files in a different directory.
-
+**Example**
 ```bash
-mapshaper shapefiles/*.shp -o output/ format=geojson
+# Convert all the Shapefiles in one directory into GeoJSON files in a different directory.
+mapshaper shapefiles/*.shp -o geojson/ format=geojson
 ```
 
 ### -clip
@@ -194,7 +194,6 @@ Other options: [`name` `+` `target`](#common-options)
 # Example: Clip a polygon layer using another polygon layer.
 mapshaper usa_counties.shp -clip land-area.shp -o
 ```
-
 
 
 ### -dissolve
@@ -239,6 +238,7 @@ Apply a JavaScript expression to each feature in a layer. Data properties are av
 `target=`  Layer to target.
 
 **Properties of `this`**
+*Properties are read-only unless otherwise indicated.*
 
 All layer types
 - `this.id` Numerical id of the feature (0-based)
@@ -246,8 +246,8 @@ All layer types
 
 Point layers
 - `this.coordinates` An array of [x, y] coordinates with one or more members, or null (read/write)
-- `this.x`  X-coord of point, or `null` if geometry is empty. Returns x-coord of the first point of multi-point features.
-- `this.y`  Y-coord of point or `null`.
+- `this.x`  X-coordinate of point, or `null` if geometry is empty. Returns x-coord of the first point of multi-point features.
+- `this.y`  Y-coordinate of point or `null`.
 
 Polygon layers
 - `this.area` Area of polygon feature, after any simplification is applied
@@ -322,6 +322,12 @@ Apply a boolean JavaScript expression to each feature, removing features that ev
 `remove-empty` Delete features with null geometry. May be used by itself or in combination with an `<expression>`.
 
 Other options: [`name` `+` `target` ](#common-options)
+
+```bash
+# Example: Select counties from New England states
+mapshaper usa_counties.shp -filter '"ME,VT,NH,MA,CT,RI".indexOf(STATE) > -1' -o ne_counties.shp
+```
+
 
 ### -filter-fields
 
