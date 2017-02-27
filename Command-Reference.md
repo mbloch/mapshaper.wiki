@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.10 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.13 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ### Command line syntax
 
@@ -206,6 +206,8 @@ Aggregate groups of features using a data field, or aggregate all features if no
 
 `planar`   [points] Treat decimal degree coordinates as planar cartesian coordinates when calculating dissolve centroids. (By default, mapshaper calculates the centroids of lat-long point data in 3D space.)
 
+`calc=` Use built-in JavaScript functions to create data fields in the dissolved layer. See example below; see [-calc](#-calc) for a list of supported functions.
+
 `sum-fields=` Fields to sum when dissolving (comma-sep. list).
           
 `copy-fields=`  Fields to copy when dissolving (comma-sep. list). Copies values from the first feature in each group of dissolved features.
@@ -213,8 +215,11 @@ Aggregate groups of features using a data field, or aggregate all features if no
 Other options: `name=` `+` `target=`
 
 ```bash
-# Example: Aggregate county polygons to states.
+# Example: Aggregate county polygons to states
 mapshaper counties.shp -dissolve STATE -o states.shp
+
+# Example: Use the calc= option to count the number of dissolved features and perform other calculations
+mapshaper counties.shp -dissolve STATE calc='n = count(), total_pop = sum(POP), max_pop = max(POP), min_pop = min(POP)'
 ```
 
 
@@ -222,7 +227,7 @@ mapshaper counties.shp -dissolve STATE -o states.shp
 
 (Experimental) Similar to `-dissolve`, but able to dissolve overlapping polygons as well as adjacent polygons.
 
-Options: `<field>` `sum-fields=` `copy-fields=` `name=` `+` `target=`
+Options: `<field>` `calc=` `sum-fields=` `copy-fields=` `name=` `+` `target=`
 
 
 ### -each
