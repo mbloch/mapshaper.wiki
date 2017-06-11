@@ -12,7 +12,7 @@ Here's an example Make target:
 
 ```makefile
 europe.json: shp/europe.shp
-	@mapshaper auto-snap $< encoding=utf8  \
+	mapshaper auto-snap $< encoding=utf8  \
 	-rename-layers countries \
 	-filter "CONTINENT == 'Europe'" \
 	-simplify 15% keep-shapes \
