@@ -16,7 +16,7 @@ europe.json: shp/europe.shp
 	-rename-layers countries \
 	-filter "CONTINENT == 'Europe'" \
 	-simplify 15% keep-shapes \
-	-o force format=topojson $@
+	-o format=topojson $@
 ```
 
 ### Option two: mapshaper.runCommands()
