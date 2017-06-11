@@ -8,6 +8,17 @@ If you include mapshaper as a dependency in the `package.json` file of a Node.js
 
 **Note:** Starting with version 0.4.0, the `-o force` flag is no longer needed, mapshaper will overwrite existing files by default.
 
+Here's an example Make target:
+
+```makefile
+europe.json: shp/europe.shp
+	@./node_modules/.bin/mapshaper auto-snap $< encoding=utf8  \
+	-rename-layers countries \
+	-filter "CONTINENT == 'Europe'" \
+	-simplify 15% keep-shapes \
+	-o force format=topojson $@
+```
+
 ### Option two: mapshaper.runCommands()
 
 mapshaper.**runCommands**(*commands*, *done*)
