@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.13 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.24 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ### Command line syntax
 
@@ -26,7 +26,9 @@ Command options can take three forms:
 
 **Editing**
 
+[-affine](#-affine)
 [-clip](#-clip)
+[-colorizer](#-colorizer)
 [-dissolve](#-dissolve)
 [-dissolve2](#-dissolve2)
 [-each](#-each)
@@ -170,6 +172,8 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 
 `margin=`   (SVG) Set the margin between coordinate data and the edge of the viewport (default is 1).
 
+`point-symbol=square`  (SVG) Use squares instead of circles to symbolize point data.
+
 `delimiter=`  (CSV) Set the field delimiter for CSV/delimited text output; e.g. `delimiter=|`.
 
 **Example**
@@ -177,6 +181,23 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 # Convert all the Shapefiles in one directory into GeoJSON files in a different directory.
 mapshaper shapefiles/*.shp -o geojson/ format=geojson
 ```
+
+### -affine
+
+Transform coordinates by shifting, scaling and rotating. Not recommended for unprojected datasets.
+
+`shift=`  X,Y shift in source units (e.g. 5000,-5000)
+
+`scale=`  Scale (default is 1)
+
+`rotate=`  Angle of rotation in degrees (default is 0)
+
+`anchor=`  Center of rotation/scaling (default is center of the bounding box of the selected content)
+
+`where=`  Use a JS expression to select a subset of features.
+
+Other options: `target=`
+
 
 ### -clip
 
@@ -195,10 +216,28 @@ Other options: [`name` `+` `target`](#common-options)
 mapshaper usa_counties.shp -clip land-area.shp -o
 ```
 
+### -colorizer
+
+Define a function for converting data values to colors that can be used in subsequent calls to the `-svg-style` command.
+
+`name=`  Name of the colorizer function.
+
+`colors=`  List of CSS colors.
+
+`breaks=`  Ascending-order list of breaks (thresholds) for creating a sequential color scheme.
+
+`categories=`  List of data values (keys) for creating a categorical color scheme.
+
+`other=`  Default color for categorical scheme (defaults to `nodata` color).
+
+`nodata=` Color to use for invalid or missing data (default is white).
+
+`precision=` Rounding precision to apply to numerical data before converting to a color (e.g. `0.1`).
+
 
 ### -dissolve
 
-Aggregate groups of features using a data field, or aggregate all features if no field is given. For polygon layers, `-dissolve` merges adjacent polygons by erasing shared boundaries. For point layers, `-dissolve` replaces a group of points with their centroid. Polyline layers are not supported.
+Aggregate groups of features using a data field, or aggregate all features if no field is given. For polygon layers, `-dissolve` merges adjacent polygons by erasing shared boundaries. For point layers, `-dissolve` replaces a group of points with their centroid.
 
 `<field>`  Name of a data field to dissolve on.
 
@@ -388,7 +427,7 @@ mapshaper states.shp -filter 'STATE=="OR" || STATE=="WA"' -innerlines -o
 
 ### -join
 
-Join attribute data from a source layer or file to a target layer. If the `keys=` option is used, Mapshaper will join records by matching the values of key fields. If the `keys=` option is missing, Mapshaper will perform a point-to-polygon or polygon-to-point spatial join.
+Join attribute data from a source layer or file to a target layer. If the `keys=` option is used, Mapshaper will join records by matching the values of key fields. If the `keys=` option is missing, Mapshaper will perform a point-to-polygon, polygon-to-point or point-to-point spatial join.
 
 `<file|layer>`  File or layer containing data records to join.
 
@@ -478,6 +517,8 @@ Create a point layer, either from polygon geometry or from values in the attribu
 
 `inner` Create points in the interior of the largest ring of each polygon feature. Inner points are located away from polygon boundaries.
 
+`vertices` Convert polygon and polyline features into point features containing the unique vertices in each shape.
+
 Other options: `name=` `+` `target=`
 
 ```bash
@@ -493,6 +534,8 @@ mapshaper counties.shp -each 'cx=this.innerX, cy=this.innerY' -points x=cx y=cy 
 Project a dataset using a proj4 string or alias (use the [`-projections`](#-projections) command to list available projections). This command affects all layers of the current dataset.
 
 `densify` Interpolate vertices along long line segments as needed to approximate curved lines.
+
+`source=` Match the projection of the given layer or .prj file.
 
 `from=` Define the pre-projected coordinate system, if unknown. This option is not needed if the source coordinate system is defined by a .prj file, or if the source CS is WGS84.
 
