@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.24 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.32 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ### Command line syntax
 
@@ -232,12 +232,12 @@ Define a function for converting data values to colors that can be used in subse
 
 `nodata=` Color to use for invalid or missing data (default is white).
 
-`precision=` Rounding precision to apply to numerical data before converting to a color (e.g. `0.1`).
+`precision=` Rounding precision to apply to numerical data before converting to a color (e.g. 0.1).
 
 
 ### -dissolve
 
-Aggregate groups of features using a data field, or aggregate all features if no field is given. For polygon layers, `-dissolve` merges adjacent polygons by erasing shared boundaries. For point layers, `-dissolve` replaces a group of points with their centroid.
+Aggregate groups of features using a data field, or aggregate all features if no field is given. For polygon layers, `-dissolve` merges adjacent polygons by erasing shared boundaries. For point layers, `-dissolve` replaces a group of points with their centroid. For polyline layers, `-dissolve` tries to merge contiguous polylines into as few polylines as possible.
 
 `<field>`  Name of a data field to dissolve on.
 
@@ -467,9 +467,9 @@ mapshaper states.shp -join demographics.txt keys=STATE_FIPS,FIPS:str
 
 ### -lines
 
-Convert polygons to topological boundaries. With no argument, external (unshared) boundaries are attributed as TYPE 0 and internal (shared) boundaries are TYPE 1. Giving a field name adds an intermediate level of hierarchy at TYPE 1, with the lowest-level internal boundaries set to TYPE 2. Giving a comma-sep. list of fields adds additional levels of hierarchy.
+Convert polygons to topological boundaries. Without the `<fields>` argument, external (unshared) boundaries are attributed as `TYPE: "outer", RANK: 0` and internal (shared) boundaries are `TYPE: "inner", RANK: 1`. 
 
-`<fields>` (Optional) comma-separeated list of attribute fields.
+`<fields>` (Optional) comma-separated list of attribute fields. A single field name adds an intermediate level of hierarchy at `TYPE: <field name>, RANK: 1`, with the lowest-level internal boundaries set to `RANK: 2`. A comma-separated list of fields adds additional levels of hierarchy.
 
 Other options: `name=` `+` `target=`
 
@@ -519,6 +519,10 @@ Create a point layer, either from polygon geometry or from values in the attribu
 
 `vertices` Convert polygon and polyline features into point features containing the unique vertices in each shape.
 
+`interpolated` Interpolate points along polylines. Requires the `interval=` option to be set. Original vertices are replaced by interpolated vertices.
+
+`interval=` Distance between interpolated points (in meters if coordinates are unprojected, or projected units).
+
 Other options: `name=` `+` `target=`
 
 ```bash
@@ -531,20 +535,25 @@ mapshaper counties.shp -each 'cx=this.innerX, cy=this.innerY' -points x=cx y=cy 
 
 ### -proj
 
-Project a dataset using a proj4 string or alias (use the [`-projections`](#-projections) command to list available projections). This command affects all layers of the current dataset.
+Project a dataset using a Proj.4 string or alias (use the [`-projections`](#-projections) command to list available projections). This command affects all layers in the dataset of the targeted layer or layers.
 
 `densify` Interpolate vertices along long line segments as needed to approximate curved lines.
 
-`source=` Match the projection of the given layer or .prj file.
+`match=` Match the projection of the given layer or .prj file.
 
 `from=` Define the pre-projected coordinate system, if unknown. This option is not needed if the source coordinate system is defined by a .prj file, or if the source CS is WGS84.
 
+`target=` Layer(s) to target. All layers belonging to the same dataset as a targeted layer will be reprojected. To reproject all datasets, use `target=*`.
+
 **Examples**
 ```bash
-# Convert a GeoJSON file to New York Long Island state plane coords, using a proj4 string
+# Convert a GeoJSON file to New York Long Island state plane CRS, using a Proj.4 string
 mapshaper nyc.json -proj +proj=lcc +lat_1=41.03333333333333 +lat_2=40.66666666666666 \
 +lat_0=40.16666666666666 +lon_0=-74 +x_0=300000 +y_0=0 +ellps=GRS80 +datum=NAD83 +units=m \
 -o
+
+# Apply the same projection usig an EPSG code (not available in the Web UI)
+mapshaper nyc.json -proj +init=EPSG:2831 -o
 
 # Convert an unprojected U.S. Shapefile into a composite projection with Alaska
 # and Hawaii repositioned and rescaled to fit in the lower left corner.
@@ -713,6 +722,8 @@ Other options: `target=`
 Set default target layer
 
 `<target>`  Name or id of a layer (first layer is 1).
+`type=`  Type of layer(s) to match (polygon, polyline or point). This is useful when importing GeoJSON files containing several types of geometry.
+`name=`   Rename the target layer.
 
 ### -uniq
 
