@@ -722,7 +722,9 @@ Other options: `target=`
 Set default target layer
 
 `<target>`  Name or id of a layer (first layer is 1).
+
 `type=`  Type of layer(s) to match (polygon, polyline or point). This is useful when importing GeoJSON files containing several types of geometry.
+
 `name=`   Rename the target layer.
 
 ### -uniq
