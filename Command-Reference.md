@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.32 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.38 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ### Command line syntax
 
@@ -469,7 +469,7 @@ mapshaper states.shp -join demographics.txt keys=STATE_FIPS,FIPS:str
 
 Convert polygons to topological boundaries. Without the `<fields>` argument, external (unshared) boundaries are attributed as `TYPE: "outer", RANK: 0` and internal (shared) boundaries are `TYPE: "inner", RANK: 1`. 
 
-`<fields>` (Optional) comma-separated list of attribute fields. A single field name adds an intermediate level of hierarchy at `TYPE: <field name>, RANK: 1`, with the lowest-level internal boundaries set to `RANK: 2`. A comma-separated list of fields adds additional levels of hierarchy.
+`<fields>` (Optional) comma-separated list of attribute fields. A single field name adds an intermediate level of hierarchy with attributes: `TYPE: <field name>, RANK: 1`, and the lowest-level internal boundaries are given attributes `TYPE: "outer", RANK: 2`. A comma-separated list of fields adds additional levels of hierarchy.
 
 Other options: `name=` `+` `target=`
 
@@ -518,6 +518,8 @@ Create a point layer, either from polygon geometry or from values in the attribu
 `inner` Create points in the interior of the largest ring of each polygon feature. Inner points are located away from polygon boundaries.
 
 `vertices` Convert polygon and polyline features into point features containing the unique vertices in each shape.
+
+`endpoints` Capture the unique endpoints of polygon and polyline arcs.
 
 `interpolated` Interpolate points along polylines. Requires the `interval=` option to be set. Original vertices are replaced by interpolated vertices.
 
@@ -700,19 +702,39 @@ mapshaper tracts.shp
 
 ### -svg-style
 
-Add common SVG style attributes for SVG export and display in the web UI. Style options take either a literal value or a JS expression. See the [`-each`](#-each) command for help with expressions.
+Add common SVG attributes for SVG export and display in the web UI. Attribute values take either a literal value or a JS expression. See the [`-each`](#-each) command for help with expressions.
 
-`class=` one or more CSS classes, separated by spaces (e.g. `class="light semi-transparent"`)
+`class=`           One or more CSS classes, separated by spaces (e.g. `class="light semi-transparent"`)
 
-`fill=` fill color (e.g. `#eee` `pink` `rgba(0, 0, 0, 0.2)`)
+`fill=`            Fill color (e.g. `#eee` `pink` `rgba(0, 0, 0, 0.2)`)
 
-`stroke=` stroke color
+`stroke=`          Stroke color
 
-`stroke-width=` stroke width
+`stroke-width=`    Stroke width
 
-`opacity=` symbol opacity (e.g. `opacity=0.5`)
+`opacity=`         Symbol opacity (e.g. `opacity=0.5`)
 
-`r=` circle radius (point features are exported as circles)
+`r=`               Circle radius. Setting this exports points as SVG `<circle>` symbols, unless the `-o point-symbol=square` option is used.
+
+`label-text=`      Label text (set this to export points as labels).
+  
+`text-anchor=`     Horizontal justification of label text. Possible values are: start, end or middle (the default).
+
+`dx=`              X offset of labels (default is 0)
+
+`dy=`              Y offset of labels (default is baseline-aligned)
+  
+`font-size=`       Size of label text (default is 12)
+  
+`font-family=`     CSS font family of labels (default is sans-serif)
+
+`font-weight=`     CSS font weight property of labels (e.g. bold, 700)
+
+`font-style=`      CSS font style property of labels (e.g. italic)
+
+`letter-spacing=`  CSS letter-spacing property of labels
+ 
+`line-height=`     Line spacing of multi-line labels (default is 1.1em). Lines are separated by newline characters in the label text.
 
 Other options: `target=`
 
@@ -732,6 +754,8 @@ Set default target layer
 Delete features with the same id as a previous feature
 
 `<expression>`  JS expression to obtain the id of a feature. Uses the same expression syntax as [`-each`](#-each).
+
+`verbose`       Print information about each removed feature.
 
 `target=`
 
