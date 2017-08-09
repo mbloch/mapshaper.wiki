@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.38 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.43 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ### Command line syntax
 
@@ -140,7 +140,7 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 
 `target=` Specify layer(s) to export (comma-separated list). The default target is the output layer(s) of the previous command. Use `target=*` to select all layers.
 
-`force`  Let output files overwrite existing files if there is a name conflict, instead of renaming.
+`force`  Allow output files to overwrite input files (without this option, overwriting input files is not allowed).
 
 `cut-table`  Detach attribute data from shapes and save as a JSON file.
 
@@ -166,11 +166,13 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 
 `topojson-precision=`	(TopoJSON) Set quantization as a fraction of the average segment length.
 
+`rfc7946`  (GeoJSON) Generate RFC 7946-compatible GeoJSON: default 6-decimal precision, CCW outer-ring winding order, antimeridian-spanning bbox. A warning is printed if the output CRS is not WGS84.
+
 `combine-layers`  (GeoJSON) Combine multiple output layers into a single GeoJSON file.
 
-`width=`    (SVG) Set the width of the SVG viewport (default is 800).
+`width=`    (SVG/TopoJSON) Set the width of the output dataset in pixels. When used with TopoJSON output, this option switches the output coordinates from geographic units to pixels and flips the Y axis. SVG output is always in pixels (default SVG width is 800).
 
-`margin=`   (SVG) Set the margin between coordinate data and the edge of the viewport (default is 1).
+`margin=`   (SVG/TopoJSON) Set the margin between coordinate data and the edge of the viewport (default is 1).
 
 `point-symbol=square`  (SVG) Use squares instead of circles to symbolize point data.
 
@@ -213,7 +215,7 @@ Other options: [`name` `+` `target`](#common-options)
 
 ```bash
 # Example: Clip a polygon layer using another polygon layer.
-mapshaper usa_counties.shp -clip land-area.shp -o
+mapshaper usa_counties.shp -clip land-area.shp -o clipped.shp
 ```
 
 ### -colorizer
@@ -241,7 +243,7 @@ Aggregate groups of features using a data field, or aggregate all features if no
 
 `<field>`  Name of a data field to dissolve on.
 
-`weight=`  [points] Name of a field or a JS expression for generating weighted centroids. For example, the following command estimates the "center of mass" of the U.S. population: ` mapshaper census_tracts.shp -points -dissolve weight=POPULATION`
+`weight=`  [points] Name of a field or a JS expression for generating weighted centroids. For example, the following command estimates the "center of mass" of the U.S. population: ` mapshaper census_tracts.shp -points -dissolve weight=POPULATION -o out.shp`
 
 `planar`   [points] Treat decimal degree coordinates as planar cartesian coordinates when calculating dissolve centroids. (By default, mapshaper calculates the centroids of lat-long point data in 3D space.)
 
@@ -316,19 +318,19 @@ Polygon and polyline layers
 
 ```bash
 # Create two fields
-mapshaper counties.shp -each 'STATE_FIPS=COUNTY_FIPS.substr(0, 2), AREA=this.area'
+mapshaper counties.shp -each 'STATE_FIPS=COUNTY_FIPS.substr(0, 2), AREA=this.area' -o out.shp
 
 # Delete two fields
-mapshaper states.shp -each 'delete STATE_NAME, delete GEOID'
+mapshaper states.shp -each 'delete STATE_NAME, delete GEOID' -o out.shp
 
 # Rename a field
-mapshaper states.shp -each 'STATE_NAME=NAME, delete NAME'
+mapshaper states.shp -each 'STATE_NAME=NAME, delete NAME' -o out.shp
 
 # Print the value of a field to the console
 mapshaper states.shp -each 'console.log(NAME)'
 
 # Assign a new data record to each feature
-mapshaper states.shp -each 'this.properties = {FID: this.id}'
+mapshaper states.shp -each 'this.properties = {FID: this.id}' -o out.shp
 ```
 
 
@@ -346,7 +348,7 @@ Other options: [`name` `+` `target` ](#common-options)
 
 ```bash
 # Example: Erase a polygon layer using another polygon layer.
-mapshaper usa_counties.shp -erase lakes.shp -o
+mapshaper usa_counties.shp -erase lakes.shp -o out.shp
 ```
 
 
@@ -381,7 +383,7 @@ Options: `<fields>` `target=`
 
 ```bash
 # Example: Retain two fields
-mapshaper states.shp -filter-fields FID,NAME
+mapshaper states.shp -filter-fields FID,NAME -o out.shp
 ```
 
 ### -filter-islands
@@ -421,7 +423,7 @@ Options: `name=` `+` `target=`
 
 ```bash
 # Example: Extract the boundary between two states.
-mapshaper states.shp -filter 'STATE=="OR" || STATE=="WA"' -innerlines -o
+mapshaper states.shp -filter 'STATE=="OR" || STATE=="WA"' -innerlines -o out.shp
 ```
 
 
@@ -456,13 +458,13 @@ Other options: `encoding=` `target=`
 Join a point layer to a polygon layer (spatial join), using the `calc=` option to handle many-to-one matches.
 
 ```bash
-mapshaper states.shp -join points.shp calc='median_score = median(score), mean_score = average(score), join_count = count()'
+mapshaper states.shp -join points.shp calc='median_score = median(score), mean_score = average(score), join_count = count()' -o out.shp
 ```
 
 Copy data from a csv file to the attribute table of a Shapefile by matching values from the *STATE_FIPS* field of the Shapefile and the *FIPS* field of the csv file. (The ':str' suffix prevents FIPS codes from being converted to numbers.)
 
 ```bash
-mapshaper states.shp -join demographics.txt keys=STATE_FIPS,FIPS:str
+mapshaper states.shp -join demographics.txt keys=STATE_FIPS,FIPS:str -o out.shp
 ```
 
 ### -lines
@@ -552,17 +554,17 @@ Project a dataset using a Proj.4 string or alias (use the [`-projections`](#-pro
 # Convert a GeoJSON file to New York Long Island state plane CRS, using a Proj.4 string
 mapshaper nyc.json -proj +proj=lcc +lat_1=41.03333333333333 +lat_2=40.66666666666666 \
 +lat_0=40.16666666666666 +lon_0=-74 +x_0=300000 +y_0=0 +ellps=GRS80 +datum=NAD83 +units=m \
--o
+-o out.json
 
-# Apply the same projection usig an EPSG code (not available in the Web UI)
-mapshaper nyc.json -proj +init=EPSG:2831 -o
+# Apply the same projection using an EPSG code
+mapshaper nyc.json -proj +init=EPSG:2831 -o out.json
 
 # Convert an unprojected U.S. Shapefile into a composite projection with Alaska
 # and Hawaii repositioned and rescaled to fit in the lower left corner.
-mapshaper us_states.shp -proj albersusa -o
+mapshaper us_states.shp -proj albersusa -o out.shp
 
 # Convert a projected Shapefile to WGS84 coordinates
-mapshaper area.shp -proj wgs84 -o
+mapshaper area.shp -proj wgs84 -o out.shp
 ```
 
 ### -rename-fields
@@ -573,7 +575,7 @@ Options: `<field>` `target=`
 
 ```bash
 # Example: rename STATE_FIPS to FIPS and STATE_NAME to NAME
-mapshaper states.shp -rename-fields FIPS=STATE_FIPS,NAME=STATE_NAME
+mapshaper states.shp -rename-fields FIPS=STATE_FIPS,NAME=STATE_NAME -o out.shp
 ```
 
 
@@ -588,7 +590,7 @@ Assign new names to layers. If fewer names are given than there are layers, the 
 ```bash
 # Example: Create a TopoJSON file with sensible object names.
 mapshaper ne_50m_rivers_lake_centerlines.shp ne_50m_land.shp combine-files \
-  -rename-layers water,land -o layers.topojson 
+  -rename-layers water,land -o target=* layers.topojson 
 ```
 
 ### -simplify
@@ -630,7 +632,7 @@ When working with multiple polygon and polyline layers, the `-simplify` command 
 **Examples**
 ```bash
 # Simplify counties.shp using the default algorithm, retaining 10% of removable vertices.
-mapshaper counties.shp -simplify 10% -o
+mapshaper counties.shp -simplify 10% -o simplified.shp
 
 # Use Douglas-Peucker simplification with a 100 meter threshold.
 mapshaper states.shp -simplify dp interval=100 -o simplified/
@@ -696,8 +698,9 @@ Options: `<expression>` `target=`
 # Aggregate census tracts into groups of less than 1,000,000 population and less than 100 sq km in area.
 mapshaper tracts.shp
   -subdivide "sum('POPULATION') >= 1000000 && sum('this.area') > 1e8" \
-  -dissolve sum-fields=POPULATION
-  -o merge-layers tract_groups.shp -i census_tracts.shp
+  -dissolve sum-fields=POPULATION \
+  -merge-layers \
+  -o tract_groups.shp
 ```
 
 ### -svg-style
@@ -766,7 +769,7 @@ mapshaper polygons.shp \
 	-explode \
 	-sort 'this.area' descending \
 	-uniq 'fid' \
-	-o
+	-o out.shp
 ```
 
 
