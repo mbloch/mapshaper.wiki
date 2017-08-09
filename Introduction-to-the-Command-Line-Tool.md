@@ -31,7 +31,7 @@ mapshaper locations.csv -points x=lng y=lat -o format=geojson
 ##### Simplify a polygon layer (works for polylines too)
 ```bash
 # Retain 10% of removable vertices
-mapshaper counties.shp -simplify 10% -o
+mapshaper counties.shp -simplify 10% -o out.shp
 ```
 
 ##### Clip a layer of polygons, lines or points using polygons in a second layer
@@ -79,7 +79,7 @@ mapshaper tabblock2010_36_pophu.shp \
   -each 'TRACT=BLOCKID10.substr(0,11)' \
   -filter 'POP10 > 0' \
   -dissolve TRACT sum-fields=POP10 \
-  -o
+  -o out.shp
 ```
 
 ```bash
@@ -87,7 +87,7 @@ mapshaper tabblock2010_36_pophu.shp \
 mapshaper counties.shp \
   -dissolve STATE_FIPS name=states \
   -dissolve + name=usa \
-  -o
+  -o out.shp
 ```
 
 
