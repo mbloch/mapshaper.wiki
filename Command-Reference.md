@@ -174,6 +174,8 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 
 `margin=`   (SVG/TopoJSON) Set the margin between coordinate data and the edge of the viewport (default is 1).
 
+`svg-scale=`   (SVG) Scale SVG output using geographical units per pixel (an alternative to the `width=` option).
+
 `point-symbol=square`  (SVG) Use squares instead of circles to symbolize point data.
 
 `delimiter=`  (CSV) Set the field delimiter for CSV/delimited text output; e.g. `delimiter=|`.
