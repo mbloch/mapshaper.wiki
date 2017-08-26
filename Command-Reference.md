@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.46 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.49 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ### Command line syntax
 
@@ -45,9 +45,12 @@ Command options can take three forms:
 [-merge-layers](#-merge-layers)
 [-point-grid](#-point-grid)
 [-points](#-points)
+[-polygons](#-polygons)
 [-proj](#-proj)
+[-rectangle](#-rectangle)
 [-rename-fields](#-rename-fields)
 [-rename-layers](#-rename-layers)
+[-shape](#-shape)
 [-simplify](#-simplify)
 [-sort](#-sort)
 [-split](#-split)
@@ -174,7 +177,7 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 
 `width=`    (SVG/TopoJSON) Set the width of the output dataset in pixels. When used with TopoJSON output, this option switches the output coordinates from geographic units to pixels and flips the Y axis. SVG output is always in pixels (default SVG width is 800).
 
-`margin=`   (SVG/TopoJSON) Set the margin between coordinate data and the edge of the viewport (default is 1).
+`margin=`   (SVG/TopoJSON) Set the margin between coordinate data and the edge of the viewport (default is 1). To assign different margins to each side, pass a list of values in the order `<left,bottom,right,top>` (similar to the `bbox=` option found in other commands).
 
 `svg-scale=`   (SVG) Scale SVG output using geographical units per pixel (an alternative to the `width=` option).
 
@@ -296,11 +299,12 @@ All layer types
 
 Point layers
 - `this.coordinates` An array of [x, y] coordinates with one or more members, or null (read/write)
-- `this.x`  X-coordinate of point, or `null` if geometry is empty. Returns x-coord of the first point of multi-point features.
-- `this.y`  Y-coordinate of point or `null`.
+- `this.x`  X-coordinate of point, or `null` if geometry is empty. Refers to the first point of multi-point features. (read/write)
+- `this.y`  Y-coordinate of point or `null`. (read/write)
 
 Polygon layers
-- `this.area` Area of polygon feature, after any simplification is applied
+- `this.area` Area of polygon feature, after any simplification is applied. For lat-long datasets, returns area on a sphere in units of square meters.
+- `this.planarArea` Calculates the planar area of lat-long datasets, as though latitude and longitude were cartesian coordinates.
 - `this.originalArea` Area of polygon feature without simplification
 - `this.centroidX` X-coord of centroid
 - `this.centroidY` Y-coord of centroid
@@ -541,6 +545,14 @@ mapshaper counties.shp -points inner -o points.shp
 mapshaper counties.shp -each 'cx=this.innerX, cy=this.innerY' -points x=cx y=cy -o points.shp
 ```
 
+### -polygons
+
+Convert a polyline layer to a polygon layer by linking together intersecting polylines to form rings.
+
+`gap-tolerance=`  Close gaps ("undershoots") between polylines up to the distance specified by this option.
+
+Other options: `target=`
+
 ### -proj
 
 Project a dataset using a Proj.4 string or alias (use the [`-projections`](#-projections) command to list available projections). This command affects all layers in the dataset of the targeted layer or layers.
@@ -571,6 +583,19 @@ mapshaper us_states.shp -proj albersusa -o out.shp
 mapshaper area.shp -proj wgs84 -o out.shp
 ```
 
+### -rectangle
+
+Create a new layer containing a rectangular polygon.
+
+`bbox=<xmin,ymin,xmax,ymax>`  Give the coordinates of the rectangle.
+
+`source=` Create a bounding box around a given layer.
+
+`offset=` Expand the sides of the rectangle by this amount.
+
+`name=` Assign a name to the newly created layer.
+
+
 ### -rename-fields
 
 Rename data fields. Takes the names of fields to rename as a comma-separated list. To rename a field from A to B, use the assignment operator: B=A.
@@ -596,6 +621,19 @@ Assign new names to layers. If fewer names are given than there are layers, the 
 mapshaper ne_50m_rivers_lake_centerlines.shp ne_50m_land.shp combine-files \
   -rename-layers water,land -o target=* layers.topojson 
 ```
+
+### -shape
+
+Create a new layer containing a single polyline or polygon shape.
+
+`coordinates=<x,y,...>`  Specify vertex coordinates as a comma-separated list.
+
+`offsets=<dx,dy,...>`   Specify vertex coordinates as a list of offsets from the previous vertex. The first vertex in the list is offset from the last coordinate in the `coordinates=` list.
+
+`closed`  Close an open path to form a polygon shape.
+
+`name=` Assign a name to the newly created layer.
+
 
 ### -simplify
 
@@ -711,6 +749,8 @@ mapshaper tracts.shp
 
 Add common SVG attributes for SVG export and display in the web UI. Attribute values take either a literal value or a JS expression. See the [`-each`](#-each) command for help with expressions.
 
+`where=`           Boolean JS expression for targetting a subset of features.
+
 `class=`           One or more CSS classes, separated by spaces (e.g. `class="light semi-transparent"`)
 
 `fill=`            Fill color (e.g. `#eee` `pink` `rgba(0, 0, 0, 0.2)`)
@@ -723,7 +763,7 @@ Add common SVG attributes for SVG export and display in the web UI. Attribute va
 
 `r=`               Circle radius. Setting this exports points as SVG `<circle>` symbols, unless the `-o point-symbol=square` option is used.
 
-`label-text=`      Label text (set this to export points as labels).
+`label-text=`      Label text (set this to export points as labels). To create multiline labels, insert line delimiters into the label text. There are three possible line delimiters: the newline character, `\n` (underscore + "n"), and `<br>`.
   
 `text-anchor=`     Horizontal justification of label text. Possible values are: start, end or middle (the default).
 
