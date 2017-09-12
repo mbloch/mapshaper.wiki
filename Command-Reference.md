@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.49 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.50 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ### Command line syntax
 
@@ -31,6 +31,7 @@ Command options can take three forms:
 [-colorizer](#-colorizer)
 [-dissolve](#-dissolve)
 [-dissolve2](#-dissolve2)
+[-drop](#-drop)
 [-each](#-each)
 [-erase](#-erase)
 [-explode](#-explode)
@@ -276,6 +277,16 @@ mapshaper counties.shp -dissolve STATE calc='n = count(), total_pop = sum(POP), 
 (Experimental) Similar to `-dissolve`, but able to dissolve overlapping polygons as well as adjacent polygons.
 
 Options: `<field>` `calc=` `sum-fields=` `copy-fields=` `name=` `+` `target=`
+
+### -drop
+
+Delete the target layer(s) or elements within the target layer(s).
+
+`fields=`  Delete a (comma-separated) list of attribute data fields. To delete all fields, use `fields=*`.
+
+`geometry`  Delete all geometry.
+
+`target=`  Layer(s) to target.
 
 
 ### -each
