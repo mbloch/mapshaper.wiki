@@ -1,6 +1,6 @@
 This documentation applies to version 0.4.50 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
-### Command line syntax
+## Command line syntax
 
 Mapshaper takes a list of commands and runs them in sequence. A command consists of the name of a command, prefixed by a hyphen, followed by options for the command. The initial import command `-i` can be omitted. Example:
 
@@ -17,7 +17,7 @@ Command options can take three forms:
 
   - Name/value pairs, like `format=geojson`
 
-### Index of commands
+## Index of commands
 
 **File I/O**
 
