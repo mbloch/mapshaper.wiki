@@ -1,6 +1,0 @@
-- [[Introduction to the Command Line Tool]]
-- [[Command Reference]]
-- [[Web Interface]]
-- [[Simplification Tips]]
-- [[Topology Issues]]
-- [[Using Mapshaper Programmatically]]
