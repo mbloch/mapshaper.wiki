@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.50 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.55 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -27,6 +27,7 @@ Command options can take three forms:
 **Editing**
 
 [-affine](#-affine)
+[-clean](#-clean)
 [-clip](#-clip)
 [-colorizer](#-colorizer)
 [-dissolve](#-dissolve)
@@ -205,6 +206,17 @@ Transform coordinates by shifting, scaling and rotating. Not recommended for unp
 `anchor=`  Center of rotation/scaling (default is center of the bounding box of the selected content)
 
 `where=`  Use a JS expression to select a subset of features.
+
+Other options: `target=`
+
+### -clean
+
+Repair overlaps and fill small gaps between adjacent polygons. Only gaps that are completely enclosed can be filled. 
+Areas that are contained by more than one polygon (overlaps) are assigned to the polygon with the largest area. Similarly, gaps are assigned to the largest-area polygon. This rule may give undesired results and will likely change in the future.
+
+`min-gap-area=`   Gaps smaller than this area will be filled; larger gaps will be retained as holes in the polygon mosaic. Uses projected units or square meters if the dataset is unprojected. Defaults to a small value.
+
+`snap-interval=`  Snap vertices within a given threshold before detecting gaps and overlaps. Defaults to a very small threshold. Uses source units.
 
 Other options: `target=`
 
