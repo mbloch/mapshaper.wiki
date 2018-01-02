@@ -8,7 +8,7 @@ Mapshaper takes a list of commands and runs them in sequence. A command consists
 # Read a Shapefile, simplify using Douglas-Peucker, output as GeoJSON
 mapshaper provinces.shp -simplify dp 20% -o format=geojson out.json
 ```
-
+s
 Command options can take three forms:
 
   - Values, like `provinces.shp` and `20%` in the above example
