@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.55 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.62 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -102,7 +102,7 @@ By default, multiple input files are processed separately, as if running mapshap
 
 **Options**
 
-`<files>` File or files to input (space-separated list). Use `-` to import TopoJSON or GeoJSON from `/dev/stdin`.
+`<files>` or `files=`  File(s) to input (space-separated list). Use `-` to import TopoJSON or GeoJSON from `/dev/stdin`.
 
 `merge-files` (Deprecated) Merge features from multiple input files into as few layers as possible. Preferred method: import files to separate layers using `-i combine-files`, then use the `-merge-layers` command to merge layers. 
 
@@ -163,6 +163,8 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 
 `prettify`  (Topo/GeoJSON) Format output for readability.
 
+`singles`  (TopoJSON) Save each output layer as a separate file. Each output file and the TopoJSON object that it contains are named after the corresponding data layer. 
+
 `quantization=`     (TopoJSON) Specify quantization as the maximum number of differentiable points along either dimension. Equivalent to the `--q1/--post-quantization` option of Mike Bostock's [topojson](https://github.com/mbostock/topojson/wiki/Command-Line-Reference#quantization) program. By default, mapshaper applies quantization equivalent to 0.02 of the average segment length.
 
 `no-quantization`  (TopoJSON) Arc coordinates are encoded at full precision and without delta-encoding.
@@ -180,6 +182,8 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 `width=`    (SVG/TopoJSON) Set the width of the output dataset in pixels. When used with TopoJSON output, this option switches the output coordinates from geographic units to pixels and flips the Y axis. SVG output is always in pixels (default SVG width is 800).
 
 `margin=`   (SVG/TopoJSON) Set the margin between coordinate data and the edge of the viewport (default is 1). To assign different margins to each side, pass a list of values in the order `<left,bottom,right,top>` (similar to the `bbox=` option found in other commands).
+
+`id-prefix=` Prefix for namespacing layer and feature ids.
 
 `svg-scale=`   (SVG) Scale SVG output using geographical units per pixel (an alternative to the `width=` option).
 
@@ -207,7 +211,7 @@ Transform coordinates by shifting, scaling and rotating. Not recommended for unp
 
 `where=`  Use a JS expression to select a subset of features.
 
-Other options: `target=`
+Common options: `target=`
 
 ### -clean
 
@@ -218,20 +222,22 @@ Areas that are contained by more than one polygon (overlaps) are assigned to the
 
 `snap-interval=`  Snap vertices within a given threshold before detecting gaps and overlaps. Defaults to a very small threshold. Uses source units.
 
-Other options: `target=`
+`allow-empty`  Allow null geometries, which are removed by default.
+
+Common options: `target=`
 
 
 ### -clip
 
 Remove features or portions of features that fall outside a clipping area.
 
-`<source>` Clip to a set of polygon features. Takes the filename or layer id of the clip polygons.
+`<source>` or `source=` Clip to a set of polygon features. Takes the filename or layer id of the clip polygons.
 
 `bbox=<xmin,ymin,xmax,ymax>` Delete features or portions of features that fall outside a bounding box.
 
 `remove-slivers` Remove tiny sliver polygons created by clipping.
 
-Other options: [`name` `+` `target`](#common-options)
+Common options: [`name` `+` `target`](#common-options)
 
 ```bash
 # Example: Clip a polygon layer using another polygon layer.
@@ -273,7 +279,7 @@ Aggregate groups of features using a data field, or aggregate all features if no
           
 `copy-fields=`  Fields to copy when dissolving (comma-sep. list). Copies values from the first feature in each group of dissolved features.
 
-Other options: `name=` `+` `target=`
+Common options: `name=` `+` `target=`
 
 ```bash
 # Example: Aggregate county polygons to states
@@ -307,7 +313,7 @@ Apply a JavaScript expression to each feature in a layer. Data properties are av
 
 **Tip:** Enclose JS expressions in single quotes when using the bash shell (Mac and Linux) to avoid shell expansion of "!" and other special characters. Using the Windows command interpreter, enclose JS expressions in double quotes.
 
-`<expression>`  JavaScript expression to apply to each feature.
+`<expression>` or `expression=`  JavaScript expression to apply to each feature.
 
 `where=`  Secondary boolean JS expression for targetting a subset of features.
 
@@ -369,13 +375,13 @@ mapshaper states.shp -each 'this.properties = {FID: this.id}' -o out.shp
 
 Remove features or portions of features that fall inside an area.
 
-`<source>` File or layer containing erase polygons. Takes the filename or layer id of the erase polygons.
+`<source>` or `source=` File or layer containing erase polygons. Takes the filename or layer id of the erase polygons.
 
 `bbox=<xmin,ymin,xmax,ymax>` Delete features or portions of features that fall inside a bounding box. Similar to `-clip bbox=`.
 
 `remove-slivers` Remove tiny sliver polygons created by erasing.
 
-Other options: [`name` `+` `target` ](#common-options)
+Common options: [`name` `+` `target` ](#common-options)
 
 ```bash
 # Example: Erase a polygon layer using another polygon layer.
@@ -387,18 +393,18 @@ mapshaper usa_counties.shp -erase lakes.shp -o out.shp
 
 Divide each multi-part feature into several single-part features.
 
-Options: `target=`
+Common options: `target=`
 
 
 ### -filter
 
 Apply a boolean JavaScript expression to each feature, removing features that evaluate to false.
 
-`<expression>`  JS expression evaluating to `true` or `false`. Uses the same execution context as [`-each`](#-each).
+`<expression>` or `expression=`  JS expression evaluating to `true` or `false`. Uses the same execution context as [`-each`](#-each).
 
 `remove-empty` Delete features with null geometry. May be used by itself or in combination with an `<expression>`.
 
-Other options: [`name` `+` `target` ](#common-options)
+Common options: [`name` `+` `target` ](#common-options)
 
 ```bash
 # Example: Select counties from New England states
@@ -408,9 +414,11 @@ mapshaper usa_counties.shp -filter '"ME,VT,NH,MA,CT,RI".indexOf(STATE) > -1' -o 
 
 ### -filter-fields
 
-Delete fields in an attribute table. Takes the names of fields to retain in the output table as a comma-separated list.
+Delete fields in an attribute table.
 
-Options: `<fields>` `target=`
+`<fields>` or `fields=`   Comma-separated list of data fields to retain.
+
+Common options: `target=`
 
 ```bash
 # Example: Retain two fields
@@ -462,7 +470,7 @@ mapshaper states.shp -filter 'STATE=="OR" || STATE=="WA"' -innerlines -o out.shp
 
 Join attribute data from a source layer or file to a target layer. If the `keys=` option is used, Mapshaper will join records by matching the values of key fields. If the `keys=` option is missing, Mapshaper will perform a point-to-polygon, polygon-to-point or point-to-point spatial join.
 
-`<file|layer>`  File or layer containing data records to join.
+`<file|layer>` or `source=` File or layer containing data records to join.
 
 `keys=`  Names of two fields to use as join keys, separated by a comma. The key field from the destination table is followed by the key field from the source table. If the `keys=` option is missing, mapshaper performs a spatial join.
 
@@ -502,9 +510,9 @@ mapshaper states.shp -join demographics.txt keys=STATE_FIPS,FIPS:str -o out.shp
 
 Convert polygons to topological boundaries. Without the `<fields>` argument, external (unshared) boundaries are attributed as `TYPE: "outer", RANK: 0` and internal (shared) boundaries are `TYPE: "inner", RANK: 1`. 
 
-`<fields>` (Optional) comma-separated list of attribute fields. A single field name adds an intermediate level of hierarchy with attributes: `TYPE: <field name>, RANK: 1`, and the lowest-level internal boundaries are given attributes `TYPE: "outer", RANK: 2`. A comma-separated list of fields adds additional levels of hierarchy.
+`<fields>` or `fields=` (Optional) comma-separated list of attribute fields. A single field name adds an intermediate level of hierarchy with attributes: `TYPE: <field name>, RANK: 1`, and the lowest-level internal boundaries are given attributes `TYPE: "outer", RANK: 2`. A comma-separated list of fields adds additional levels of hierarchy.
 
-Other options: `name=` `+` `target=`
+Common options: `name=` `+` `target=`
 
 ```bash
 # Example: Classify national, state and county boundaries.
@@ -558,7 +566,7 @@ Create a point layer, either from polygon geometry or from values in the attribu
 
 `interval=` Distance between interpolated points (in meters if coordinates are unprojected, or projected units).
 
-Other options: `name=` `+` `target=`
+Common options: `name=` `+` `target=`
 
 ```bash
 # Example: Create points in the interior of each polygon 
@@ -574,11 +582,13 @@ Convert a polyline layer to a polygon layer by linking together intersecting pol
 
 `gap-tolerance=`  Close gaps ("undershoots") between polylines up to the distance specified by this option.
 
-Other options: `target=`
+Common options: `target=`
 
 ### -proj
 
-Project a dataset using a Proj.4 string or alias (use the [`-projections`](#-projections) command to list available projections). This command affects all layers in the dataset of the targeted layer or layers.
+Project a dataset using a Proj.4 string or alias. This command affects all layers in the dataset(s) containing the targeted layer or layers.
+
+`<crs>` or `crs=`  Target CRS, given as a Proj.4 definition or an alias. Use the [`-projections`](#-projections) command to list available projections and aliases.
 
 `densify` Interpolate vertices along long line segments as needed to approximate curved lines.
 
@@ -621,9 +631,11 @@ Create a new layer containing a rectangular polygon.
 
 ### -rename-fields
 
-Rename data fields. Takes the names of fields to rename as a comma-separated list. To rename a field from A to B, use the assignment operator: B=A.
+Rename data fields. To rename a field from A to B, use the assignment operator: B=A.
 
-Options: `<field>` `target=`
+`<fields>` or `fields=`  List of fields to rename as a comma-separated list. 
+
+Common options: `target=`
 
 ```bash
 # Example: rename STATE_FIPS to FIPS and STATE_NAME to NAME
@@ -635,7 +647,7 @@ mapshaper states.shp -rename-fields FIPS=STATE_FIPS,NAME=STATE_NAME -o out.shp
 
 Assign new names to layers. If fewer names are given than there are layers, the last name in the list is repeated with numbers appended (e.g. layer1, layer2).
 
-`<names>`  One or more layer names (comma-separated).
+`<names>` or `names=`  One or more layer names (comma-separated).
 
 `target=`  Rename a subset of all layers.
 
@@ -672,7 +684,7 @@ When working with multiple polygon and polyline layers, the `-simplify` command 
 
 **Options**
 
-`<percentage>` Percentage of removable points to retain. Accepts values in the range `0%-100%` or `0-1`.
+`<percentage>` or `percentage=`  Percentage of removable points to retain. Accepts values in the range `0%-100%` or `0-1`.
 
 `dp` `rdp`	Use Douglas-Peucker simplification.
 
@@ -707,7 +719,7 @@ mapshaper states.shp -simplify dp interval=100 -o simplified/
 
 Sort features in a data layer using a JavaScript expression.
 
-`<expression>` Apply a JavaScript expression to each feature, using the resulting values for sorting the features. Uses the same execution environment as [`-each`](#-each).
+`<expression>` or `expression=`  Apply a JavaScript expression to each feature, using the resulting values for sorting the features. Uses the same execution environment as [`-each`](#-each).
 
 `ascending` Sort in ascending order (this is the default).
 
@@ -720,9 +732,9 @@ Sort features in a data layer using a JavaScript expression.
 
 Distributes features in the target layer into multiple output layers based on the values in a data field. If no data field is supplied, features are split into individual layers.
 
-`<field>`  Name of an attribute field
+`<field>` or `field=`  Name of the attribute field to split on.
 
-Other options: `+` `target=`
+Common options: `+` `target=`
 
 **Examples**
 ```bash
@@ -748,7 +760,7 @@ Split features into separate layers using a grid of cols,rows cells. Useful for 
 
 `<cols,rows>`  Size of the grid, e.g. `-split-on-grid 12,10`
 
-Other options: `target=` 
+Common options: `target=` 
 
 ### -subdivide
 
@@ -756,7 +768,9 @@ Recursively divide a layer using a boolean JS expression. The expression is firs
 
 Subdivide expressions can call several functions that operate on a group of features. The `sum()` function takes a feature-level expression as an argument and returns the summed result after applying the expression to each feature in the group. Similar functions include `min()` `max()` `average()` and `median()`.
 
-Options: `<expression>` `target=`
+`<expression>` or `expression=` Boolean JavaScript expression
+
+Common options:  `target=`
 
 **Example**
 ```bash
@@ -806,14 +820,14 @@ Add common SVG attributes for SVG export and display in the web UI. Attribute va
  
 `line-height=`     Line spacing of multi-line labels (default is 1.1em). Lines are separated by newline characters in the label text.
 
-Other options: `target=`
+Common options: `target=`
 
 
 ### -target
 
 Set default target layer
 
-`<target>`  Name or id of a layer (first layer is 1).
+`<target>` or `target=`  Name or id of a layer (first layer is 1).
 
 `type=`  Type of layer(s) to match (polygon, polyline or point). This is useful when importing GeoJSON files containing several types of geometry.
 
@@ -823,7 +837,7 @@ Set default target layer
 
 Delete features with the same id as a previous feature
 
-`<expression>`  JS expression to obtain the id of a feature. Uses the same expression syntax as [`-each`](#-each).
+`<expression>` or `expression=`  JS expression to obtain the id of a feature. Uses the same expression syntax as [`-each`](#-each).
 
 `verbose`       Print information about each removed feature.
 
@@ -859,11 +873,11 @@ Calculate basic descriptive statistics on a data table and display the results, 
 
 **Options**
 
-`<expression>` JS expression containing calls to one or more `-calc` functions.
+`<expression>` or `expression=` JS expression containing calls to one or more `-calc` functions.
 
 `where=`  Perform calculations on a subset of features, using a boolean JS expression as a filter (similar to [`-filter`](#-filter) command).
 
-`target=`
+Common options: `target=`
 
 **Examples**
 
@@ -897,9 +911,9 @@ mapshaper mystery_file.json -info
 
 Print information about the data attributes of a feature.
 
-`<expression>` JS expression for selecting a feature (see the [`-each`](#-each) command for documentation about JS expressions).
+`<expression>` or `expression=` JS expression for selecting a feature (see the [`-each`](#-each) command for documentation about JS expressions).
 
-`target`
+Common options: `target=`
 
 ```bash
 # Example: View attribute data for a state
