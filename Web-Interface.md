@@ -1,4 +1,4 @@
-This documentation is current as of version 0.3.38.
+This documentation is current as of version 0.4.62.
 
 ### Introduction
 
@@ -10,7 +10,7 @@ The latest version of the web interface is online at [www.mapshaper.org](http://
 
 ### Loading files via query string
 
-Starting with version `0.3.38`, you can add a comma-separated list of file urls as a query string, as in this [example](http://www.mapshaper.org?files=https://rawgit.com/nvkelso/natural-earth-vector/master/110m_physical/ne_110m_land.shp,https://rawgit.com/nvkelso/natural-earth-vector/master/110m_physical/ne_110m_land.dbf).
+You can add a comma-separated list of file urls as a query string, as in this [example](http://www.mapshaper.org?files=https://rawgit.com/nvkelso/natural-earth-vector/master/110m_physical/ne_110m_land.shp,https://rawgit.com/nvkelso/natural-earth-vector/master/110m_physical/ne_110m_land.dbf).
 
 ### Running the web UI locally
 
@@ -26,6 +26,4 @@ If an error message appears warning about an unkown text encoding, you will have
 
 ### Browser support
 
-Mapshaper works in recent versions of Chrome, Firefox, Internet Explorer and Opera. If you encounter out-of-memory errors while editing a large file, try Firefox, which has been used successfully with Shapefiles larger than 1GB.
-
-Exporting is not supported in Safari.
+Mapshaper works in recent versions of Chrome, Firefox, Internet Explorer and Safari. If you encounter out-of-memory errors while editing a large file, try Firefox, which has been used successfully with Shapefiles larger than 1GB.
