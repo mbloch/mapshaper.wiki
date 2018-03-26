@@ -1,4 +1,4 @@
-This page is for developers who want to use mapshaper's geoprocessing functions in their own Node applications. Updated for version 0.4.0
+This page is for developers who want to use mapshaper's geoprocessing functions in their own Node applications. Updated for version 0.4.x
 
 ### Option one: use make (or equivalent)
 
@@ -8,11 +8,11 @@ If you include mapshaper as a dependency in the `package.json` file of a Node.js
 
 **Note:** Starting with version 0.4.0, the `-o force` flag is no longer needed, mapshaper will overwrite existing files by default.
 
-Here's an example Make target:
+Here's an example Makefile target:
 
 ```makefile
 europe.json: shp/europe.shp
-	mapshaper auto-snap $< encoding=utf8  \
+	mapshaper snap $< encoding=utf8  \
 	-rename-layers countries \
 	-filter "CONTINENT == 'Europe'" \
 	-simplify 15% keep-shapes \
@@ -40,10 +40,7 @@ mapshaper.**applyCommands**(*commands*, *input*, *done*)
 * *input* JS object containing contents of files referenced by `-i` commands, indexed by file name.
 * *done* A Node-style callback: function(Error, output). Output is a JS object containing the contents of generated files, indexed by file name.
 
-Similar to runCommands(), but receives input files from an object and returns output files to a callback, instead of using file I/O.
-
-**Note** Prior to version 0.4.0, `applyCommands()` received a single JSON or CSV dataset as the `input` parameter and returned either a single dataset or an array of datasets as the `output` parameter of the *done* callback. This usage still works, but a deprecation notice is printed.
-
+Similar to runCommands(), but returns output files to a callback, instead of writing output files to the filesystem. The content of input files can be passed via the `input` parameter. Files not contained in the `input` object will be read from the filesystem.
 
 ### Data types
 
