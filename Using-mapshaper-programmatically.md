@@ -38,7 +38,7 @@ mapshaper.**applyCommands**(*commands*, *input*, *done*)
 * *input* JS object containing contents of files referenced by `-i` commands, indexed by file name.
 * *done* A Node-style callback: function(Error, output). Output is a JS object containing the contents of generated files, indexed by file name.
 
-Similar to runCommands(), but returns output files to a callback instead of writing output files to the filesystem. The content of input files can be passed via the `input` parameter. Files not contained in the `input` object will be read from the filesystem.
+applyCommands is similar to runCommands(), but it sends output to a callback instead of writing output files to the filesystem. The content of input files can be passed via the `input` parameter. Files not contained in the `input` object will be read from the filesystem.
 
 ```
 // Example: converting a CSV string to GeoJSON
