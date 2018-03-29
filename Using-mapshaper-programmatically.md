@@ -1,12 +1,10 @@
-This page is for developers who want to use mapshaper's geoprocessing functions in their own Node applications. Updated for version 0.4.x
+This page is for developers who want to use mapshaper's geoprocessing functions in their own Node applications. Updated for version 0.4.0
 
-### Option one: use make (or equivalent)
+## Option one: `make`
 
 One way of scripting mapshaper is to call the mapshaper command line program from `make` or other build tool.
 
 If you include mapshaper as a dependency in the `package.json` file of a Node.js project, the executable program can be found at this path: `node_modules/.bin/mapshaper`.
-
-**Note:** Starting with version 0.4.0, the `-o force` flag is no longer needed, mapshaper will overwrite existing files by default.
 
 Here's an example Makefile target:
 
@@ -19,20 +17,20 @@ europe.json: shp/europe.shp
 	-o format=topojson $@
 ```
 
-### Option two: mapshaper.runCommands()
+## Option two: `runCommands()`
 
 mapshaper.**runCommands**(*commands*, *done*)
 
 * *commands* A command line string or an array of parsed command objects, starting with the `-i` command
 * *done* A Node-style callback: function(Error)
 
-**Example** Convert a directory of Shapefiles to GeoJSON
+**Example:** Convert a directory of Shapefiles to GeoJSON
 ```
 var mapshaper = require('mapshaper');
 mapshaper.runCommands('-i shapefiles/*.shp -o geojson/ format=geojson');
 ```
 
-### Option three: mapshaper.applyCommands()
+## Option three: `applyCommands()`
 
 mapshaper.**applyCommands**(*commands*, *input*, *done*)
 
@@ -42,7 +40,19 @@ mapshaper.**applyCommands**(*commands*, *input*, *done*)
 
 Similar to runCommands(), but returns output files to a callback, instead of writing output files to the filesystem. The content of input files can be passed via the `input` parameter. Files not contained in the `input` object will be read from the filesystem.
 
-### Data types
+**Example:** Convert a CSV string to GeoJSON
+```
+var csv = 'lat,lng,value\n40.3,-72.3,1000';
+var cmd = '-i input.csv -points x=lng y=lat -o output.geojson';
+mapshaper.applyCommands(cmd, {'input.csv': csv}, function(err, output) {
+	var geojson = JSON.parse(output['output.geojson']);
+});
+```
+
+**Note:** To input a Shapefile using `applyCommands()`, in addition to the `.shp` file, you'll need to add the `.dbf` file to import attribute data and the `.prj` file to import coordinate system data.
+
+
+## Data types
 
 The following data types are used internally.
 
@@ -51,7 +61,7 @@ The following data types are used internally.
 Datasets are groups of one or more layers containing arc references to a single ArcCollection. A dataset is an object with the following properties:
 
 * `layers` An array of layer objects (see below)
-* `arcs` (optional) ArcCollection type containing paths for all of the polygon and polygon layers in the dataset
+* `arcs` (optional) ArcCollection type containing coordinate data for all of the polygon and polyline layers in the dataset
 * `info` (optional) Metadata about the dataset, collected on file import
 
 **layer**
