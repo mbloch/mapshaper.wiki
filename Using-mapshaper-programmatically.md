@@ -49,7 +49,7 @@ mapshaper.applyCommands(cmd, {'input.csv': csv}, function(err, output) {
 });
 ```
 
-**Note:** To input a Shapefile using `applyCommands()`, in addition to the `.shp` file, you'll need to add the `.dbf` file to import attribute data and the `.prj` file to import coordinate system data.
+**Note:** To input a Shapefile using `applyCommands()`, in addition to passing the contents of the `.shp` file (as a Buffer or ArrayBuffer), you'll need to pass the `.dbf` file (as a Buffer or ArrayBuffer) to import attribute data and the `.prj` file (as a string) to import coordinate system data.
 
 
 ## Data types
