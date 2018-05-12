@@ -58,7 +58,7 @@ Command options can take three forms:
 [-split](#-split)
 [-split-on-grid](#-split-on-grid)
 [-subdivide](#-subdivide)
-[-svg-style](#-svg-style)
+[-style](#-style)
 [-target](#-target)
 [-uniq](#-uniq)
 
@@ -252,7 +252,7 @@ mapshaper usa_counties.shp -clip land-area.shp -o clipped.shp
 
 ### -colorizer
 
-Define a function for converting data values to colors that can be used in subsequent calls to the `-svg-style` command.
+Define a function for converting data values to colors that can be used in subsequent calls to the `-style` command.
 
 `name=`  Name of the colorizer function.
 
@@ -267,6 +267,20 @@ Define a function for converting data values to colors that can be used in subse
 `nodata=` Color to use for invalid or missing data (default is white).
 
 `precision=` Rounding precision to apply to numerical data before converting to a color (e.g. 0.1).
+
+```bash
+# Example: define a function for a sequential color scheme and assign colors based on data values
+mapshaper data.json \
+	-colorizer name=getColor colors='#f0f9e8,#bae4bc,#7bccc4,#2b8cbe' breaks=25,50,75 \
+	-each 'color = getColor(PCT)' \
+	-o output.json
+
+# Example: define a function for a categorical color scheme and use it to assign fill colors
+mapshaper data.json \
+	-colorizer name=calcFill colors='red,blue,green' categories='Republican,Democrat,Other' \
+	-style fill='calcFill(PARTY)' \
+	-o output.svg
+```
 
 
 ### -dissolve
@@ -503,7 +517,7 @@ Other options: `encoding=` `target=`
 Join a point layer to a polygon layer (spatial join), using the `calc=` option to handle many-to-one matches.
 
 ```bash
-mapshaper states.shp -join points.shp calc='median_score = median(score), mean_score = average(score), join_count = count()' -o out.shp
+mapshaper states.shp -join points.shp calc='median_score = median(SCORE), mean_score = average(SCORE), join_count = count()' -o out.shp
 ```
 
 Copy data from a csv file to the attribute table of a Shapefile by matching values from the *STATE_FIPS* field of the Shapefile and the *FIPS* field of the csv file. (The ':str' suffix prevents FIPS codes from being converted to numbers.)
