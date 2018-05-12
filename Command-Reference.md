@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.66 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.73 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -155,6 +155,10 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 
 `bbox-index`  Export a JSON file containing bounding boxes of each output layer.
 
+`encoding=` (Shapefile/CSV) Encoding of input text (by default, Shapefile encoding is auto-detected and CSV files are assumed to be UTF-8).
+
+`field-order=` (Shapefile/CSV) `field-order=ascending` sorts data fields in alphabetical order of field names (A-Z, case-insensitive).
+
 `id-field=`  (Topo/GeoJSON/SVG) Specify one or more data fields to use as the "id" property of GeoJSON, TopoJSON or SVG features (comma-separated list). When exporting multiple layers, you can pass a list of field names. The first listed name that is present in a layer's attribute table will be used as the id field for that layer.
 
 `bbox`  (Topo/GeoJSON) Add bbox property to the top-level object.
@@ -269,7 +273,7 @@ Define a function for converting data values to colors that can be used in subse
 
 Aggregate groups of features using a data field, or aggregate all features if no field is given. For polygon layers, `-dissolve` merges adjacent polygons by erasing shared boundaries. For point layers, `-dissolve` replaces a group of points with their centroid. For polyline layers, `-dissolve` tries to merge contiguous polylines into as few polylines as possible.
 
-`<field>`  Name of a data field to dissolve on.
+`<fields>`  Name of a data field or fields to dissolve on. Accepts a comma-separated list of field names.
 
 `weight=`  [points] Name of a field or a JS expression for generating weighted centroids. For example, the following command estimates the "center of mass" of the U.S. population: ` mapshaper census_tracts.shp -points -dissolve weight=POPULATION -o out.shp`
 
@@ -296,7 +300,7 @@ mapshaper counties.shp -dissolve STATE calc='n = count(), total_pop = sum(POP), 
 
 (Experimental) Similar to `-dissolve`, but able to dissolve overlapping polygons as well as adjacent polygons.
 
-Options: `<field>` `calc=` `sum-fields=` `copy-fields=` `name=` `+` `target=`
+Options: `<fields>` `calc=` `sum-fields=` `copy-fields=` `name=` `+` `target=`
 
 ### -drop
 
@@ -524,9 +528,11 @@ mapshaper counties.shp -lines STATE_FIPS -o boundaries.shp
 
 ### -merge-layers
 
-Merge features from several layers into a single layer. Layers can only be merged if they have compatible geometry types and attribute fields.
+Merge features from several layers into a single layer. Layers can only be merged if they have compatible geometry types and attribute fields (unless the `force` option is used).
 
-Options: `name=` `target=`
+`force`  Allow merging layers with inconsistent fields. When a layer is missing a particular field, the field will be added, with the values set to `undefined`. Using this option, you are still prevented from merging fields with different data types (e.g. a field containing numbers in one layer and strings in another). You are also still prevented from merging layers containing different geometry types.
+ff
+Common options: `name=` `target=`
 
 ```bash
 # Example: Combine features from several Shapefiles into a single Shapefile.
@@ -784,9 +790,9 @@ mapshaper tracts.shp
   -o tract_groups.shp
 ```
 
-### -svg-style
+### -style
 
-Add common SVG attributes for SVG export and display in the web UI. Attribute values take either a literal value or a JS expression. See the [`-each`](#-each) command for help with expressions.
+Add common SVG attributes for SVG export and display in the web UI. Attribute values take either a literal value or a JS expression. See the [`-each`](#-each) command for help with expressions. This command was named `-svg-style` in earlier versions of mapshaper.
 
 `where=`           Boolean JS expression for targetting a subset of features.
 
