@@ -498,9 +498,9 @@ Join attribute data from a source layer or file to a target layer. If the `keys=
 
 `where=`  Use a boolean JS expression to filter records from the source table. The expression has the same syntax as the expression used by the `-filter` command. The functions `isMax(<field>)` `isMin(<field>)` and `isMode(<field>)` can be used in many-to-one joins to select among source records.
 
-`fields=`  A comma-separated list of fields to copy from the external table. If `fields=` option is absent, all fields except the key field are copied.
+`fields=`  A comma-separated list of fields to copy from the external table. If the `fields` option is absent, all fields are copied except the key field (if joining on keys). Use `fields=*` to copy all fields, including any key field. Use `fields=` (empty list) to copy no fields.
 
-`sum-fields=` A comma-separated list of fields to sum when several source records match the same target record.
+`sum-fields=` A comma-separated list of fields to sum when several source records match the same target record. This option is equivalent to using the `sum()` function inside a `calc=` expression like this: `calc='FIELD = sum(FIELD)'`.
 
 `field-types=` A comma-separated list of type hints (when joining a CSV file or other delimited text file). See `-i field-types=` above.
 
