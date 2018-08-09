@@ -1,11 +1,10 @@
 Shapefile and GeoJSON are non-topological data formats -- they don't encode the spatial relationships between adjacent polygons and intersecting polylines. In order to perform topologically consistent simplification, mapshaper converts input files into an internal topological format by identifying coordinates that are shared among multiple features.
 
-It is common for datasets to contain tiny misalignments between pairs of coordinates that should be identical. In this situation, use the "auto-snap" option in the web interface or the `--auto-snap` or `--snap-interval` options in the command line tool to snap together misaligned points.
-
+It is common for datasets to contain tiny misalignments between pairs of coordinates that should be identical. In this situation, select the "snap vertices" checkbox in the web interface or the `snap` option in the command line tool's import command to snap together misaligned points. To remove tiny overlaps and gaps between adjacent polygons that can't be fixed by vertex snapping, you can try mapshaper's (experimental) `-clean` command.
 
 Here are a few screengrabs showing datasets containing topological errors, imported without (left) and with (right) auto-snap.
 
-Source: U.S. State Department [[link](https://hiu.state.gov/data/data.aspx)]
+Source: U.S. State Department
 ![image](http://mapshaper.org/images/snapping-africa.png)
 
 Source: Natural Earth ne_10m_admin_0_countries.shp [[link](http://www.naturalearthdata.com/downloads/10m-cultural-vectors/)]
