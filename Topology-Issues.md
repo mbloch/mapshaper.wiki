@@ -23,6 +23,6 @@ The widely-used ArcGIS dissolve tool appears to be one cause of topological erro
 
 
 Left: ne_10m_admin_0_scale_rank.shp from Natural Earth 2.0; right: After dissolving on the "sr_sov_a3" field using ArcMap 10.1.  
-Using `mapshaper ne_10m_admin_0_scale_rank.shp -dissolve sr_sov_a3 -o out.shp` or QGIS to perform the same dissolve generates error-free output.
+Running `mapshaper ne_10m_admin_0_scale_rank.shp -dissolve sr_sov_a3 -o out.shp` or using QGIS to perform the same dissolve generates error-free output.
 
 ![image](http://mapshaper.org/images/dissolve_esri_ne_10m.png)
