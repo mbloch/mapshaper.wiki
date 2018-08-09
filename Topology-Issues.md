@@ -2,7 +2,7 @@ Shapefile and GeoJSON are non-topological data formats -- they don't encode the 
 
 It is common for datasets to contain tiny misalignments between pairs of coordinates that should be identical. In this situation, select the "snap vertices" checkbox in the web interface or the `snap` option in the command line tool's import command to snap together misaligned points. To remove tiny overlaps and gaps between adjacent polygons that can't be fixed by vertex snapping, you can try mapshaper's (experimental) `-clean` command.
 
-Here are a few screengrabs showing datasets containing topological errors, imported without (left) and with (right) auto-snap.
+Here are a few screengrabs showing datasets containing topological errors, imported without (left) and with (right) snapping.
 
 Source: U.S. State Department
 ![image](http://mapshaper.org/images/snapping-africa.png)
