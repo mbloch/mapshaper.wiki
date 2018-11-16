@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.73 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.100 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -41,6 +41,7 @@ Command options can take three forms:
 [-filter-islands](#-filter-islands)
 [-filter-slivers](#-filter-slivers)
 [-graticule](#-graticule)
+[-include](#-include)
 [-innerlines](#-innerlines)
 [-join](#-join)
 [-lines](#-lines)
@@ -52,6 +53,8 @@ Command options can take three forms:
 [-rectangle](#-rectangle)
 [-rename-fields](#-rename-fields)
 [-rename-layers](#-rename-layers)
+[-require](#-require)
+[-run](#-run)
 [-shape](#-shape)
 [-simplify](#-simplify)
 [-sort](#-sort)
@@ -110,8 +113,6 @@ By default, multiple input files are processed separately, as if running mapshap
 
 `snap`     Snap together vertices within a small distance threshold. This option is intended to fix minor coordinate misalignments in adjacent polygons. The snapping distance is 0.0025 of the average segment length.
 
-`auto-snap`     (deprecated) Alias for `snap`.
-
 `snap-interval=`    Specify snapping distance in source units.
 
 `precision=`     (Deprecated) Round all coordinates to a specified precision, e.g. `0.001`. It is recommended to set coordinate precision on export, using `-o precision=`.
@@ -123,6 +124,10 @@ By default, multiple input files are processed separately, as if running mapshap
 `id-field=` (Topo/GeoJSON) Import values of "id" property to this data field.
 
 `field-types=` Type hints for importing delimited text. Takes a comma-separated list of field names with type hints appended; e.g. `FIPS:str,zipcode:str`. Recognized type hints include `:str` or `:string`, `:num` or `:number`. Without a type hint, fields containing text data that looks like numeric data, like ZIP Codes, will be converted to numbers.
+
+`csv-fields=` Comma-sep. list of fields to import from a CSV-formatted input file. Fields are filtered as the file is read, which reduces the memory needed to import very large CSV files.
+
+`csv-filter=` A JavaScript expression for importing a subset of the records in a CSV file. Records are filtered as the file is read, which reduces the memory needed to import very large CSV files.
 
 `name=`  Rename the imported layer (or layers).
 
@@ -187,13 +192,18 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 
 `height=`    (SVG/TopoJSON) Similar to the `width` option. If both `height` and `width` are set, content is centered inside the `[0, 0, width, height]` bounding box.
 
+`max-height=` (SVG/TopoJSON) Limit output height (units: pixels).
+
 `margin=`   (SVG/TopoJSON) Set the margin between coordinate data and the edge of the viewport (default is 1). To assign different margins to each side, pass a list of values in the order `<left,bottom,right,top>` (similar to the `bbox=` option found in other commands).
+
+`pixels=`  (SVG/TopoJSON) Output area in pixels (alternative to width=).
 
 `id-prefix=` Prefix for namespacing layer and feature ids.
 
 `svg-scale=`   (SVG) Scale SVG output using geographical units per pixel (an alternative to the `width=` option).
 
 `point-symbol=square`  (SVG) Use squares instead of circles to symbolize point data.
+
 
 `delimiter=`  (CSV) Set the field delimiter for CSV/delimited text output; e.g. `delimiter=|`.
 
@@ -474,11 +484,20 @@ Remove small polygon rings.
 Create a graticule layer appropriate for a world map centered on longitude 0
 
 
+### -include
+
+`<file>` or `file=` Path to the external .js file to load. The file should contain a single JS object. The properties of this object are converted to variables in the JS expression used by the `-each` command.
+
+
+
+
 ### -innerlines
 
 Create a polyline layer consisting of shared boundaries with no attribute data.
 
-Options: `name=` `+` `target=`
+`where=`   Filter lines using a JS expression (see the `-lines where=` option).
+
+Other options: `name=` `+` `target=`
 
 ```bash
 # Example: Extract the boundary between two states.
@@ -531,6 +550,10 @@ mapshaper states.shp -join demographics.txt keys=STATE_FIPS,FIPS:str -o out.shp
 Convert polygons to topological boundaries. Without the `<fields>` argument, external (unshared) boundaries are attributed as `TYPE: "outer", RANK: 0` and internal (shared) boundaries are `TYPE: "inner", RANK: 1`. 
 
 `<fields>` or `fields=` (Optional) comma-separated list of attribute fields. A single field name adds an intermediate level of hierarchy with attributes: `TYPE: <field name>, RANK: 1`, and the lowest-level internal boundaries are given attributes `TYPE: "outer", RANK: 2`. A comma-separated list of fields adds additional levels of hierarchy.
+
+`where=`  Use a JS expression for filtering lines using properties of adjacent polygons. The expression context has objects named A and B, which represent features on eather side of a path. B is null if a path only belongs to a single feature.
+
+`each=`   Apply a JS expression to each line (using A and B, like the `where=` option).
 
 Common options: `name=` `+` `target=`
 
@@ -679,6 +702,52 @@ mapshaper ne_50m_rivers_lake_centerlines.shp ne_50m_land.shp combine-files \
   -rename-layers water,land -o target=* layers.topojson 
 ```
 
+### -require
+
+Require a Node module for use in commands like `-each` and `-run`. Required modules are added to the expression context. Named expressions are accessed via thair names or aliases. Unnamed modules have their exported properties added to the expression context.
+
+`<module>` or `module=`  Name of a Node module or path to a module file.
+
+`alias=`  Use an alias for a named module or module file.
+
+`init=`  JS expression to run after the module loads.
+
+```bash
+# Example: use the underscore module
+$ mapshaper data.json \
+	-require underscore alias=_ \
+	-each 'id = _.uniqueId()' \
+	-o data.json force
+```
+
+### -run
+
+Create mapshaper commands on-the-fly and run them.
+
+`<commands>` or `commands=`  A JS expression for generating one or more mapshaper commands. The expression has access to a "target" object with information about the currently targeted layer, as well as modules loaded with the `-require` command.
+
+Common options: `target=`
+
+**Example:** Apply a custom projection based on the layer extent
+
+```bash
+$ mapshaper -i country.shp -require projection.js -run 'getProjCommand(target)' -o
+```
+
+```javascript
+// contents of projection.js file
+module.exports = {
+	getProjCommand: function(target) {
+		var clon = (target.bbox[0] + target.bbox[2]) / 2,
+			clat = (target.bbox[1] + target.bbox[3]) / 2;
+		return `-proj +proj=tmerc lat_0=${clat} lon_0=${clon}`;
+	}
+};
+
+```
+
+
+
 ### -shape
 
 Create a new layer containing a single polyline or polygon shape.
@@ -719,6 +788,8 @@ When working with multiple polygon and polyline layers, the `-simplify` command 
 `resolution=`  Use an output resolution (e.g. `1000x800`) to control the amount of simplification.
 
 `interval=`	 Specify simplification amount in units of distance. Uses meters when simplifying unprojected datasets in 3D space (see `planar` option below), otherwise uses the same units as the source data.
+
+`variable`  Apply a variable amount of simplification to the paths in a polygon or polygon layer. This flag changes the `interval=`, `percentage=` and `resolution=` options to accept JavaScript expressions instead of literal values. (See the `-each` command for information on mapshaper JS expressions).
 
 `planar`  By default, mapshaper simplifies decimal degree coordinates in 3D space (using geocentric x,y,z coordinates). The `planar` option treats lng,lat coordinates as x,y coordinates on a Cartesian plane.
 
@@ -818,6 +889,8 @@ Add common SVG attributes for SVG export and display in the web UI. Attribute va
 
 `stroke-width=`    Stroke width
 
+`stroke-dasharray=` Dashes
+
 `opacity=`         Symbol opacity (e.g. `opacity=0.5`)
 
 `r=`               Circle radius. Setting this exports points as SVG `<circle>` symbols, unless the `-o point-symbol=square` option is used.
@@ -861,7 +934,9 @@ Delete features with the same id as a previous feature
 
 `<expression>` or `expression=`  JS expression to obtain the id of a feature. Uses the same expression syntax as [`-each`](#-each).
 
-`verbose`       Print information about each removed feature.
+`max-count=` Allow multiple features with the same id (default is 1).
+
+`verbose`  Print information about each removed feature.
 
 `target=`
 
