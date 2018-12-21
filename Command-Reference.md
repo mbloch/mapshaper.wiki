@@ -593,7 +593,7 @@ Create a rectangular grid of points.
 
 ### -points
 
-Create a point layer, either from polygon geometry or from values in the attribute table.
+Create a point layer, either from polygon or polyline geometry or from values in the attribute table. By default, polygon features are replaced by a single point located at the centroid of the polygon ring, or the largest ring of a multipart polygon. By default, polyline features are replaced by a single point located at the polyline vertex that is closest to the center of the feature's bounding box (this can be used to join polylines to polygons using a point-to-polygon spatial join).
 
 `x=` Name of field containing x coordinate values.
 
@@ -917,6 +917,14 @@ Add common SVG attributes for SVG export and display in the web UI. Attribute va
 
 Common options: `target=`
 
+**Example**
+
+```bash
+# Apply a 2px grey stroke and no fill to a polygon layer
+mapshaper polygons.geojson \
+-style fill=none stroke='#aaa' stroke-width=2 \
+-o out.svg
+```
 
 ### -target
 
