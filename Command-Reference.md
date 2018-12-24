@@ -101,7 +101,7 @@ Each named geometry object of a TopoJSON input file is imported as a separate la
 
 Mapshaper does not fully support M and Z type Shapefiles. The M and Z data is lost when these files are imported.
 
-By default, multiple input files are processed separately, as if running mapshaper multiple times with the same set of commands. `merge-files` and `combine-files` change this behavior.
+By default, multiple input files are processed separately, as if running mapshaper multiple times with the same set of commands. `combine-files` and `merge-files` change this behavior.
 
 **Options**
 
