@@ -60,7 +60,7 @@ mapshaper counties.shp -dissolve STATE_FIPS copy-fields=STATE_NAME sum-fields=PO
 ```bash
 # Join a csv table to a Shapefile
 # Tip: the FIPS:str type definition prevents the values in the FIPS field from being converted to numbers
-mapshaper states.shp -join demographics.csv keys=STATE_FIPS,FIPS -field-types=FIPS:str -o joined.shp
+mapshaper states.shp -join demographics.csv keys=STATE_FIPS,FIPS field-types=FIPS:str -o joined.shp
 
 # Join the dbf table from one Shapefile to another Shapefile
 mapshaper states.shp -join states2.dbf keys=STATE,STATE -o joined.shp
