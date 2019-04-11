@@ -25,15 +25,21 @@ Based on [Datawrapper's instructions](https://academy.datawrapper.de/article/145
 
 On each layer set the [projection](https://xkcd.com/977/) with `proj wgs84` -- just open the sidebar console and type that command in. *Note:* I ran `proj wgs84` twice, once with each layer selected. There might be a way to apply the command to multiple layers. 
 
+» [`proj` command reference](https://github.com/mbloch/mapshaper/wiki/Command-Reference#-proj)
+
 ### Clipping layers
 
 The data in *california_place_clipped* is statewide, so we need to drop the places that are outside of the bay area. 
 
 With *california_place_clipped* selected, run `clip bayarea_county` to drop all places outside of Bay Area Counties.
 
+» [`clip` command reference](https://github.com/mbloch/mapshaper/wiki/Command-Reference#-clip)
+
 Alternatively, a filter would work, since *california_place_clipped* includes a "County" field: 
 
 `filter '"Marin, Contra Costa, Alameda, San Francisco, Santa Clara, San Mateo".indexOf(COUNTY) > -1' `
+
+» [`filter` command reference](https://github.com/mbloch/mapshaper/wiki/Command-Reference#-filter)
 
 ### Merge the layers
 
@@ -42,6 +48,8 @@ The data is still stored in two layers. To merge the layers into a single bounda
 `merge-layers target=bayarea_county,california_place_clipped force` 
 
 Learning Opportunity: try the command without the `force` flag and see if you can sort out what `force` is doing!
+
+» [`merge-layers` command reference](https://github.com/mbloch/mapshaper/wiki/Command-Reference#-merge-layers)
 
 ### Now what?
 Now you can export the combined layer as a single GeoJSON file. In a future tutorial we'll play with adding place labels. 
