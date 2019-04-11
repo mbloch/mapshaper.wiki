@@ -2,7 +2,7 @@ This walk through will help you combine and prune two layers to output a GeoJSON
 
 # A bit of context
 
-Datawrapper will let you use any boundary file as a basemap, but it has to be in TopoJSON or GeoJSON format, and meet [a few other requirements](https://academy.datawrapper.de/article/145-how-to-upload-your-own-map).
+[Datawrapper](https://www.datawrapper.de/) will let you use any boundary file as a basemap, but it has to be in TopoJSON or GeoJSON format, and meet [a few other requirements](https://academy.datawrapper.de/article/145-how-to-upload-your-own-map).
 
 I wanted to create a basemap of Bay Area counties so I could use datawrapper for more local maps. That meant I was going to need to find a basemap, cut out the areas beyond the Bay Area, and convert it to a supported JSON format.
 
