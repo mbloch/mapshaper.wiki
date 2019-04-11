@@ -8,11 +8,12 @@ I wanted to create a basemap of Bay Area counties so I could use datawrapper for
 
 I started at the Californa Open Data Portal, where the state makes US Census [county, State and place boundary files ](https://data.ca.gov/dataset/ca-geographic-boundaries) available. Unfortunately, these boundary files aren't clipped to the shoreline. So while they're technically accurate, they're not going to resonate with someone who is used to looking at maps of land.
 
-![tiger_counties.png](tiger_counties.png)
+![tiger_counties.png](https://amandabee.github.io/workshops/2019/advanced_media_institute/tiger_counties.png)
+
 
 There are a few ways I could go about clipping the legal boundaries to the shoreline, but the easiest was to search for a map that was already clipped to the shoreline. Luckily, [Cal's library](https://geodata.lib.berkeley.edu/catalog/) maintains their own Geo Data commons and it includes a [boundary file that is clipped to the shoreline](https://geodata.lib.berkeley.edu/catalog/ark28722-s7hs4j).
 
-![cal_counties.png](cal_counties.png)
+![cal_counties.png](https://amandabee.github.io/workshops/2019/advanced_media_institute/cal_counties.png)
 
 I wanted a layer that would show us the actual boundaries of Alameda County cities, too. The library's [Places](https://geodata.lib.berkeley.edu/catalog/ark28722-s7bp4z) boundary file includes those.
 
