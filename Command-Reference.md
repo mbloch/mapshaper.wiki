@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.100 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.117 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -123,6 +123,8 @@ By default, multiple input files are processed separately, as if running mapshap
 
 `id-field=` (Topo/GeoJSON) Import values of "id" property to this data field.
 
+`string-fields=` (CSV) List of fields to import as strings (e.g. FIPS,ZIPCODE). Using `string-fields=*` imports all fields as strings.
+
 `field-types=` Type hints for importing delimited text. Takes a comma-separated list of field names with type hints appended; e.g. `FIPS:str,zipcode:str`. Recognized type hints include `:str` or `:string`, `:num` or `:number`. Without a type hint, fields containing text data that looks like numeric data, like ZIP Codes, will be converted to numbers.
 
 `csv-fields=` Comma-sep. list of fields to import from a CSV-formatted input file. Fields are filtered as the file is read, which reduces the memory needed to import very large CSV files.
@@ -199,6 +201,8 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 `pixels=`  (SVG/TopoJSON) Output area in pixels (alternative to width=).
 
 `id-prefix=` Prefix for namespacing layer and feature ids.
+
+`svg-data=` (SVG) Export a comma-seperated list of data fields as SVG data-* attributes. Attribute names should match the following regex pattern: `/^[a-z_][a-z0-9_-]*$/`. Non-conforming fields are skipped.
 
 `svg-scale=`   (SVG) Scale SVG output using geographical units per pixel (an alternative to the `width=` option).
 
@@ -521,6 +525,8 @@ Join attribute data from a source layer or file to a target layer. If the `keys=
 
 `sum-fields=` A comma-separated list of fields to sum when several source records match the same target record. This option is equivalent to using the `sum()` function inside a `calc=` expression like this: `calc='FIELD = sum(FIELD)'`.
 
+`string-fields=` A comma-separated list of fields in source CSV file to import as strings (e.g. FIPS,ZIPCODE).
+
 `field-types=` A comma-separated list of type hints (when joining a CSV file or other delimited text file). See `-i field-types=` above.
 
 `force`  Allow values in the target data table to be overwritten by values in the source table when both tables contain identically named fields.
@@ -539,10 +545,10 @@ Join a point layer to a polygon layer (spatial join), using the `calc=` option t
 mapshaper states.shp -join points.shp calc='median_score = median(SCORE), mean_score = average(SCORE), join_count = count()' -o out.shp
 ```
 
-Copy data from a csv file to the attribute table of a Shapefile by matching values from the *STATE_FIPS* field of the Shapefile and the *FIPS* field of the csv file. (The ':str' suffix prevents FIPS codes from being converted to numbers.)
+Copy data from a csv file to the attribute table of a Shapefile by matching values from the *STATE_FIPS* field of the Shapefile and the *FIPS* field of the csv file. (The string-fields=FIPS argument prevents FIPS codes in the CSV file from being converted to numbers.)
 
 ```bash
-mapshaper states.shp -join demographics.txt keys=STATE_FIPS,FIPS:str -o out.shp
+mapshaper states.shp -join demographics.txt keys=STATE_FIPS,FIPS string-fields=FIPS -o out.shp
 ```
 
 ### -lines
@@ -595,15 +601,17 @@ Create a rectangular grid of points.
 
 Create a point layer, either from polygon or polyline geometry or from values in the attribute table. By default, polygon features are replaced by a single point located at the centroid of the polygon ring, or the largest ring of a multipart polygon. By default, polyline features are replaced by a single point located at the polyline vertex that is closest to the center of the feature's bounding box (this can be used to join polylines to polygons using a point-to-polygon spatial join).
 
-`x=` Name of field containing x coordinate values.
+`x=` Name of field containing x coordinate values. Common X-coordinate names are auto-detected (e.g. longitude, LON).
 
-`y=` Name of field containing y coordinate values.
+`y=` Name of field containing y coordinate values. Common Y-coordinate names are auto-detected (e.g. latitude, LAT).
 
 `centroid` Create points at the centroid of the largest ring of each polygon feature. Point placement is currrently not affected by holes.
 
 `inner` Create points in the interior of the largest ring of each polygon feature. Inner points are located away from polygon boundaries.
 
 `vertices` Convert polygon and polyline features into point features containing the unique vertices in each shape.
+
+`vertices2` Convert all the vertices in polygon and polyline features into points, including duplicate coordinates (e.g. the duplicate endpoint coordinates of polygon rings).
 
 `endpoints` Capture the unique endpoints of polygon and polyline arcs.
 
@@ -943,6 +951,8 @@ Delete features with the same id as a previous feature
 `<expression>` or `expression=`  JS expression to obtain the id of a feature. Uses the same expression syntax as [`-each`](#-each).
 
 `max-count=` Allow multiple features with the same id (default is 1).
+
+`invert` Retain only features that would ordinarily be deleted by `-uniq`.
 
 `verbose`  Print information about each removed feature.
 
