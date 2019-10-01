@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.117 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.133 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -126,6 +126,12 @@ By default, multiple input files are processed separately, as if running mapshap
 `string-fields=` (CSV) List of fields to import as strings (e.g. FIPS,ZIPCODE). Using `string-fields=*` imports all fields as strings.
 
 `field-types=` Type hints for importing delimited text. Takes a comma-separated list of field names with type hints appended; e.g. `FIPS:str,zipcode:str`. Recognized type hints include `:str` or `:string`, `:num` or `:number`. Without a type hint, fields containing text data that looks like numeric data, like ZIP Codes, will be converted to numbers.
+
+`csv-skip-lines=` Number of lines to skip at the beginning of a CSV file. Useful when a CSV has been exported from a spreadsheet and there are rows of notes above the data section of the worksheet.
+
+`csv-lines=` Number of data records to import from a CSV file (default is all).
+
+`csv-field-names=` Comma-sep. list of names to assign each field. Can be used in conjunction with `csv-skip-lines=1` to replace names from an existing set of field headers.
 
 `csv-fields=` Comma-sep. list of fields to import from a CSV-formatted input file. Fields are filtered as the file is read, which reduces the memory needed to import very large CSV files.
 
@@ -255,6 +261,8 @@ Remove features or portions of features that fall outside a clipping area.
 
 `bbox=<xmin,ymin,xmax,ymax>` Delete features or portions of features that fall outside a bounding box.
 
+`bbox2=` Faster bounding box clipping than `bbox=` (experimental).
+
 `remove-slivers` Remove tiny sliver polygons created by clipping.
 
 Common options: [`name` `+` `target`](#common-options)
@@ -338,6 +346,8 @@ Delete the target layer(s) or elements within the target layer(s).
 
 `geometry`  Delete all geometry.
 
+`holes`  Delete any holes from a polygon layer.
+
 `target=`  Layer(s) to target.
 
 
@@ -412,6 +422,8 @@ Remove features or portions of features that fall inside an area.
 `<source>` or `source=` File or layer containing erase polygons. Takes the filename or layer id of the erase polygons.
 
 `bbox=<xmin,ymin,xmax,ymax>` Delete features or portions of features that fall inside a bounding box. Similar to `-clip bbox=`.
+
+`bbox2=` Faster bounding box erasing than `bbox=` (experimental).
 
 `remove-slivers` Remove tiny sliver polygons created by erasing.
 
@@ -553,13 +565,15 @@ mapshaper states.shp -join demographics.txt keys=STATE_FIPS,FIPS string-fields=F
 
 ### -lines
 
-Convert polygons to topological boundaries. Without the `<fields>` argument, external (unshared) boundaries are attributed as `TYPE: "outer", RANK: 0` and internal (shared) boundaries are `TYPE: "inner", RANK: 1`. 
+Converts points and polygons to lines. Polygons are converted to topological boundaries. Without the `<fields>` argument, external (unshared) polygon boundaries are attributed as `TYPE: "outer", RANK: 0` and internal (shared) boundaries are `TYPE: "inner", RANK: 1`. 
 
-`<fields>` or `fields=` (Optional) comma-separated list of attribute fields. A single field name adds an intermediate level of hierarchy with attributes: `TYPE: <field name>, RANK: 1`, and the lowest-level internal boundaries are given attributes `TYPE: "outer", RANK: 2`. A comma-separated list of fields adds additional levels of hierarchy.
+`<fields>` or `fields=` (Optional) comma-separated list of attribute fields for creating a hierarchy of polygon boundaries. A single field name adds an intermediate level of hierarchy with attributes: `TYPE: <field name>, RANK: 1`, and the lowest-level internal boundaries are given attributes `TYPE: "outer", RANK: 2`. A comma-separated list of fields adds additional levels of hierarchy.
 
-`where=`  Use a JS expression for filtering lines using properties of adjacent polygons. The expression context has objects named A and B, which represent features on eather side of a path. B is null if a path only belongs to a single feature.
+`where=`  Use a JS expression for filtering polygon boundaries using properties of adjacent polygons. The expression context has objects named A and B, which represent features on eather side of a path. B is null if a path only belongs to a single feature.
 
 `each=`   Apply a JS expression to each line (using A and B, like the `where=` option).
+
+`groupby=`  Convert a point layer into multiple lines, using a field value for grouping.
 
 Common options: `name=` `+` `target=`
 
@@ -663,7 +677,9 @@ mapshaper nyc.json -proj +init=EPSG:2831 -o out.json
 
 # Convert an unprojected U.S. Shapefile into a composite projection with Alaska
 # and Hawaii repositioned and rescaled to fit in the lower left corner.
-mapshaper us_states.shp -proj albersusa -o out.shp
+# Show Puerto Rico and the U.S. Virgin Islands
+# Override the default central meridian and scale of the Alaska inset
+mapshaper us_states.shp -proj albersusa +PR +VI +AK.lon_0=-141 +AK.scale=0.4 -o out.shp
 
 # Convert a projected Shapefile to WGS84 coordinates
 mapshaper area.shp -proj wgs84 -o out.shp
