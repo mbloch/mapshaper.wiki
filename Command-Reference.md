@@ -1031,7 +1031,7 @@ Print usage tips and a list of commands.
 
 ### -info
 
-Print information about a dataset. Useful for seeing the fields in a layer's attribute data table. Also useful for summarizing the result of a series of commands.
+Print information about a dataset. Useful for seeing the fields in a layer's attribute data table. Also useful for summarizing the result of a series of commands, especially during debugging.
 
 ```bash
 # Example: Get information about an unknown GeoJSON or TopoJSON dataset
