@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.133 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.140 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -384,6 +384,9 @@ Polygon layers
 - `this.innerX` X-coord of an interior point (for anchoring symbols or labels)
 - `this.innerY` Y-coord of an interior point
 
+Polyline layers
+- `this.length` Length of each polyline feature. For lat-long datasets, returns length in meters.
+
 Polygon and polyline layers
 - `this.partCount` 1 for single-part features, >1 for multi-part features, 0 for null features
 - `this.isNull` True if feature has null geometry
@@ -393,7 +396,7 @@ Polygon and polyline layers
 
 **Note:** Centroids are calculated for the largest ring of multi-part polygons, and do not account for holes.
 
-**Note:** Geometric properties are calculated using planar geometry, except for the area of unprojected polygons, which is calculated using spherical geometry in units of square meters.
+**Note:** Most geometric properties are calculated using planar geometry. Exceptions are the areas of unprojected polygons and the lengths of unprojected polylines. These calculations use spherical geometry.
 
 **Examples**
 
@@ -653,7 +656,7 @@ Common options: `target=`
 
 ### -proj
 
-Project a dataset using a Proj.4 string or alias. This command affects all layers in the dataset(s) containing the targeted layer or layers.
+Project a dataset using a Proj.4 string, EPSG code or alias. This command affects all layers in the dataset(s) containing the targeted layer or layers.
 
 `<crs>` or `crs=`  Target CRS, given as a Proj.4 definition or an alias. Use the [`-projections`](#-projections) command to list available projections and aliases.
 
@@ -673,7 +676,7 @@ mapshaper nyc.json -proj +proj=lcc +lat_1=41.03333333333333 +lat_2=40.6666666666
 -o out.json
 
 # Apply the same projection using an EPSG code
-mapshaper nyc.json -proj +init=EPSG:2831 -o out.json
+mapshaper nyc.json -proj EPSG:2831 -o out.json
 
 # Convert an unprojected U.S. Shapefile into a composite projection with Alaska
 # and Hawaii repositioned and rescaled to fit in the lower left corner.
@@ -1031,7 +1034,7 @@ Print usage tips and a list of commands.
 
 ### -info
 
-Print information about a dataset. Useful for seeing the fields in a layer's attribute data table. Also useful for summarizing the result of a series of commands, especially during debugging.
+Print information about a dataset. Useful for seeing the fields in a layer's attribute data table. Also useful for summarizing the result of a series of commands, or for debugging unexpected output.
 
 ```bash
 # Example: Get information about an unknown GeoJSON or TopoJSON dataset
