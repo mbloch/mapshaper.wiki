@@ -309,7 +309,7 @@ mapshaper data.json \
 
 Aggregate groups of features using a data field, or aggregate all features if no field is given. For polygon layers, `-dissolve` merges adjacent polygons by erasing shared boundaries. For point layers, `-dissolve` replaces a group of points with their centroid. For polyline layers, `-dissolve` tries to merge contiguous polylines into as few polylines as possible.
 
-`<fields>`  Name of a data field or fields to dissolve on. Accepts a comma-separated list of field names.
+`<fields>` or `fields=` (optional)  Name of a data field or fields to dissolve on. Accepts a comma-separated list of field names.
 
 `weight=`  [points] Name of a field or a JS expression for generating weighted centroids. For example, the following command estimates the "center of mass" of the U.S. population: ` mapshaper census_tracts.shp -points -dissolve weight=POPULATION -o out.shp`
 
