@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.140 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.141 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -46,6 +46,7 @@ Command options can take three forms:
 [-join](#-join)
 [-lines](#-lines)
 [-merge-layers](#-merge-layers)
+[-mosaic](#-mosaic)
 [-point-grid](#-point-grid)
 [-points](#-points)
 [-polygons](#-polygons)
@@ -309,7 +310,7 @@ mapshaper data.json \
 
 Aggregate groups of features using a data field, or aggregate all features if no field is given. For polygon layers, `-dissolve` merges adjacent polygons by erasing shared boundaries. For point layers, `-dissolve` replaces a group of points with their centroid. For polyline layers, `-dissolve` tries to merge contiguous polylines into as few polylines as possible.
 
-`<fields>` or `fields=` (optional)  Name of a data field or fields to dissolve on. Accepts a comma-separated list of field names.
+`<fields>` or `fields` (optional) Name of a data field or fields to dissolve on. Accepts a comma-separated list of field names.
 
 `weight=`  [points] Name of a field or a JS expression for generating weighted centroids. For example, the following command estimates the "center of mass" of the U.S. population: ` mapshaper census_tracts.shp -points -dissolve weight=POPULATION -o out.shp`
 
@@ -588,10 +589,10 @@ mapshaper counties.shp -lines STATE_FIPS -o boundaries.shp
 
 ### -merge-layers
 
-Merge features from several layers into a single layer. Layers can only be merged if they have compatible geometry types and attribute fields (unless the `force` option is used).
+Merge features from several layers into a single layer. Layers can only be merged if they have compatible geometry types. Target layers should also have compatible data fields, unless the `force` option is used.
 
 `force`  Allow merging layers with inconsistent fields. When a layer is missing a particular field, the field will be added, with the values set to `undefined`. Using this option, you are still prevented from merging fields with different data types (e.g. a field containing numbers in one layer and strings in another). You are also still prevented from merging layers containing different geometry types.
-ff
+
 Common options: `name=` `target=`
 
 ```bash
@@ -601,6 +602,13 @@ mapshaper -i OR.shp WA.shp CA.shp AK.shp combine-files \
 	-merge-layers \
 	-o pacific_states.shp
 ```
+
+### -mosaic
+
+Flatten a polygon layer by converting overlapping areas to separate polygons.
+
+Common options: `name=` `target=`
+
 
 ### -point-grid
 
