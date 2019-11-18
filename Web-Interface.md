@@ -1,4 +1,4 @@
-This documentation is current as of version 0.4.62.
+This documentation is current as of version 0.4.141.
 
 ### Introduction
 
@@ -17,6 +17,10 @@ You can add a comma-separated list of file urls as a query string, as in this [e
 The mapshaper distribution includes the script `mapshaper-gui`, which starts a Node web server on localhost and loads mapshaper in a browser at the address `http://localhost:5555`. Use the `--port` option to run mapshaper on a different port.
 
 You can list one or more files on the command line to bypass mapshaper's import dialog, like this: `mapshaper-gui states.shp rivers.shp`
+
+### Exporting a browser session as a command line string for the `mapshaper` shell program to run.
+
+If you run `history` in the web UI console, the console will translate the current browser session into a command line string. You will probably have to edit this output before it can be successfully run. In particular, you will have to update the paths to the input files. This is because the web browser only knows the names of input files, not their full paths in your computer's filesystem.
 
 ### Tips for importing Shapefiles
 
