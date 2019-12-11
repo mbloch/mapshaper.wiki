@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.141 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.145 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -41,6 +41,7 @@ Command options can take three forms:
 [-filter-islands](#-filter-islands)
 [-filter-slivers](#-filter-slivers)
 [-graticule](#-graticule)
+[-grid](#-grid)
 [-include](#-include)
 [-innerlines](#-innerlines)
 [-join](#-join)
@@ -64,6 +65,7 @@ Command options can take three forms:
 [-subdivide](#-subdivide)
 [-style](#-style)
 [-target](#-target)
+[-union](#-union)
 [-uniq](#-uniq)
 
 **Information**
@@ -501,7 +503,21 @@ Remove small polygon rings.
 
 ### -graticule
 
-Create a graticule layer appropriate for a world map centered on longitude 0
+Create a graticule layer appropriate for a world map centered on longitude 0.
+
+### -grid
+
+Create a continuous grid of square or hexagonal polygons.
+
+The `-grid` command should have a projected layer as its target. The cells of the grid will completely enclose the bounding box of the target layer.
+
+This command is intended for visualizing data in a grid. Typically, you would use the `-join` command to join data from a polygon or point layer to a grid layer. Use `-join interpolate=<fields>` to interpolate data values (typically count data) from the polygon layer to the grid layer based on area. Use `-join calc='<field> = sum(<field>)'` to aggregate point data values.
+
+`type=`  Supported values: `square`, `hex` and `hex2`. The `hex` and `hex2` types have different rotations.
+
+`interval=` The length of one side of a grid cell. Example values: `500m` `2km`.
+
+Other options: `name=` `+` `target=`
 
 
 ### -include
@@ -527,7 +543,7 @@ mapshaper states.shp -filter 'STATE=="OR" || STATE=="WA"' -innerlines -o out.shp
 
 ### -join
 
-Join attribute data from a source layer or file to a target layer. If the `keys=` option is used, Mapshaper will join records by matching the values of key fields. If the `keys=` option is missing, Mapshaper will perform a point-to-polygon, polygon-to-point or point-to-point spatial join.
+Join attribute data from a source layer or file to a target layer. If the `keys=` option is used, Mapshaper will join records by matching the values of key fields. If the `keys=` option is missing, Mapshaper will perform a polygon-to-polygon, point-to-polygon, polygon-to-point or point-to-point spatial join.
 
 `<file|layer>` or `source=` File or layer containing data records to join.
 
@@ -539,7 +555,11 @@ Join attribute data from a source layer or file to a target layer. If the `keys=
 
 `fields=`  A comma-separated list of fields to copy from the external table. If the `fields` option is absent, all fields are copied except the key field (if joining on keys). Use `fields=*` to copy all fields, including any key field. Use `fields=` (empty list) to copy no fields.
 
-`sum-fields=` A comma-separated list of fields to sum when several source records match the same target record. This option is equivalent to using the `sum()` function inside a `calc=` expression like this: `calc='FIELD = sum(FIELD)'`.
+`interpolate=`  (polygon-to-polygon joins only) A list of fields to interpolate/reaggregate based on area of overlap. Intended for fields containing count data, such as population counts or vote counts. Treats data as being uniformally distributed within polygon areas.
+
+`point-method` (polygon-to-polygon joins only) Use an alternate method for joining two polygon layers. The default polygon-polygon join method detects areas of overlap between two polygon layers by compositing the two layers internally. This method is simpler -- it generates a temporary point layer from the source layer with the greater number of features (using the same inner-point method as the `-points inner` command), and then performs a point-to-polygon or polygon-to-point join. This method does not support the `interpolate=` option.
+
+`sum-fields=` (deprecated) A comma-separated list of fields to sum when several source records match the same target record. This option is equivalent to using the `sum()` function inside a `calc=` expression like this: `calc='FIELD = sum(FIELD)'`.
 
 `string-fields=` A comma-separated list of fields in source CSV file to import as strings (e.g. FIPS,ZIPCODE).
 
@@ -607,7 +627,9 @@ mapshaper -i OR.shp WA.shp CA.shp AK.shp combine-files \
 
 Flatten a polygon layer by converting overlapping areas to separate polygons.
 
-Common options: `name=` `target=`
+`calc=` Use a JavaScript expression to handle many-to-one aggregation (similar to the `calc=` option of the`-join` and `-dissolve` functions). See [-calc](#-calc) for a list of supported functions.
+
+Common options: `name=` `+` `target=`
 
 
 ### -point-grid
@@ -970,6 +992,18 @@ Set default target layer
 `type=`  Type of layer(s) to match (polygon, polyline or point). This is useful when importing GeoJSON files containing several types of geometry.
 
 `name=`   Rename the target layer.
+
+
+### -union
+
+Create a composite layer (a polygon mosaic without overlaps) from two or more target polygon layers.
+
+Data values are copied from source features to output features. (Areal interpolation may
+be added in the future. The `-join` command currently supports areal interpolation between polygon layers using the `-join interpolate=<fields>` option.) Same-named fields in source layers are renamed in the output layer. For example, two source-layer fields named "id" will be renamed to "id_1" and "id_2".
+
+`fields=`  Fields to retain (default is all fields).
+
+Other fields: `name=` `+` `target=`
 
 ### -uniq
 
