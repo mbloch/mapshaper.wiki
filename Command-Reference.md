@@ -513,7 +513,7 @@ The `-grid` command should have a projected layer as its target. The cells of th
 
 This command is intended for visualizing data in a grid. Typically, you would use the `-join` command to join data from a polygon or point layer to a grid layer. Use `-join interpolate=<fields>` to interpolate data values (typically count data) from the polygon layer to the grid layer based on area. Use `-join calc='<field> = sum(<field>)'` or `-join calc='<field> = count()'` to aggregate point data values.
 
-`type=`  Supported values: `square`, `hex` and `hex2`. The `hex` and `hex2` types have different rotations.
+`type=`  Supported values: `square` `hex` `hex2`. The `hex` and `hex2` types have different rotations.
 
 `interval=` The length of one side of a grid cell. Example values: `500m` `2km`.
 
