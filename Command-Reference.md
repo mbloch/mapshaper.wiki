@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.145 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.146 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -244,12 +244,19 @@ Common options: `target=`
 
 ### -clean
 
-Repair overlaps and fill small gaps between adjacent polygons. Only gaps that are completely enclosed can be filled. 
-Areas that are contained by more than one polygon (overlaps) are assigned to the polygon with the largest area. Similarly, gaps are assigned to the largest-area polygon. This rule may give undesired results and will likely change in the future.
+This command attempts to repair various kinds of abnormal geometry that might cause problems when running other mapshaper commands or when using other software.
 
-`min-gap-area=`   Gaps smaller than this area will be filled; larger gaps will be retained as holes in the polygon mosaic. Uses projected units or square meters if the dataset is unprojected. Defaults to a small value.
+Features with null geometries are deleted, unless the `allow-empty` flag is used.
 
-`snap-interval=`  Snap vertices within a given threshold before detecting gaps and overlaps. Defaults to a very small threshold. Uses source units.
+Polygon features are cleaned by removing overlaps and filling small gaps between adjacent polygons. Only gaps that are completely enclosed can be filled. Areas that are contained by more than one polygon (overlaps) are assigned to the polygon with the largest area. Similarly, gaps are assigned to the largest-area polygon. This rule may give undesired results and will likely change in the future.
+
+Line features are cleaned by removing self-intersections within the same path. Self-intersecting paths are split at the point of intersection and converted into multiple paths within the same feature. When two separate paths intersect in-between segment endpoints, new vertices are inserted at the point of intersection.
+
+Point features are cleaned by removing duplicate coordinates within the same feature.
+
+`min-gap-area=`  (polygons) Gaps smaller than this area will be filled; larger gaps will be retained as holes in the polygon mosaic. Uses projected units or square meters if the dataset is unprojected. Defaults to a small value.
+
+`snap-interval=` Snap vertices within a given threshold before performing other kinds of geometry repair. Defaults to a very small threshold. Uses source units.
 
 `allow-empty`  Allow null geometries, which are removed by default.
 
