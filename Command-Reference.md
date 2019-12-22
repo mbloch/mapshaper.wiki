@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.146 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.148 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -254,7 +254,9 @@ Line features are cleaned by removing self-intersections within the same path. S
 
 Point features are cleaned by removing duplicate coordinates within the same feature.
 
-`min-gap-area=`  (polygons) Gaps smaller than this area will be filled; larger gaps will be retained as holes in the polygon mosaic. Uses projected units or square meters if the dataset is unprojected. Defaults to a small value.
+`gap-fill-area=`  (polygons) Gaps smaller than this area will be filled; larger gaps will be retained as holes in the polygon mosaic. Example values: 2km2 500m2 0. Defaults to a  dynamic value calculated from the geometry of the dataset.
+
+`sliver-control=` (polygons) Preferentially remove slivers (polygons with a high perimeter-area ratio). Accepts values from 0-1, default is 1. Implementation: multiplies the area of gap areas by the "Polsby Popper" compactness metric before applying area threshold.
 
 `snap-interval=` Snap vertices within a given threshold before performing other kinds of geometry repair. Defaults to a very small threshold. Uses source units.
 
@@ -344,9 +346,13 @@ mapshaper counties.shp -dissolve STATE calc='n = count(), total_pop = sum(POP), 
 
 ### -dissolve2
 
-(Experimental) Similar to `-dissolve`, but able to dissolve overlapping polygons as well as adjacent polygons.
+Similar to `-dissolve`, but able to handle polygon datasets containing overlaps and gaps between adjacent polygons.
 
-Options: `<fields>` `calc=` `sum-fields=` `copy-fields=` `name=` `+` `target=`
+`gap-fill-area=`  (polygons) Gaps smaller than this area will be filled; larger gaps will be retained as holes in the polygon mosaic. Example values: 2km2 500m2 0. Defaults to a dynamic value calculated from the geometry of the dataset.
+
+`sliver-control=` (polygons) Preferentially remove slivers (polygons with a high perimeter-area ratio). Accepts values from 0-1, default is 1. Implementation: multiplies the area of gap areas by the "Polsby Popper" compactness metric before applying area threshold.
+
+Other options: `<fields>` `calc=` `sum-fields=` `copy-fields=` `name=` `+` `target=`
 
 ### -drop
 
@@ -488,7 +494,7 @@ mapshaper states.shp -filter-fields FID,NAME -o out.shp
 
 Remove small detached polygon rings (islands).
 
-`min-area=` Remove low-area islands.
+`min-area=` Remove small-area islands using an area threshold (e.g. 10km2).
 
 `min-vertices=` Remove low-vertex-count islands.
 
@@ -501,7 +507,9 @@ Remove small detached polygon rings (islands).
 
 Remove small polygon rings.
 
-`min-area=` Area threshold for removal.
+`min-area=` Area threshold for removal (e.g. 10km2).
+
+`sliver-control=` (polygons) Preferentially remove slivers (polygons with a high perimeter-area ratio). Accepts values from 0-1, default is 1. Implementation: multiplies the area of polygon rings by the "Polsby Popper" compactness metric before applying area threshold.
 
 `remove-empty` Delete features with null geometry.
 
