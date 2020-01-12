@@ -384,6 +384,7 @@ Apply a JavaScript expression to each feature in a layer. Data properties are av
 
 All layer types
 - `this.id` Numerical id of the feature (0-based)
+- `this.layer_name` Name of the layer, or `""` if layer is unnamed.
 - `this.properties`  Data properties (also available as local variables) (read/write)
 
 Point layers
