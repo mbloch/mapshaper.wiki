@@ -365,9 +365,9 @@ Divide a polyline layer by a polygon layer. Line features that cross polygon bou
 
 `<file|layer>` or `source=` File or layer containing polygon features.
 
-`fields=`  A comma-separated list of fields to copy from the external table (see `-join` command).
+`fields=`  A comma-separated list of fields to copy from the polygon layer (see `-join` command).
 
-`calc=` Use JS assignments and built-in functions to convert values from the source table to (new) fields the target table (see `-join` command).
+`calc=` Use JS assignments and built-in functions to convert values from the polygon layer to (new) fields the target table (see `-join` command).
 
 Other options: `target=`
 
