@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.148 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.154 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -32,6 +32,7 @@ Command options can take three forms:
 [-colorizer](#-colorizer)
 [-dissolve](#-dissolve)
 [-dissolve2](#-dissolve2)
+[-divide](#-divide)
 [-drop](#-drop)
 [-each](#-each)
 [-erase](#-erase)
@@ -139,6 +140,8 @@ By default, multiple input files are processed separately, as if running mapshap
 `csv-fields=` Comma-sep. list of fields to import from a CSV-formatted input file. Fields are filtered as the file is read, which reduces the memory needed to import very large CSV files.
 
 `csv-filter=` A JavaScript expression for importing a subset of the records in a CSV file. Records are filtered as the file is read, which reduces the memory needed to import very large CSV files.
+
+`json-path=` [JSON] Path to an array of data records. For example, `json-path=data/counties` expects a JSON object with the following structure `{"data": {"counties": []}}`.
 
 `name=`  Rename the imported layer (or layers).
 
@@ -323,6 +326,8 @@ Aggregate groups of features using a data field, or aggregate all features if no
 
 `<fields>` or `fields=` (optional) Name of a data field or fields to dissolve on. Accepts a comma-separated list of field names.
 
+`group-points`   [points] Group the points from each dissolved group of features into a multi-point feature instead of converting multiple points into a single-point centroid feature.
+
 `weight=`  [points] Name of a field or a JS expression for generating weighted centroids. For example, the following command estimates the "center of mass" of the U.S. population: ` mapshaper census_tracts.shp -points -dissolve weight=POPULATION -o out.shp`
 
 `planar`   [points] Treat decimal degree coordinates as planar cartesian coordinates when calculating dissolve centroids. (By default, mapshaper calculates the centroids of lat-long point data in 3D space.)
@@ -353,6 +358,18 @@ Similar to `-dissolve`, but able to handle polygon datasets containing overlaps 
 `sliver-control=` (polygons) Preferentially remove slivers (polygons with a high perimeter-area ratio). Accepts values from 0-1, default is 1. Implementation: multiplies the area of gap areas by the "Polsby Popper" compactness metric before applying area threshold.
 
 Other options: `<fields>` `calc=` `sum-fields=` `copy-fields=` `name=` `+` `target=`
+
+### -divide
+
+Divide a polyline layer by a polygon layer. Line features that cross polygon boundaries are divided into separate features. Data fields from the polygon layer are copied to the line layer, as in the `-join` command.
+
+`<file|layer>` or `source=` File or layer containing polygon features.
+
+`fields=`  A comma-separated list of fields to copy from the external table (see `-join` command).
+
+`calc=` Use JS assignments and built-in functions to convert values from the source table to (new) fields the target table (see `-join` command).
+
+Other options: `target=`
 
 ### -drop
 
@@ -896,7 +913,7 @@ Sort features in a data layer using a JavaScript expression.
 
 ### -split
 
-Distributes features in the target layer into multiple output layers based on the values in a data field. If no data field is supplied, features are split into individual layers.
+Distributes features in the target layer to multiple output layers. If the `fields=` option is present, features with the same attribute value are grouped together. If no data field is supplied, the input layer is split into single-feature layers.
 
 `<field>` or `field=`  Name of the attribute field to split on.
 
