@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.154 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.4.162 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -295,6 +295,8 @@ Define a function for converting data values to colors that can be used in subse
 
 `colors=`  List of CSS colors.
 
+`random`  Randomly assign colors. Uses `colors=` list if given.
+
 `breaks=`  Ascending-order list of breaks (thresholds) for creating a sequential color scheme.
 
 `categories=`  List of data values (keys) for creating a categorical color scheme.
@@ -337,6 +339,8 @@ Aggregate groups of features using a data field, or aggregate all features if no
 `sum-fields=` Fields to sum when dissolving (comma-sep. list).
           
 `copy-fields=`  Fields to copy when dissolving (comma-sep. list). Copies values from the first feature in each group of dissolved features.
+
+`multipart`  Group features from the target layer into multipart features, without otherwise modifying geometry.
 
 Common options: `name=` `+` `target=`
 
@@ -485,6 +489,10 @@ Apply a boolean JavaScript expression to each feature, removing features that ev
 
 `<expression>` or `expression=`  JS expression evaluating to `true` or `false`. Uses the same execution context as [`-each`](#-each).
 
+`bbox=` Retains features that intersect the given bounding box (xmin,ymin,xmax,ymax).
+
+`invert`  Invert the filter -- retain only those features that would have been deleted.
+
 `remove-empty` Delete features with null geometry. May be used by itself or in combination with an `<expression>`.
 
 Common options: [`name` `+` `target` ](#common-options)
@@ -497,7 +505,7 @@ mapshaper usa_counties.shp -filter '"ME,VT,NH,MA,CT,RI".indexOf(STATE) > -1' -o 
 
 ### -filter-fields
 
-Delete fields in an attribute table.
+Delete fields in an attribute table, by listing the fields to retain. If no files are given, then all attributes are removed.
 
 `<fields>` or `fields=`   Comma-separated list of data fields to retain.
 
@@ -587,6 +595,8 @@ Join attribute data from a source layer or file to a target layer. If the `keys=
 `where=`  Use a boolean JS expression to filter records from the source table. The expression has the same syntax as the expression used by the `-filter` command. The functions `isMax(<field>)` `isMin(<field>)` and `isMode(<field>)` can be used in many-to-one joins to select among source records.
 
 `fields=`  A comma-separated list of fields to copy from the external table. If the `fields` option is absent, all fields are copied except the key field (if joining on keys). Use `fields=*` to copy all fields, including any key field. Use `fields=` (empty list) to copy no fields.
+
+`prefix=` Add a prefix to the names of fields joined from the external attribute table.
 
 `interpolate=`  (polygon-to-polygon joins only) A list of fields to interpolate/reaggregate based on area of overlap. Intended for fields containing count data, such as population counts or vote counts. Treats data as being uniformally distributed within polygon areas.
 
@@ -714,6 +724,8 @@ mapshaper counties.shp -each 'cx=this.innerX, cy=this.innerY' -points x=cx y=cy 
 Convert a polyline layer to a polygon layer by linking together intersecting polylines to form rings.
 
 `gap-tolerance=`  Close gaps ("undershoots") between polylines up to the distance specified by this option.
+
+`from-rings`  Convert a layer of closed polyline rings into polygons. Nested rings in multipart features are converted into holes.
 
 Common options: `target=`
 
