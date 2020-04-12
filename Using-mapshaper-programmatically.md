@@ -61,7 +61,7 @@ const output = await mapshaper.applyCommands(cmd, input);
 
 ### runCommandsXL()
 
-runCommands(*`commands[, options][, callback]`*)
+runCommandsXL(*`commands[, options][, callback]`*)
 
 This function runs `commands` in a sub-process that has a larger maximum heap size than Node's default. Calling this function is equivalent to running the `mapshaper-xl` command line program. You can override the default 8gb amount by passing an `options` object, like this: `{xl: "16gb"}`.
 
