@@ -2,7 +2,7 @@ This documentation applies to version 0.4.162 of mapshaper's command line progra
 
 ## Command line syntax
 
-Mapshaper takes a list of commands and runs them in sequence. A command consists of the name of a command, prefixed by a hyphen, followed by options for the command. The initial import command `-i` can be omitted. Example:
+Mapshaper takes a list of commands and runs them in sequence, from left to right. A command consists of the name of a command prefixed by a hyphen, followed by options for the command. The initial import command `-i` can be omitted. Example:
 
 ```bash
 # Read a Shapefile, simplify using Douglas-Peucker, output as GeoJSON
@@ -188,7 +188,7 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 
 `singles`  (TopoJSON) Save each output layer as a separate file. Each output file and the TopoJSON object that it contains are named after the corresponding data layer. 
 
-`quantization=`     (TopoJSON) Specify quantization as the maximum number of differentiable points along either dimension. Equivalent to the `--q1/--post-quantization` option of Mike Bostock's [topojson](https://github.com/mbostock/topojson/wiki/Command-Line-Reference#quantization) program. By default, mapshaper applies quantization equivalent to 0.02 of the average segment length.
+`quantization=`     (TopoJSON) Specify quantization as the maximum number of differentiable points along either dimension. Equivalent to the quantization parameter used by Mike Bostock's [topoquantize](https://github.com/topojson/topojson-client#topoquantize) program. By default, mapshaper applies quantization equivalent to 0.02 of the average segment length.
 
 `no-quantization`  (TopoJSON) Arc coordinates are encoded at full precision and without delta-encoding.
 
