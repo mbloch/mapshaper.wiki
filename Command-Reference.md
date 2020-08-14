@@ -733,13 +733,13 @@ Common options: `target=`
 
 Project a dataset using a Proj.4 string, EPSG code or alias. This command affects all layers in the dataset(s) containing the targeted layer or layers.
 
-`<crs>` or `crs=`  Target CRS, given as a Proj.4 definition or an alias. Use the [`-projections`](#-projections) command to list available projections and aliases.
+`<crs>` or `crs=`  Target CRS, given as a Proj.4 definition or an alias. Use the [`-projections`](#-projections) command to list available projections and aliases.  In projections which require additional parameters, such as a zone in UTM, you can pass a Proj4 string enclosed in quotes.  For example, `crs='+proj=utm +zone=27'`.
 
 `densify` Interpolate vertices along long line segments as needed to approximate curved lines.
 
 `match=` Match the projection of the given layer or .prj file.
 
-`from=` Define the pre-projected coordinate system, if unknown. This option is not needed if the source coordinate system is defined by a .prj file, or if the source CS is WGS84.
+`from=` Define the pre-projected coordinate system, if unknown. This option is not needed if the source coordinate system is defined by a .prj file, or if the source CS is WGS84. As with `crs`, you can pass a Proj4 string enclosed in quotes if the selected projection requires extra parameters, for example `from='+proj=utm +zone=33'`.
 
 `target=` Layer(s) to target. All layers belonging to the same dataset as a targeted layer will be reprojected. To reproject all datasets, use `target=*`.
 
