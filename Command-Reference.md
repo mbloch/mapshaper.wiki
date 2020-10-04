@@ -191,7 +191,7 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 
 `singles`  (TopoJSON) Save each output layer as a separate file. Each output file and the TopoJSON object that it contains are named after the corresponding data layer. 
 
-`quantization=`     (TopoJSON) Specify quantization as the maximum number of differentiable points along either dimension. Equivalent to the quantization parameter used by [topoquantize](https://github.com/topojson/topojson-client#topoquantize). By default, mapshaper applies quantization equivalent to 0.02 of the average segment length.
+`quantization=`     (TopoJSON) Specify quantization as the maximum number of differentiable points along either dimension. Equivalent to the quantization parameter used by the [topoquantize](https://github.com/topojson/topojson-client#topoquantize) command line program. By default, mapshaper applies quantization equivalent to 0.02 of the average segment length.
 
 `no-quantization`  (TopoJSON) Arc coordinates are encoded at full precision and without delta-encoding.
 
