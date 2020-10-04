@@ -1000,11 +1000,14 @@ Add common SVG attributes for SVG export and display in the web UI. Attribute va
 
 `fill=`            Fill color (e.g. `#eee` `pink` `rgba(0, 0, 0, 0.2)`)
 
-`fill-pattern=`    Definition string for a pattern. There are four pattern types: hatches, dots, squares and dashes. Example: `hatches 45deg 2px red 2px grey`. The syntax of each pattern is:
-	- hatches [rotation] width1 color1 [width2 color2 ...]
-	- dots [rotation] size color1 [color2 ...] spacing background-color
-	- squares [rotation] size color1 [color2 ...] spacing background-color
-	- dashes dash-length space-length line-width color line-spacing background-color
+`fill-pattern=`    Definition string for a pattern. There are four pattern types: hatches, dots, squares and dashes. The syntax for each pattern is:
+
+- hatches [rotation] width1 color1 [width2 color2 ...]
+- dots [rotation] size color1 [color2 ...] spacing background-color
+- squares [rotation] size color1 [color2 ...] spacing background-color
+- dashes dash-length space-length line-width color line-spacing background-color
+
+Example: `hatches 45deg 2px red 2px grey`
 
 `stroke=`          Stroke color
 
