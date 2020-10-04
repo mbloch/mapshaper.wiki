@@ -1,4 +1,4 @@
-This documentation applies to version 0.4.162 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.5.23 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -44,6 +44,7 @@ Command options can take three forms:
 [-graticule](#-graticule)
 [-grid](#-grid)
 [-include](#-include)
+[-inlay](#-inlay)
 [-innerlines](#-innerlines)
 [-join](#-join)
 [-lines](#-lines)
@@ -139,9 +140,11 @@ By default, multiple input files are processed separately, as if running mapshap
 
 `csv-fields=` Comma-sep. list of fields to import from a CSV-formatted input file. Fields are filtered as the file is read, which reduces the memory needed to import very large CSV files.
 
+`csv-dedup-fields` Assign unique names to CSV fields with duplicate names.
+
 `csv-filter=` A JavaScript expression for importing a subset of the records in a CSV file. Records are filtered as the file is read, which reduces the memory needed to import very large CSV files.
 
-`json-path=` [JSON] Path to an array of data records. For example, `json-path=data/counties` expects a JSON object with the following structure `{"data": {"counties": []}}`.
+`json-path=` [JSON] Path to an array of data records or a GeoJSON object. For example, `json-path=data/counties` expects a JSON object with the following structure `{"data": {"counties": []}}`.
 
 `name=`  Rename the imported layer (or layers).
 
@@ -196,7 +199,7 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 
 `topojson-precision=`	(TopoJSON) Set quantization as a fraction of the average segment length.
 
-`rfc7946`  (GeoJSON) Generate RFC 7946-compatible GeoJSON: default 6-decimal precision, CCW outer-ring winding order, antimeridian-spanning bbox. A warning is printed if the output CRS is not WGS84.
+`gj2008`  (GeoJSON) Generate output that is consistent with the pre-RFC 7946 GeoJSON spec (dating to 2008). Polygon rings are CW and holes are CCW, which is the opposite of the default RFC 7946-compatible output. Mapshaper's default GeoJSON output is now compatible with the current specification (RFC 7946).
 
 `combine-layers`  (GeoJSON) Combine multiple output layers into a single GeoJSON file.
 
@@ -262,6 +265,8 @@ Point features are cleaned by removing duplicate coordinates within the same fea
 `sliver-control=` (polygons) Preferentially remove slivers (polygons with a high perimeter-area ratio). Accepts values from 0-1, default is 1. Implementation: multiplies the area of gap areas by the "Polsby Popper" compactness metric before applying area threshold.
 
 `snap-interval=` Snap vertices within a given threshold before performing other kinds of geometry repair. Defaults to a very small threshold. Uses source units.
+
+`rewind` Fix errors in the winding order of polygon rings.
 
 `allow-empty`  Allow null geometries, which are removed by default.
 
@@ -342,6 +347,8 @@ Aggregate groups of features using a data field, or aggregate all features if no
 
 `multipart`  Group features from the target layer into multipart features, without otherwise modifying geometry.
 
+`where=`   Use a JS expression to select a subset of features to dissolve.
+
 Common options: `name=` `+` `target=`
 
 ```bash
@@ -407,6 +414,7 @@ All layer types
 - `this.id` Numerical id of the feature (0-based)
 - `this.layer_name` Name of the layer, or `""` if layer is unnamed.
 - `this.properties`  Data properties (also available as local variables) (read/write)
+- `this.layer`   Object with "name" and "data" properties
 
 Point layers
 - `this.coordinates` An array of [x, y] coordinates with one or more members, or null (read/write)
@@ -565,8 +573,13 @@ Other options: `name=` `+` `target=`
 
 `<file>` or `file=` Path to the external .js file to load. The file should contain a single JS object. The properties of this object are converted to variables in the JS expression used by the `-each` command.
 
+### -inlay
 
+Inscribe a polygon layer within another polygon layer.
 
+`<source>` or `source=`  File or layer containing polygons to inlay
+
+Other options: `target=`
 
 ### -innerlines
 
@@ -739,7 +752,7 @@ Project a dataset using a Proj.4 string, EPSG code or alias. This command affect
 
 `match=` Match the projection of the given layer or .prj file.
 
-`from=` Define the pre-projected coordinate system, if unknown. This option is not needed if the source coordinate system is defined by a .prj file, or if the source CS is WGS84. As with `crs`, you can pass a Proj4 string enclosed in quotes if the selected projection requires extra parameters, for example `from='+proj=utm +zone=33'`.
+`init=` Define the pre-projected coordinate system, if unknown. This option is not needed if the source coordinate system is defined by a .prj file, or if the source CRS is WGS84. As with `crs`, you can pass a Proj4 string enclosed in quotes if the selected projection requires extra parameters, for example `init='+proj=utm +zone=33'`.
 
 `target=` Layer(s) to target. All layers belonging to the same dataset as a targeted layer will be reprojected. To reproject all datasets, use `target=*`.
 
@@ -986,6 +999,12 @@ Add common SVG attributes for SVG export and display in the web UI. Attribute va
 `class=`           One or more CSS classes, separated by spaces (e.g. `class="light semi-transparent"`)
 
 `fill=`            Fill color (e.g. `#eee` `pink` `rgba(0, 0, 0, 0.2)`)
+
+`fill-pattern=`    Definition string for a pattern. There are four pattern types: hatches, dots, squares and dashes. Example: `hatches 45deg 2px red 2px grey`. The syntax of each pattern is:
+	- hatches [rotation] width1 color1 [width2 color2 ...]
+	- dots [rotation] size color1 [color2 ...] spacing background-color
+	- squares [rotation] size color1 [color2 ...] spacing background-color
+	- dashes dash-length space-length line-width color line-spacing background-color
 
 `stroke=`          Stroke color
 
