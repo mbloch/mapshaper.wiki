@@ -27,6 +27,7 @@ Command options can take three forms:
 **Editing**
 
 [-affine](#-affine)
+[-classify](#-classify)
 [-clean](#-clean)
 [-clip](#-clip)
 [-colorizer](#-colorizer)
