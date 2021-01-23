@@ -1,4 +1,4 @@
-This documentation applies to version 0.5.23 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.5.30 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -73,6 +73,7 @@ Command options can take three forms:
 **Information**
 
 [-calc](#-calc)
+[-colors](#-colors)
 [-encodings](#-encodings)
 [-help](#-help)
 [-info](#-info)
@@ -247,6 +248,47 @@ Transform coordinates by shifting, scaling and rotating. Not recommended for unp
 `where=`  Use a JS expression to select a subset of features.
 
 Common options: `target=`
+
+### -classify
+
+Apply quantile, equal-interval or categorical classification to a data field.
+
+`<field>` or `field=` Name of the data field to classify.
+
+`save-as=`     	Name of a (new or existing) field to receive the output of classification.
+
+`values=`       List of values to assign to data classes. If the number of values differs from the number of classes given by the (optional) `classes` or `breaks` option, then interpolated values will be calculated. Mapshaper uses d3 for interpolation. Both colors and numbers can be interpolated.
+
+`colors=`       List of colors to assign to data classes (alias for `values=`).
+
+`color-scheme=` Name of a predefined color scheme (the [-colors](#-colors) command lists available color schemes).
+
+`null-value=`   Value (or color) to use for invalid or missing data.
+
+`quantile`      Use quantile classification.
+
+`equal-interval` Use equal interval classification.
+
+`breaks=`       Specify user-defined sequential class breaks (an alternative automatic classification using `quantile` or `equal-interval`).
+
+`classes=`      Number of data classes. This number can also be inferred from the `breaks=` or `values=` options.
+
+`invert`        Reverse the order of colors/values.
+
+`continuous`    (experimental) Output continuously interpolated values (experimental). Uses linear interpolation between class breaks, which may give poor results with some distributions of data. This option is intended for creating continuous color ramps.
+
+`precision=`    Round data values before classification (e.g. 0.1).
+
+`categories=`   List of values in the source data field. Using this option triggers categorical classification.
+
+`other=`  Default value for categorical classification. This value is used when the value of the source data field is not present in the list of values given by `categories=`. Defaults to `null-value=` or null.
+
+**Examples**
+
+```bash
+# Apply a sequential color ramp to a polygon dataset using quantiles.
+mapshaper covid_cases.geojson -classify save-as=fill quantile color-scheme=Oranges classes=6 -o out.geojson
+```
 
 ### -clean
 
@@ -1131,6 +1173,9 @@ mapshaper ny-census-blocks.shp -calc 'sum(POPULATION)'
 # Count census blocks in NY with zero population
 mapshaper ny-census-blocks.shp -calc 'count()' where='POPULATION == 0'
 ```
+
+### -colors
+Print list of built-in color schemes. Color schemes can be used with the `color-scheme=` option of the [-classify](#-classify) command. (These color schemes come from the [d3-scale-chromatic](https://github.com/d3/d3-scale-chromatic) library.)
 
 ### -encodings
 Print list of supported text encodings (for .dbf import).
