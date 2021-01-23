@@ -270,7 +270,7 @@ Apply quantile, equal-interval or categorical classification to a data field.
 
 `equal-interval` Use equal interval classification.
 
-`breaks=`       Specify user-defined sequential class breaks (an alternative automatic classification using `quantile` or `equal-interval`).
+`breaks=`       Specify user-defined sequential class breaks (an alternative to automatic classification using `quantile` or `equal-interval`).
 
 `classes=`      Number of data classes. This number can also be inferred from the `breaks=` or `values=` options.
 
