@@ -1048,7 +1048,7 @@ Add common SVG attributes for SVG export and display in the web UI. Attribute va
 - hatches [rotation] width1 color1 [width2 color2 ...]
 - dots [rotation] size color1 [color2 ...] spacing background-color
 - squares [rotation] size color1 [color2 ...] spacing background-color
-- dashes dash-length space-length line-width color line-spacing background-color
+- dashes [rotation] dash-length space-length line-width color line-spacing background-color
 
 Example: `hatches 45deg 2px red 2px grey`
 
