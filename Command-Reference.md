@@ -1,4 +1,4 @@
-This documentation applies to version 0.5.30 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.5.39 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -201,6 +201,8 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 
 `topojson-precision=`	(TopoJSON) Set quantization as a fraction of the average segment length.
 
+`ndjson`  (GeoJSON/JSON) Output newline-delimited records.
+
 `gj2008`  (GeoJSON) Generate output that is consistent with the pre-RFC 7946 GeoJSON spec (dating to 2008). Polygon rings are CW and holes are CCW, which is the opposite of the default RFC 7946-compatible output. Mapshaper's default GeoJSON output is now compatible with the current specification (RFC 7946).
 
 `combine-layers`  (GeoJSON) Combine multiple output layers into a single GeoJSON file.
@@ -256,27 +258,33 @@ Apply quantile, equal-interval or categorical classification to a data field.
 
 `<field>` or `field=` Name of the data field to classify.
 
-`save-as=`     	Name of a (new or existing) field to receive the output of classification.
+`save-as=`     	Name of a (new or existing) field to receive the output of classification. The default output field for colors is `fill` or `stroke` (depending on geometry type) and `class` for non-color output.
 
 `values=`       List of values to assign to data classes. If the number of values differs from the number of classes given by the (optional) `classes` or `breaks` option, then interpolated values will be calculated. Mapshaper uses d3 for interpolation. Both colors and numbers can be interpolated.
 
-`colors=`       List of colors to assign to data classes (alias for `values=`).
+`colors=`       List of colors to assign to data classes (alias for `values=`). Intermediate colors are interpolated if needed.
 
 `color-scheme=` Name of a predefined color scheme (the [-colors](#-colors) command lists available color schemes).
 
 `null-value=`   Value (or color) to use for invalid or missing data.
 
-`quantile`      Use quantile classification.
-
-`equal-interval` Use equal interval classification.
-
-`breaks=`       Specify user-defined sequential class breaks (an alternative to automatic classification using `quantile` or `equal-interval`).
-
 `classes=`      Number of data classes. This number can also be inferred from the `breaks=` or `values=` options.
+
+`breaks=`       Specify user-defined sequential class breaks (an alternative to automatic classification using `quantile`, `equal-interval`, etc.).
+
+`method=`       Classification method. One of: `quantile`, `equal-interval`, `nice` or `hybrid`. 
+
+`quantile`      Use quantile classification. Shortcut for `method=quantile`.
+
+`equal-interval` Use equal interval classification. Shortcut for `method=equal-interval`.
+
+`nice`          Same as `method=nice`. This scheme finds equally spaced, round breakpoints that roughly divide the dataset into equal parts (like quantile).
 
 `invert`        Reverse the order of colors/values.
 
 `continuous`    (experimental) Output continuously interpolated values (experimental). Uses linear interpolation between class breaks, which may give poor results with some distributions of data. This option is intended for creating continuous color ramps.
+
+`index-field=`  Use class ids that have been precalculated and assigned to this field. Values should be integers from `0 ... n-1` (where n is the number of classes). `-1` is the null value.
 
 `precision=`    Round data values before classification (e.g. 0.1).
 
@@ -761,6 +769,8 @@ Create a point layer, either from polygon or polyline geometry or from values in
 
 `endpoints` Capture the unique endpoints of polygon and polyline arcs.
 
+`midpoints`  Find the midpoint of each path in a polyline layer.
+
 `interpolated` Interpolate points along polylines. Requires the `interval=` option to be set. Original vertices are replaced by interpolated vertices.
 
 `interval=` Distance between interpolated points (in meters if coordinates are unprojected, or projected units).
@@ -1062,7 +1072,7 @@ Example: `hatches 45deg 2px red 2px grey`
 
 `r=`               Circle radius. Setting this exports points as SVG `<circle>` symbols, unless the `-o point-symbol=square` option is used.
 
-`label-text=`      Label text (set this to export points as labels). To create multiline labels, insert line delimiters into the label text. There are two possible line delimiters: `\n` (backslash + "n"), and `<br>`.
+`label-text=`      Label text (set this to export points as labels). To create multiline labels, insert line delimiters into the label text. There are three possible line delimiters: the newline character, `\n` (backslash + "n"), and `<br>`. (When importing JSON data, `\n` in a JSON string is parsed as a newline and `\\n` is parsed as backslash + "n").
   
 `text-anchor=`     Horizontal justification of label text. Possible values are: start, end or middle (the default).
 
