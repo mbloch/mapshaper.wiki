@@ -56,6 +56,7 @@ Command options can take three forms:
 [-polygons](#-polygons)
 [-proj](#-proj)
 [-rectangle](#-rectangle)
+[-rectangles](#-rectangles)
 [-rename-fields](#-rename-fields)
 [-rename-layers](#-rename-layers)
 [-require](#-require)
@@ -836,6 +837,17 @@ Create a new layer containing a rectangular polygon.
 `bbox=<xmin,ymin,xmax,ymax>`  Give the coordinates of the rectangle.
 
 `source=` Create a bounding box around a given layer.
+
+`offset=` Expand the sides of the rectangle by this amount.
+
+`name=` Assign a name to the newly created layer.
+
+
+### -rectangles
+
+Create a new layer containing a rectangular polygon for each feature in the layer.
+
+`source=` Create a bounding box around each feature of a given layer.
 
 `offset=` Expand the sides of the rectangle by this amount.
 
