@@ -294,7 +294,7 @@ Apply quantile, equal-interval or categorical classification to a data field.
 
 `other=`  Default value for categorical classification. This value is used when the value of the source data field is not present in the list of values given by `categories=`. Defaults to `null-value=` or null.
 
-*Options for generating SVG keys*
+**Options for generating SVG keys**
 
 `key-style=`         One of: simple, gradient, dataviz
 
