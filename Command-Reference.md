@@ -1,4 +1,4 @@
-This documentation applies to version 0.5.39 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.5.45 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -34,6 +34,7 @@ Command options can take three forms:
 [-dissolve](#-dissolve)
 [-dissolve2](#-dissolve2)
 [-divide](#-divide)
+[-dots](#-dots)
 [-drop](#-drop)
 [-each](#-each)
 [-erase](#-erase)
@@ -261,11 +262,11 @@ Apply quantile, equal-interval or categorical classification to a data field.
 
 `save-as=`     	Name of a (new or existing) field to receive the output of classification. The default output field for colors is `fill` or `stroke` (depending on geometry type) and `class` for non-color output.
 
-`values=`       List of values to assign to data classes. If the number of values differs from the number of classes given by the (optional) `classes` or `breaks` option, then interpolated values will be calculated. Mapshaper uses d3 for interpolation. Both colors and numbers can be interpolated.
+`values=`       List of values to assign to data classes. If the number of values differs from the number of classes given by the (optional) `classes` or `breaks` option, then interpolated values will be calculated. Mapshaper uses d3 for interpolation.
 
-`colors=`       List of colors to assign to data classes (alias for `values=`). Intermediate colors are interpolated if needed.
+`colors=` Takes a list of CSS colors or the name of a predefined color scheme (the [-colors](#-colors) command lists available color schemes). Similarly to the `values=` option, if the number of listed colors is different from the number of requested classes, interpolated colors are calculated.
 
-`color-scheme=` Name of a predefined color scheme (the [-colors](#-colors) command lists available color schemes).
+`stops=` A pair of values (0-100) for limiting the range of a color ramp.
 
 `null-value=`   Value (or color) to use for invalid or missing data.
 
@@ -279,19 +280,38 @@ Apply quantile, equal-interval or categorical classification to a data field.
 
 `equal-interval` Use equal interval classification. Shortcut for `method=equal-interval`.
 
-`nice`          Same as `method=nice`. This scheme finds equally spaced, round breakpoints that roughly divide the dataset into equal parts (like quantile).
+`nice`          Same as `method=nice`. This scheme finds equally spaced, round breakpoints that roughly divide the dataset into equal parts (similar to quantile classification).
 
 `invert`        Reverse the order of colors/values.
 
-`continuous`    (experimental) Output continuously interpolated values (experimental). Uses linear interpolation between class breaks, which may give poor results with some distributions of data. This option is intended for creating continuous color ramps.
+`continuous`    Output continuously interpolated values (experimental). Uses linear interpolation between class breaks, which may give poor results with some distributions of data. This option is for creating unclassed/continuous-color maps.
 
 `index-field=`  Use class ids that have been precalculated and assigned to this field. Values should be integers from `0 ... n-1` (where n is the number of classes). `-1` is the null value.
 
-`precision=`    Round data values before classification (e.g. 0.1).
+`precision=`    Round data values before classification (e.g. `precision=0.1`).
 
 `categories=`   List of values in the source data field. Using this option triggers categorical classification.
 
 `other=`  Default value for categorical classification. This value is used when the value of the source data field is not present in the list of values given by `categories=`. Defaults to `null-value=` or null.
+
+*Options for generating SVG keys*
+
+`key-style=`         One of: simple, gradient, dataviz
+
+`key-name= `         Name of output SVG file
+
+`key-width=`         Width of key in pixels
+
+`key-font-size=`     Font size of tic labels in pixels
+
+`key-tile-height=`   Height of color tiles in pixels
+
+`key-tic-length=`    Length of tic mark in pixels
+
+`key-label-suffix=`  String to append to each label
+
+`key-last-suffix=`   String to append to the last label
+
 
 **Examples**
 
@@ -433,6 +453,27 @@ Divide a polyline layer by a polygon layer. Line features that cross polygon bou
 `calc=` Use JS assignments and built-in functions to convert values from the polygon layer to (new) fields the target table (see `-join` command).
 
 Other options: `target=`
+
+### -dots
+
+Fill polygons with random points, for making dot density maps. This command should be applied to projected layers.
+
+`<fields>` or `fields=`  List of one or more data fields containing data for the number of dots to place in each polygon.
+
+`colors=`	List of dot colors (one color for each field  in the `fields=` parameter). Dots of different colors are placed in random sequence, so dots of one color do not consistently cover up dots of other colors in the densest areas.
+
+`r=`	Dot radius in pixels.
+
+`evenness=`	A value from 0-1. 0 corresponds to purely random placement, 1 maintains (fairly) even spacing between the dots within each polygon. The default is 1.
+
+`per-dot=` A number for scaling data values. For example, use `per-dot=100` to make a map that displays one dot per 100 people (or whatever entity is being visualized).
+
+`copy-fields=` List of fields to copy from the original polygon layer to each dot feature.
+
+`multipart` Combine groups of same-color dots into multi-part features.
+
+Other options: `name=` `+` `target=`
+
 
 ### -drop
 
@@ -838,21 +879,21 @@ Create a new layer containing a rectangular polygon.
 
 `source=` Create a bounding box around a given layer.
 
-`offset=` Expand the sides of the rectangle by this amount.
+`aspect-ratio=`  Aspect ratio as a number or range (e.g. 2 0.8,1.6 ,2).
+
+`offset=` Padding as a distance or percentage of width/height (single value or list).
 
 `name=` Assign a name to the newly created layer.
-
 
 ### -rectangles
 
 Create a new layer containing a rectangular polygon for each feature in the layer.
 
-`source=` Create a bounding box around each feature of a given layer.
+`aspect-ratio=`  Aspect ratio as a number or range (e.g. 2 0.8,1.6 ,2).
 
-`offset=` Expand the sides of the rectangle by this amount.
+`offset=` Padding as a distance or percentage of width/height (single value or list).
 
 `name=` Assign a name to the newly created layer.
-
 
 ### -rename-fields
 
@@ -1176,6 +1217,8 @@ Calculate basic descriptive statistics on a data table and display the results, 
 * `collect()` returns array containing all values
 * `first()`
 * `last()`
+* `every()`
+* `some()`
 
 `count()` takes no arguments. The other functions take as an argument a JS expression or field name. Argument expressions take the same form as `-each` expressions. If no records are processed, `count()` and `sum()` return `0`, and the other functions return `null`.
 
