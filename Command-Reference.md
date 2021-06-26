@@ -1,4 +1,4 @@
-This documentation applies to version 0.5.45 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.5.59 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -336,6 +336,10 @@ Point features are cleaned by removing duplicate coordinates within the same fea
 
 `sliver-control=` (polygons) Preferentially remove slivers (polygons with a high perimeter-area ratio). Accepts values from 0-1, default is 1. Implementation: multiplies the area of gap areas by the "Polsby Popper" compactness metric before applying area threshold.
 
+`overlap-rule=` (polygons) Assign overlapping polygon areas to one of the overlapping features based on this rule. Possible options are: min-id, max-id, min-area, max-area (default is max-area).
+
+`allow-overlaps` Allow features to overlap each other. The default behavior is to remove overlaps.
+
 `snap-interval=` Snap vertices within a given threshold before performing other kinds of geometry repair. Defaults to a very small threshold. Uses source units.
 
 `rewind` Fix errors in the winding order of polygon rings.
@@ -439,6 +443,8 @@ Similar to `-dissolve`, but able to handle polygon datasets containing overlaps 
 `gap-fill-area=`  (polygons) Gaps smaller than this area will be filled; larger gaps will be retained as holes in the polygon mosaic. Example values: 2km2 500m2 0. Defaults to a dynamic value calculated from the geometry of the dataset.
 
 `sliver-control=` (polygons) Preferentially remove slivers (polygons with a high perimeter-area ratio). Accepts values from 0-1, default is 1. Implementation: multiplies the area of gap areas by the "Polsby Popper" compactness metric before applying area threshold.
+
+`allow-overlaps` Allow dissolved groups of features to overlap each other. The default behavior is to remove overlaps.
 
 Other options: `<fields>` `calc=` `sum-fields=` `copy-fields=` `name=` `+` `target=`
 
@@ -647,6 +653,10 @@ Remove small polygon rings.
 
 Create a graticule layer appropriate for a world map centered on longitude 0.
 
+`polygon` Create an polygon enclosing the entire area of the graticule. Useful for creating background or outline shapes for clipped projections, like Robinson or Stereographic.
+
+`interval=` Specify the spacing of graticule lines (in degrees). Options include:  5, 10, 15, 30, 45. Default is 10.
+
 ### -grid
 
 Create a continuous grid of square or hexagonal polygons.
@@ -700,13 +710,17 @@ Join attribute data from a source layer or file to a target layer. If the `keys=
 
 `where=`  Use a boolean JS expression to filter records from the source table. The expression has the same syntax as the expression used by the `-filter` command. The functions `isMax(<field>)` `isMin(<field>)` and `isMode(<field>)` can be used in many-to-one joins to select among source records.
 
-`fields=`  A comma-separated list of fields to copy from the external table. If the `fields` option is absent, all fields are copied except the key field (if joining on keys). Use `fields=*` to copy all fields, including any key field. Use `fields=` (empty list) to copy no fields.
+`fields=`  A comma-separated list of fields to copy from the external table. If the `fields` option and `calc` options are both absent, all fields are copied except the key field (if joining on keys) unless the. Use `fields=*` to copy all fields, including any key field. Use `fields=` (empty list) to copy no fields.
 
 `prefix=` Add a prefix to the names of fields joined from the external attribute table.
 
 `interpolate=`  (polygon-to-polygon joins only) A list of fields to interpolate/reaggregate based on area of overlap. Intended for fields containing count data, such as population counts or vote counts. Treats data as being uniformally distributed within polygon areas.
 
 `point-method` (polygon-to-polygon joins only) Use an alternate method for joining two polygon layers. The default polygon-polygon join method detects areas of overlap between two polygon layers by compositing the two layers internally. This method is simpler -- it generates a temporary point layer from the source layer with the greater number of features (using the same inner-point method as the `-points inner` command), and then performs a point-to-polygon or polygon-to-point join. This method does not support the `interpolate=` option.
+
+`largest-overlap` (polygon-to-polygon joins only) selects a single polygon to join when multiple source polygons overlap a target polygon, based on largest area of overlap.
+
+`max-distance=` (point-to-point joins only) Join source layer points within this distance of a target layer point.
 
 `sum-fields=` (deprecated) A comma-separated list of fields to sum when several source records match the same target record. This option is equivalent to using the `sum()` function inside a `calc=` expression like this: `calc='FIELD = sum(FIELD)'`.
 
@@ -761,6 +775,8 @@ mapshaper counties.shp -lines STATE_FIPS -o boundaries.shp
 Merge features from several layers into a single layer. Layers can only be merged if they have compatible geometry types. Target layers should also have compatible data fields, unless the `force` option is used.
 
 `force`  Allow merging layers with inconsistent fields. When a layer is missing a particular field, the field will be added, with the values set to `undefined`. Using this option, you are still prevented from merging fields with different data types (e.g. a field containing numbers in one layer and strings in another). You are also still prevented from merging layers containing different geometry types.
+
+`flatten` (polygon layers) Remove polygon overlaps by assigning overlapping areas to the last overlapping polygon (the topmost feature if features are rendered in sequence).
 
 Common options: `name=` `target=`
 
