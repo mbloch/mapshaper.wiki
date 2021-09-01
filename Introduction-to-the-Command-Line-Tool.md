@@ -1,4 +1,4 @@
-## Soome useful commands, with examples
+## Some useful commands, with examples
 
 
 ##### Get help using mapshaper
