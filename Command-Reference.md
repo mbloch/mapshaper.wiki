@@ -1,4 +1,4 @@
-This documentation applies to version 0.5.59 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.5.69 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -144,6 +144,8 @@ By default, multiple input files are processed separately, as if running mapshap
 
 `csv-fields=` Comma-sep. list of fields to import from a CSV-formatted input file. Fields are filtered as the file is read, which reduces the memory needed to import very large CSV files.
 
+`decimal-comma`  Import numbers formatted with decimal commas, not decimal points. Accepted formats: `1.000,01`  `1 000,01` (both imported as as 1000.01).
+
 `csv-dedup-fields` Assign unique names to CSV fields with duplicate names.
 
 `csv-filter=` A JavaScript expression for importing a subset of the records in a CSV file. Records are filtered as the file is read, which reduces the memory needed to import very large CSV files.
@@ -232,6 +234,8 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 
 `delimiter=`  (CSV) Set the field delimiter for CSV/delimited text output; e.g. `delimiter=|`.
 
+`decimal-comma`  (CSV) Export numbers with decimal commas instead of decimal points (common in Europe and elsewhere).
+
 **Example**
 ```bash
 # Convert all the Shapefiles in one directory into GeoJSON files in a different directory.
@@ -265,6 +269,8 @@ Apply quantile, equal-interval or categorical classification to a data field.
 `values=`       List of values to assign to data classes. If the number of values differs from the number of classes given by the (optional) `classes` or `breaks` option, then interpolated values will be calculated. Mapshaper uses d3 for interpolation.
 
 `colors=` Takes a list of CSS colors or the name of a predefined color scheme (the [-colors](#-colors) command lists available color schemes). Similarly to the `values=` option, if the number of listed colors is different from the number of requested classes, interpolated colors are calculated.
+
+`non-adjacent`  Assign colors to a polygon layer in a randomish pattern, trying not to assign the same color to adjacent polygons. Mapshaper's algorithm is not optimal. If mapshaper is unable to avoid giving the same color to neighboring polygons, it will print a warning. You can resolve the problem by increasing the number of colors.
 
 `stops=` A pair of values (0-100) for limiting the range of a color ramp.
 
@@ -467,6 +473,10 @@ Fill polygons with random points, for making dot density maps. This command shou
 `<fields>` or `fields=`  List of one or more data fields containing data for the number of dots to place in each polygon.
 
 `colors=`	List of dot colors (one color for each field  in the `fields=` parameter). Dots of different colors are placed in random sequence, so dots of one color do not consistently cover up dots of other colors in the densest areas.
+
+`values=` List of values to assign to dots (alternative to `colors=`).
+
+`save-as=`  Name of a (new or existing) field to receive the assigned colors or values. (By default, colors are assigned to the `fill` field.)
 
 `r=`	Dot radius in pixels.
 
@@ -721,6 +731,8 @@ Join attribute data from a source layer or file to a target layer. If the `keys=
 `largest-overlap` (polygon-to-polygon joins only) selects a single polygon to join when multiple source polygons overlap a target polygon, based on largest area of overlap.
 
 `max-distance=` (point-to-point joins only) Join source layer points within this distance of a target layer point.
+
+`duplication`  Create duplicate features in the target layer on many-to-one joins.
 
 `sum-fields=` (deprecated) A comma-separated list of fields to sum when several source records match the same target record. This option is equivalent to using the `sum()` function inside a `calc=` expression like this: `calc='FIELD = sum(FIELD)'`.
 
