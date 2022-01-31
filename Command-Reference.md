@@ -1,21 +1,41 @@
-This documentation applies to version 0.5.69 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+# COMMAND REFERENCE
+
+This documentation applies to version 0.5.89 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
-Mapshaper takes a list of commands and runs them in sequence, from left to right. A command consists of the name of a command prefixed by a hyphen, followed by options for the command. The initial import command `-i` can be omitted. Example:
+Mapshaper takes a list of commands and runs them in sequence, from left to right. A command consists of the name of a command prefixed by a hyphen, followed by options for the command. The initial import command `-i` can be omitted.
+
+#### Example
 
 ```bash
 # Read a Shapefile, simplify using Douglas-Peucker, output as GeoJSON
 mapshaper provinces.shp -simplify dp 20% -o format=geojson out.json
 ```
 
-Command options can take three forms:
+#### Command options can take three forms:
 
   - Values, like `provinces.shp` and `20%` in the above example
 
   - Flags, like `dp`
 
   - Name/value pairs, like `format=geojson`
+
+## Common options
+
+The following options are documented here, because they are used by many commands.
+
+`name=` Rename the layer (or layers) modified by a command.
+
+`target=` Specify the layer or layers targeted by a command. Takes the name of a layer, the number of a layer (first layer is 1), or a comma-separated list of layer names or numbers. Names may contain the `*` wildcard.
+
+`+` Use the output of a command to create a new layer or layers instead of replacing the target layer(s). Use together with the `name=` option to assign a name to the new layer(s).
+
+#### Example
+```bash
+# Make a derived layer containing a subset of features while retaining the original layer
+mapshaper states.geojson -filter 'ST == "AK"' + name=alaska -o output/ target=*
+```
 
 ## Index of commands
 
@@ -31,6 +51,7 @@ Command options can take three forms:
 [-clean](#-clean)
 [-clip](#-clip)
 [-colorizer](#-colorizer)
+[-dashlines](#-dashlines)
 [-dissolve](#-dissolve)
 [-dissolve2](#-dissolve2)
 [-divide](#-divide)
@@ -69,9 +90,17 @@ Command options can take three forms:
 [-split-on-grid](#-split-on-grid)
 [-subdivide](#-subdivide)
 [-style](#-style)
-[-target](#-target)
+[-symbols](#-symbols)
 [-union](#-union)
 [-uniq](#-uniq)
+
+**Control Flow**
+
+[-if](#-if)
+[-elif](#-elif)
+[-else](#-else)
+[-endif](#-endif)
+[-target](#-target)
 
 **Information**
 
@@ -87,18 +116,9 @@ Command options can take three forms:
 [-version](#-version)
 
 
-### Common options
+## I/O Commands
 
-These options are used by multiple commands
-
-`name=` Rename the layer (or layers) modified by a command.
-
-`target=` Specify the layer or layers targeted by a command. Takes the name of a layer, the number of a layer (first layer is 1), or a comma-separated list of layer names or numbers. Names may contain the `*` wildcard.
-
-`+` Use the output of a command to create a new layer or layers instead of replacing the target layer(s). Use together with the `name=` option to assign a name to the new layer(s).
-
-
-## -i (input)
+### -i (input)
 
 Input one or more files in Shapefile, JSON, DBF or delimited text format.
 
@@ -241,6 +261,9 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 # Convert all the Shapefiles in one directory into GeoJSON files in a different directory.
 mapshaper shapefiles/*.shp -o geojson/ format=geojson
 ```
+
+## Editing Commands
+
 
 ### -affine
 
@@ -408,6 +431,15 @@ mapshaper data.json \
 	-o output.svg
 ```
 
+### -dashlines
+
+Split lines into sections, with or without a gap.
+
+`dash-length=`  Length of split-apart lines (e.g. 200km)
+`gap-length=`   Length of gaps between dashes (default is 0)
+`scaled`        Scale dashes and gaps to prevent partial dashes
+`planar`        Use planar geometry
+`where=`        Use a JS expression to select a subset of features.
 
 ### -dissolve
 
@@ -524,6 +556,7 @@ All layer types
 - `this.layer_name` Name of the layer, or `""` if layer is unnamed.
 - `this.properties`  Data properties (also available as local variables) (read/write)
 - `this.layer`   Object with "name" and "data" properties
+- `this.geojson` (read/write) Converts each feature to a GeoJSON Feature object.
 
 Point layers
 - `this.coordinates` An array of [x, y] coordinates with one or more members, or null (read/write)
@@ -1184,16 +1217,55 @@ mapshaper polygons.geojson \
 -o out.svg
 ```
 
-### -target
+### -symbols
 
-Set default target layer
+Symbolize points as regular polygons, circles, stars, arrows and other shapes.
 
-`<target>` or `target=`  Name or id of a layer (first layer is 1).
+`type=`            Basic types: star, polygon, circle, arrow, ring. Aliases: triangle, square, pentagon, etc.
 
-`type=`  Type of layer(s) to match (polygon, polyline or point). This is useful when importing GeoJSON files containing several types of geometry.
+`fill=`            Symbol fill color
 
-`name=`   Rename the target layer.
+`polygons`         Senerate symbols as polygons instead of SVG objects
 
+`pixel-scale=`     Set symbol scale in meters-per-pixel (for polygons option)
+
+`rotated`          Symbol is rotated to an alternate orientation
+
+`rotation=`        Rotation of symbol in degrees
+
+`scale=`           Scale symbols by a multiplier
+
+`radius=`          Distance from center to farthest point on the symbol
+
+`sides=`           (polygon) number of sides of a polygon symbol
+
+`points=`          (star) number of points
+
+`point-ratio=`     (star) ratio of minor to major radius of star
+
+`radii=`           (ring) comma-sep. list of concentric radii, ascending order
+
+`length=`          (arrow) length of arrow in pixels
+
+`direction=`       (arrow) angle off of vertical (-90 = left-pointing)
+
+`head-angle=`      (arrow) angle of tip of arrow (default is 40 degrees)
+
+`head-width=`      (arrow) width of arrow head from side to side
+
+`head-length=`     (arrow) length of head (alternative to head-angle)
+
+`stem-width=`      (arrow) width of stem at its widest point
+
+`stem-length=`     (arrow) alternative to length
+
+`stem-taper=`      (arrow) factor for tapering the width of the stem (0-1)
+
+`stem-curve=`      (arrow) curvature in degrees (default is 0)
+
+`min-stem-ratio=`  (arrow) minimum ratio of stem to total length. This option scales down the entire symbol instead of making the stem shorter than the given ratio.
+
+`anchor=`          (arrow) takes one of: start, middle, end (default is start)
 
 ### -union
 
@@ -1229,6 +1301,60 @@ mapshaper polygons.shp \
 	-uniq 'fid' \
 	-o out.shp
 ```
+
+## Control Flow Commands
+
+### -if
+
+The `if` command runs the following commands if a condition is met.
+
+`<expression>` or `expression=`  Use a JavaScript expression to test a condition.
+
+`empty`         Test if layer is empty.
+
+`not-empty`     Test if layer contains data.
+
+`layer=`        Name or id of layer to test (default is current target layer).
+
+**Properties of `this`**
+
+- `this.name`   Layer name, or <undefined> if layer is unnamed.
+- `this.size`   Number of features in the layer.
+- `this.empty`  True if layer contains 0 features.
+- `this.data`   Array of attribute data records, one object per feature.
+- `this.type`   Geometry type, one of: polygon, polyline, point, <undefined>.
+- `this.bbox`   An array [xmin, ymin, xmax, ymax] with additional properties: cx, cy, height, width, left, bottom, top, right.
+
+**Example**
+
+```bash
+mapshaper -i shapes.json -if '!this.empty' -dissolve -o out/dissolved.json
+```
+
+### -elif
+
+One or more `-elif` (short for "else if") commands may be added to test for alternate conditions, following an `-if` statement. The `-elif` command accepts the same options as the `-if` command.
+
+### -else
+
+Run the following commands if all preceding -if/-elif conditions are false.
+
+### -endif
+
+Mark the end of an -if/-elif/-else sequence.
+
+### -target
+
+Set the target layer or layers for the following command.
+
+`<target>` or `target=`  Name or id of a layer (first layer is 1).
+
+`type=`  Type of layer(s) to match (polygon, polyline or point). This is useful when importing GeoJSON files containing several types of geometry.
+
+`name=`   Rename the target layer.
+
+
+## Informational Commands
 
 
 ### -calc
