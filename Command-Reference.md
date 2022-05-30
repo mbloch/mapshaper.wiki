@@ -1,6 +1,6 @@
 # COMMAND REFERENCE
 
-This documentation applies to version 0.5.91 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.6.1 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -85,6 +85,7 @@ mapshaper states.geojson -filter 'ST == "AK"' + name=alaska -o output/ target=*
 [-run](#-run)
 [-shape](#-shape)
 [-simplify](#-simplify)
+[-snap](#-snap)
 [-sort](#-sort)
 [-split](#-split)
 [-split-on-grid](#-split-on-grid)
@@ -100,12 +101,14 @@ mapshaper states.geojson -filter 'ST == "AK"' + name=alaska -o output/ target=*
 [-elif](#-elif)
 [-else](#-else)
 [-endif](#-endif)
+[-stop](#-stop)
 [-target](#-target)
 
 **Information**
 
 [-calc](#-calc)
 [-colors](#-colors)
+[-comment](#-comment)
 [-encodings](#-encodings)
 [-help](#-help)
 [-info](#-info)
@@ -284,7 +287,7 @@ Common options: `target=`
 
 ### -classify
 
-Apply quantile, equal-interval or categorical classification to a data field.
+Assign colors or data values to each feature using one of several classification methods. Methods for sequential data include `quantile`, `equal-interval`, `hybrid` and `nice` or categorical classification to a data field.
 
 `<field>` or `field=` Name of the data field to classify.
 
@@ -292,9 +295,9 @@ Apply quantile, equal-interval or categorical classification to a data field.
 
 `values=`       List of values to assign to data classes. If the number of values differs from the number of classes given by the (optional) `classes` or `breaks` option, then interpolated values will be calculated. Mapshaper uses d3 for interpolation.
 
-`colors=` Takes a list of CSS colors or the name of a predefined color scheme (the [-colors](#-colors) command lists available color schemes). Similarly to the `values=` option, if the number of listed colors is different from the number of requested classes, interpolated colors are calculated.
+`colors=` Takes a list of CSS colors, the name of a predefined color scheme, or `random`. Run the [-colors](#-colors) command to list all of the built-in color schemes. Similar to the `values=` option, if the number of listed colors is different from the number of requested classes, interpolated colors are calculated.
 
-`non-adjacent`  Assign colors to a polygon layer in a randomish pattern, trying not to assign the same color to adjacent polygons. Mapshaper's algorithm is not optimal. If mapshaper is unable to avoid giving the same color to neighboring polygons, it will print a warning. You can resolve the problem by increasing the number of colors.
+`non-adjacent`  Assign colors to a polygon layer in a randomish pattern, trying not to assign the same color to adjacent polygons. Mapshaper's algorithm balances performance and quality. Usually it can find a solution with four or five colors. If mapshaper is unable to avoid giving the same color to neighboring polygons, it will print a warning. You can resolve the problem by increasing the number of colors.
 
 `stops=` A pair of values (0-100) for limiting the range of a color ramp.
 
@@ -304,7 +307,7 @@ Apply quantile, equal-interval or categorical classification to a data field.
 
 `breaks=`       Specify user-defined sequential class breaks (an alternative to automatic classification using `quantile`, `equal-interval`, etc.).
 
-`method=`       Classification method. One of: `quantile`, `equal-interval`, `nice` or `hybrid`. 
+`method=`       Classification method. One of: `quantile`, `equal-interval`, `nice`, `hybrid` (sequential data), `categorical`, `non-adjacent` and `indexed`. This parameter is not required if the classification method can be inferred from other options. For example, the `index-field=` parameter implies indexed classification, the `categories=` parameter implies categorical classification.
 
 `quantile`      Use quantile classification. Shortcut for `method=quantile`.
 
@@ -391,7 +394,7 @@ Remove features or portions of features that fall outside a clipping area.
 
 `remove-slivers` Remove tiny sliver polygons created by clipping.
 
-Common options: [`name` `+` `target`](#common-options)
+Common options: [`name=` `+` `target=`](#common-options)
 
 ```bash
 # Example: Clip a polygon layer using another polygon layer.
@@ -619,7 +622,7 @@ Remove features or portions of features that fall inside an area.
 
 `remove-slivers` Remove tiny sliver polygons created by erasing.
 
-Common options: [`name` `+` `target` ](#common-options)
+Common options: [`name=` `+` `target=`](#common-options)
 
 ```bash
 # Example: Erase a polygon layer using another polygon layer.
@@ -646,7 +649,7 @@ Apply a boolean JavaScript expression to each feature, removing features that ev
 
 `remove-empty` Delete features with null geometry. May be used by itself or in combination with an `<expression>`.
 
-Common options: [`name` `+` `target` ](#common-options)
+Common options: [`name=` `+` `target=` ](#common-options)
 
 ```bash
 # Example: Select counties from New England states
@@ -677,7 +680,7 @@ Remove small detached polygon rings (islands).
 
 `remove-empty` Delete features with null geometry.
 
-[`target`](#common-options)
+[`target=`](#common-options)
 
 
 ### -filter-slivers
@@ -690,7 +693,7 @@ Remove small polygon rings.
 
 `remove-empty` Delete features with null geometry.
 
-[`target`](#common-options)
+[`target=`](#common-options)
 
 
 ### -graticule
@@ -1091,6 +1094,18 @@ mapshaper counties.shp -simplify 10% -o simplified.shp
 mapshaper states.shp -simplify dp interval=100 -o simplified/
 ```
 
+### -snap
+
+Snap together nearby vertices
+
+`interval` Snap tolerance (default is small).
+
+`endpoints` Only snap endpoints of polyline features.
+
+`precision=`  Tound all coordinates to a given decimal precision (e.g. 0.000001).
+
+[`target=`](#common-options)
+
 ### -sort
 
 Sort features in a data layer using a JavaScript expression.
@@ -1101,7 +1116,7 @@ Sort features in a data layer using a JavaScript expression.
 
 `descending` Sort in descending order.
 
-[`target`](#common-options)
+[`target=`](#common-options)
 
 
 ### -split
@@ -1331,6 +1346,7 @@ The `if` command runs the following commands if a condition is met.
 - `this.field_exists(<name>)`  Tests if a data field exists in the target layer.
 - `this.field_type(<name>)`    Returns the data type of a field, or `null` if a field is empty or missing. Types include: `"string" "number" "boolean" "date" "object"`. If a field includes multiple data types (which may occur in GeoJSON), the type of the first non-empty data value is returned.
 - `this.field_includes(<value>)`  Tests if a given value occurs at least once in a data field.
+- `this.file_exists(<filename>)`  Tests if a file exists.
 
 **Example**
 
@@ -1349,6 +1365,18 @@ Run the following commands if all preceding -if/-elif conditions are false.
 ### -endif
 
 Mark the end of an -if/-elif/-else sequence.
+
+### -stop
+
+Stop processing (skip remaining commands). Useful when writing scripts, in combination with -if/-elif/-else.
+
+**Example**
+
+```bash
+# Don't try to process a missing file
+mapshaper -if '!file_exists("boundaries.geojson")' -stop -endif \
+  -i boundaries.geojson -proj robin -o output/boundaries.shp
+```
 
 ### -target
 
@@ -1403,6 +1431,9 @@ mapshaper ny-census-blocks.shp -calc 'count()' where='POPULATION == 0'
 
 ### -colors
 Print list of built-in color schemes. Color schemes can be used with the `color-scheme=` option of the [-classify](#-classify) command. (These color schemes come from the [d3-scale-chromatic](https://github.com/d3/d3-scale-chromatic) library.)
+
+### -comment
+The following text up to the next command is treated as a comment. Useful for adding explanatory comments to a long sequence of commands.
 
 ### -encodings
 Print list of supported text encodings (for .dbf import).
