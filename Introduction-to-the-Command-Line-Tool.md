@@ -66,6 +66,12 @@ mapshaper states.shp -join demographics.csv keys=STATE_FIPS,FIPS field-types=FIP
 mapshaper states.shp -join states2.dbf keys=STATE,STATE -o joined.shp
 ```
 
+##### Use an attribute as an id
+```bash
+# Add data field to use as identifier
+mapshaper -i counties.shp -o counties.svg id-field=gID format=svg
+```
+
 ##### Edit the attribute table
 ```bash
 # Add data fields using a JavaScript expression.
