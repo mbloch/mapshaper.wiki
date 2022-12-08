@@ -1,6 +1,6 @@
 # COMMAND REFERENCE
 
-This documentation applies to version 0.6.1 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.6.12 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -199,6 +199,8 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 
 `force`  Allow output files to overwrite input files (without this option, overwriting input files is not allowed).
 
+`gzip`  Apply gzip compression to output files.
+
 `cut-table`  Detach attribute data from shapes and save as a JSON file.
 
 `drop-table`  Remove attribute data from output.
@@ -299,7 +301,9 @@ Assign colors or data values to each feature using one of several classification
 
 `non-adjacent`  Assign colors to a polygon layer in a randomish pattern, trying not to assign the same color to adjacent polygons. Mapshaper's algorithm balances performance and quality. Usually it can find a solution with four or five colors. If mapshaper is unable to avoid giving the same color to neighboring polygons, it will print a warning. You can resolve the problem by increasing the number of colors.
 
-`stops=` A pair of values (0-100) for limiting the range of a color ramp.
+`stops=` A pair of comma-separated numbers (0-100) for limiting the output range of a color ramp.
+
+`range=`  A pair of comma-separated numbers giving min and max data values to use when computing class breaks. (By default, the min and max values of the data field being classified are used.)
 
 `null-value=`   Value (or color) to use for invalid or missing data.
 
@@ -904,7 +908,7 @@ Common options: `target=`
 
 ### -proj
 
-Project a dataset using a Proj.4 string, EPSG code or alias. This command affects all layers in the dataset(s) containing the targeted layer or layers.
+Project a dataset using a PROJ string, EPSG code or alias. This command affects all layers in the dataset(s) containing the targeted layer or layers. Information on PROJ string syntax can be found on the (PROJ website)[https://proj.org/usage/index.html#].
 
 `<crs>` or `crs=`  Target CRS, given as a Proj.4 definition or an alias. Use the [`-projections`](#-projections) command to list available projections and aliases.  In projections which require additional parameters, such as a zone in UTM, you can pass a Proj4 string enclosed in quotes.  For example, `crs='+proj=utm +zone=27'`.
 
@@ -926,14 +930,20 @@ mapshaper nyc.json -proj +proj=lcc +lat_1=41.03333333333333 +lat_2=40.6666666666
 # Apply the same projection using an EPSG code
 mapshaper nyc.json -proj EPSG:2831 -o out.json
 
+# Convert a projected Shapefile to WGS84 coordinates
+mapshaper area.shp -proj wgs84 -o out.shp
+
+# Use the Winkel Tripel projection with a custom central meridian
+mapshaper countries.shp -proj +proj=wintri +lon_0=10 -o out.shp
+
+# Shortcut notation for the above projection
+mapshaper countries.shp -proj wintri +lon_0=10 -o out.shp
+
 # Convert an unprojected U.S. Shapefile into a composite projection with Alaska
 # and Hawaii repositioned and rescaled to fit in the lower left corner.
 # Show Puerto Rico and the U.S. Virgin Islands
 # Override the default central meridian and scale of the Alaska inset
 mapshaper us_states.shp -proj albersusa +PR +VI +AK.lon_0=-141 +AK.scale=0.4 -o out.shp
-
-# Convert a projected Shapefile to WGS84 coordinates
-mapshaper area.shp -proj wgs84 -o out.shp
 ```
 
 ### -rectangle
@@ -1394,28 +1404,51 @@ Set the target layer or layers for the following command.
 
 ### -calc
 
-Calculate basic descriptive statistics on a data table and display the results, using a JavaScript expression. The following functions are implemented: 
+Perform calculations on a collection of records and display the results, using a JavaScript expression. The expression can use one or more of the following built-in functions. Most functions take the name of a data field or a JS expression as the first argument.
 
-* `count()`
-* `sum()`
-* `average()`
-* `median()`
-* `mode()`
-* `min()`
-* `max()`
-* `collect()` returns array containing all values
-* `first()`
-* `last()`
-* `every()`
-* `some()`
+The `calc` functions are also available in the context of `calc=` expressions, which can be used as options to `-join`, `-dissolve` and several other commands. See example below.
 
-`count()` takes no arguments. The other functions take as an argument a JS expression or field name. Argument expressions take the same form as `-each` expressions. If no records are processed, `count()` and `sum()` return `0`, and the other functions return `null`.
+| function | description |
+| --- | --- |
+| `count ()` | returns number of records in the collection |
+| `sum (<expr>)` | |
+| `mean (<expr>)` | |
+| `average (<expr>)` | same as mean() |
+| `median (<expr>)` | |
+| `mode (<expr>)` | returns most frequently occuring value in the collection (or the first such value in case of a tie). |
+| `min (<expr>)` | |
+| `max (<expr>)` | |
+| `quartile1 (<expr>)` | first quartile |
+| `quartile2 (<expr>)` | same as median() |
+| `quartile3 (<expr>)` | third quartile |
+| `iqr (<expr>)` | interquartile range |
+| `quantile (<expr>, <pct>)` | arbitrary percentile (`<pct>` is 0-1) |
+| `collect (<expr>)` | returns array containing all values |
+| `first (<expr>)` | returns first value in the collection |
+| `last (<expr>)` | returns last value in the collection |
+| `every (<expr>)` | returns true if expression is true for all elements in the collection |
+| `some (<expr>)` | returns true if expression is true for one or more elements in the collection |
+
+Argument expressions take the same form as `-each` expressions. If no records are processed, `count()` and `sum()` return `0`, and the other functions return `null`.
+
+**Assignments**
+
+The `-calc` expression can take the form of one or more assignments. This creates global variables that can be accessed by subsequent expressions using the `global` namespace. For example:
+
+```
+mapshaper data.csv \
+  -calc 'N = count()' \
+  -if 'global.N < 5' \
+  -print 'LOW SAMPLE SIZE, STOPPING' \
+  -stop \
+  -endif
+```
 
 **Options**
 
 `<expression>` or `expression=` JS expression containing calls to one or more `-calc` functions.
 
-`where=`  Perform calculations on a subset of features, using a boolean JS expression as a filter (similar to [`-filter`](#-filter) command).
+`where=`  Perform calculations on a subset of records, using a boolean JS expression as a filter (similar to [`-filter`](#-filter) command).
 
 Common options: `target=`
 
@@ -1427,6 +1460,9 @@ mapshaper ny-census-blocks.shp -calc 'sum(POPULATION)'
 
 # Count census blocks in NY with zero population
 mapshaper ny-census-blocks.shp -calc 'count()' where='POPULATION == 0'
+
+# Using calc functions in conjunction with the `-dissolve` command
+mapshaper counties.csv -dissolve STATE_NAME calc='NUM_COUNTIES = count()' -o states.csv
 ```
 
 ### -colors
