@@ -1,6 +1,6 @@
 # COMMAND REFERENCE
 
-This documentation applies to version 0.6.12 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.6.32 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -9,19 +9,19 @@ Mapshaper takes a list of commands and runs them in sequence, from left to right
 #### Example
 
 ```bash
-# Read a Shapefile, simplify using Douglas-Peucker, output as GeoJSON
-mapshaper provinces.shp -simplify dp 20% -o format=geojson out.json
+# Read a Shapefile, simplify using Douglas-Peucker, output as GeoJSON.
+mapshaper provinces.shp -simplify dp 20% -o precision=0.00001 output.geojson
 ```
 
-#### Command options can take three forms:
+### Command options can take three forms:
 
-  - Values, like `provinces.shp` and `20%` in the above example
+  - Values, like `provinces.shp` and `output.geojson` in the above example
 
   - Flags, like `dp`
 
-  - Name/value pairs, like `format=geojson`
+  - Name/value pairs, like `precision=0.00001`
 
-## Common options
+### Common options
 
 The following options are documented here, because they are used by many commands.
 
@@ -200,6 +200,8 @@ Save edited content to a file or files. By default, Mapshaper appends a suffix t
 `force`  Allow output files to overwrite input files (without this option, overwriting input files is not allowed).
 
 `gzip`  Apply gzip compression to output files.
+
+`zip`  Save output files in a single .zip archive.
 
 `cut-table`  Detach attribute data from shapes and save as a JSON file.
 
@@ -583,7 +585,7 @@ Polygon layers
 Polyline layers
 - `this.length` Length of each polyline feature. For lat-long datasets, returns length in meters.
 
-Polygon and polyline layers
+Polygon, polyline and point layers
 - `this.partCount` 1 for single-part features, >1 for multi-part features, 0 for null features
 - `this.isNull` True if feature has null geometry
 - `this.bounds` Bounding box as array [xmin, ymin, xmax, ymax]
@@ -666,6 +668,8 @@ mapshaper usa_counties.shp -filter '"ME,VT,NH,MA,CT,RI".indexOf(STATE) > -1' -o 
 Delete fields in an attribute table, by listing the fields to retain. If no files are given, then all attributes are removed.
 
 `<fields>` or `fields=`   Comma-separated list of data fields to retain.
+
+`invert`  Invert the filter -- delete the listed fields instead of retaining them.
 
 Common options: `target=`
 
@@ -1020,7 +1024,7 @@ $ mapshaper data.json \
 
 Create mapshaper commands on-the-fly and run them.
 
-`<commands>` or `commands=`  A JS expression for generating one or more mapshaper commands. The expression has access to a "target" object with information about the currently targeted layer, as well as modules loaded with the `-require` command.
+`<expression>` or `expression=`  A JS expression for generating one or more mapshaper commands. The expression has access to a "target" object with information about the currently targeted layer, as well as modules loaded with the `-require` command.
 
 Common options: `target=`
 
@@ -1424,6 +1428,7 @@ The `calc` functions are also available in the context of `calc=` expressions, w
 | `iqr (<expr>)` | interquartile range |
 | `quantile (<expr>, <pct>)` | arbitrary percentile (`<pct>` is 0-1) |
 | `collect (<expr>)` | returns array containing all values |
+| `collectIds ()` | returns array of feature indexes (features are indexed 0 to n-1)
 | `first (<expr>)` | returns first value in the collection |
 | `last (<expr>)` | returns last value in the collection |
 | `every (<expr>)` | returns true if expression is true for all elements in the collection |
@@ -1488,6 +1493,8 @@ Print information about a dataset. Useful for seeing the fields in a layer's att
 # Example: Get information about an unknown GeoJSON or TopoJSON dataset
 mapshaper mystery_file.json -info
 ```
+
+`save-to=` Save information to a .json file.
 
 ### -inspect
 
