@@ -1,6 +1,6 @@
 # COMMAND REFERENCE
 
-This documentation applies to version 0.6.38 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.6.39 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -187,7 +187,7 @@ mapshaper countries_wgs84.shp encoding=latin1 -info
 
 ### -o (output)
 
-Save edited content to a file or files. By default, Mapshaper appends a suffix to output files if it detects a naming conflict, to avoid overwriting existing files.
+Save content of the target layer(s) to a file or files.
 
 **Options**
 
@@ -558,7 +558,19 @@ Apply a JavaScript expression to each feature in a layer. Data properties are av
 
 `target=`  Layer to target.
 
+
+**Utility functions**
+Several utility functions are available within expressions.
+
+- `format_dms(coord [, fmt])` Format a latitude or longitude coordinate as DMS. The optional second argument is for custom formats. Examples: `[-]DDDMM.MMMMM` `DdMmSs [EW]` `DD° MM′ SS.SSSSS″ [NS]`
+- `parse_dms(string [, fmt])` Parse a DMS string to a numerical coordinate. The optional second argument gives the format to use for parsing.
+- `round(number [, decimals])` Optional second argument gives the number of decimals to use.
+
+
 **Properties of `this`**
+
+The `this` object, available within expressions, has properties relating to the geometry and attribute data of a feature.
+
 *Properties are read-only unless otherwise indicated.*
 
 All layer types
@@ -594,7 +606,7 @@ Polygon, polyline and point layers
 
 **Note:** Centroids are calculated for the largest ring of multi-part polygons, and do not account for holes.
 
-**Note:** Most geometric properties are calculated using planar geometry. Exceptions are the areas of unprojected polygons and the lengths of unprojected polylines. These calculations use spherical geometry.
+**Note:** Most geometric properties are calculated using planar geometry. Exceptions are the areas of unprojected polygons and the lengths of unprojected polylines. These calculations use spherical, not ellipsoidal geometry, so are not as accurate as the equivalent calculations in a GIS application.
 
 **Examples**
 
