@@ -257,6 +257,8 @@ Save content of the target layer(s) to a file or files.
 
 `svg-scale=`   (SVG) Scale SVG output using geographical units per pixel (an alternative to the `width=` option).
 
+`svg-bbox=<xmin,ymin,xmax,ymax>` (SVG)  Bounding box of SVG map in projected map units. By default, the extent of SVG output fits the content; this option lets you provide a custom extent. This could be useful when aligning the SVG output with other content layers, such as images or videos.
+
 `point-symbol=square`  (SVG) Use squares instead of circles to symbolize point data.
 
 
