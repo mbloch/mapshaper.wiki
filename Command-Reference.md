@@ -1,6 +1,6 @@
 # COMMAND REFERENCE
 
-This documentation applies to version 0.6.39 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.6.43 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -564,8 +564,12 @@ Apply a JavaScript expression to each feature in a layer. Data properties are av
 **Utility functions**
 Several utility functions are available within expressions.
 
-- `format_dms(coord [, fmt])` Format a latitude or longitude coordinate as DMS. The optional second argument is for custom formats. Examples: `[-]DDDMM.MMMMM` `DdMmSs [EW]` `DD° MM′ SS.SSSSS″ [NS]`
-- `parse_dms(string [, fmt])` Parse a DMS string to a numerical coordinate. The optional second argument gives the format to use for parsing.
+- `format_dms(coord [, fmt])` Format a latitude or longitude coordinate as a DMS string (degrees, minutes, seconds). The optional second argument lets you specify a custom format. Example format strings:
+  - `[+-]DDDMM.MMMMM`
+  - `DdMmSs [EW]`
+  - `DD° MM′ SS.SSSSS″ [NS]`
+  - `[-]DD.DDDDD°`
+- `parse_dms(string [, fmt])` Parse a DMS string to a numerical coordinate. The optional second argument gives the format to use for parsing. Example (given DMS-formatted fields `latDMS` and `lonDMS`): `-each 'lat = parse_dms(latDMS, "DDDMMSS.SSS[NS]"), lon = parse_dms(lonDMS, "DDDMMSS.SSS[EW]")'`.
 - `round(number [, decimals])` Optional second argument gives the number of decimals to use.
 
 
@@ -1149,9 +1153,9 @@ Sort features in a data layer using a JavaScript expression.
 
 ### -split
 
-Distributes features in the target layer to multiple output layers. If the `fields=` option is present, features with the same attribute value are grouped together. If no data field is supplied, the input layer is split into single-feature layers.
+Distributes features in the target layer to multiple output layers. If the `expression=` option is present, features with the same value are grouped together. The value of the expression is used to name the split-apart fields. If no argument is supplied, split-apart layers are numbered.
 
-`<field>` or `field=`  Name of the attribute field to split on.
+`<expression>` or `expression=`  JS expression or name of the attribute field to split on.
 
 Common options: `+` `target=`
 
@@ -1169,7 +1173,7 @@ mapshaper states.shp name='' -split STATE -o format=geojson
 
 # Split source features into individual GeoJSON files (no data field supplied).
 # Output names use source layer name + ascending number,
-# e.g. states-1.json, states-2.json, etc.
+# e.g. states-1, states-2, etc.
 mapshaper states.shp -split -o format=geojson
 ```
 
@@ -1208,6 +1212,8 @@ Add common SVG attributes for SVG export and display in the web UI. Attribute va
 `where=`           Boolean JS expression for targetting a subset of features.
 
 `class=`           One or more CSS classes, separated by spaces (e.g. `class="light semi-transparent"`)
+
+`css=`             Inline CSS to use as the `style=` attribute of each SVG symbol.
 
 `fill=`            Fill color (e.g. `#eee` `pink` `rgba(0, 0, 0, 0.2)`)
 
