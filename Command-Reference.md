@@ -1,6 +1,6 @@
 # COMMAND REFERENCE
 
-This documentation applies to version 0.6.47 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.6.52 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -602,6 +602,7 @@ Polygon layers
 - `this.centroidY` Y-coord of centroid
 - `this.innerX` X-coord of an interior point (for anchoring symbols or labels)
 - `this.innerY` Y-coord of an interior point
+- `this.perimeter` Perimeter of each feature. For lat-long datasets, returns length in meters.
 
 Polyline layers
 - `this.length` Length of each polyline feature. For lat-long datasets, returns length in meters.
@@ -790,7 +791,7 @@ Join attribute data from a source layer or file to a target layer. If the `keys=
 
 `prefix=` Add a prefix to the names of fields joined from the external attribute table.
 
-`interpolate=`  (polygon-to-polygon joins only) A list of fields to interpolate/reaggregate based on area of overlap. Intended for fields containing count data, such as population counts or vote counts. Treats data as being uniformally distributed within polygon areas.
+`interpolate=`  (polygon-to-polygon joins only) A list of fields to interpolate/reaggregate based on area of overlap. Intended for fields containing count data, such as population counts or vote counts. Treats data as being uniformly distributed within polygon areas.
 
 `point-method` (polygon-to-polygon joins only) Use an alternate method for joining two polygon layers. The default polygon-polygon join method detects areas of overlap between two polygon layers by compositing the two layers internally. This method is simpler -- it generates a temporary point layer from the source layer with the greater number of features (using the same inner-point method as the `-points inner` command), and then performs a point-to-polygon or polygon-to-point join. This method does not support the `interpolate=` option.
 
@@ -1098,7 +1099,7 @@ module.exports = {
     return `-i data.json`;
   }
 };
-```
+
 
 ### -shape
 
@@ -1518,8 +1519,9 @@ mapshaper data.csv \
 `<expression>` or `expression=` JS expression containing calls to one or more `-calc` functions.
 
 `where=`  Perform calculations on a subset of records, using a boolean JS expression as a filter (similar to [`-filter`](#-filter) command).
-
-Common options: `target=`
+`+` Save output to a layer.
+`name=` Name the output layer (default name is "calc").
+`target=`
 
 **Examples**
 
@@ -1559,6 +1561,8 @@ mapshaper mystery_file.json -info
 ```
 
 `save-to=` Save information to a .json file.
+`+` Save output to a layer.
+`name=` Name the output layer (default name is "info").
 
 ### -inspect
 
