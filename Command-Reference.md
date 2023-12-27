@@ -1,6 +1,6 @@
 # COMMAND REFERENCE
 
-This documentation applies to version 0.6.57 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.6.60 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -83,6 +83,7 @@ mapshaper states.geojson -filter 'ST == "AK"' + name=alaska -o output/ target=*
 [-rename-layers](#-rename-layers)
 [-require](#-require)
 [-run](#-run)
+[-scalebar](#-scalebar)
 [-shape](#-shape)
 [-simplify](#-simplify)
 [-snap](#-snap)
@@ -1062,13 +1063,10 @@ Create mapshaper commands on-the-fly and run them.
 
 `<expression>` or `expression=`  A JS expression or template containing embedded expressions, for generating one or more mapshaper commands.
 
-Common options: `target=`
-
 * Embedded expressions are enclosed in curly braces (see below).
 * Expressions can access `target` and `io` objects.
 * Expressions can also access functions and data loaded with the `-require` command.
 * Functions can be async.
-
 
 Expression context:
 
@@ -1129,6 +1127,12 @@ module.exports.voronoi = async function(points, bbox) {
   return {type: 'FeatureCollection', features: features};
 };
 ```
+
+### -scalebar
+
+Add a scale bar to an SVG map. The command creates a data-only layer containing the scale bar's data properties. A scale bar is rendered if the layer is included in SVG output. If no `label` property is given, the text, length and units will be assigned automatically.
+
+`<label>` or `label=` Label giving the size and units of the scalebar, e.g. `"25 k.m."`.
 
 
 ### -shape
