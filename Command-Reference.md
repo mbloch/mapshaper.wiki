@@ -1,6 +1,6 @@
 # COMMAND REFERENCE
 
-This documentation applies to version 0.6.61 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.6.62 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -735,7 +735,7 @@ Create a graticule layer appropriate for a world map centered on longitude 0.
 
 `polygon` Create an polygon enclosing the entire area of the graticule. Useful for creating background or outline shapes for clipped projections, like Robinson or Stereographic.
 
-`interval=` Specify the spacing of graticule lines (in degrees). Options include:  5, 10, 15, 30, 45. Default is 10.
+`interval=` Specify the spacing of graticule lines (in degrees). Common options are: 5, 10, 15, 30, 45. Default is 10.
 
 ### -grid
 
@@ -1071,6 +1071,7 @@ Create mapshaper commands on-the-fly and run them.
 
 Expression context:
 
+If command has a single target layer:
 `target` object provides data and information about the command's target layer
 - `target.layer_name`  Name of layer
 - `target.geojson`  (getter) Returns a GeoJSON FeatureCollection for the layer
@@ -1080,6 +1081,10 @@ Expression context:
 - `target.null_data_count` Number of features with no attribute data
 - `target.bbox` GeoJSON-style bounding box
 - `target.proj4` PROJ-formatted string giving the CRS (coordinate reference system) of the layer
+
+`targets` object gives access to all layers targetted by the run command.
+- by numerical index, like an array (`targets[0]` refers to the first target layer)
+- by layer name (`targets.states` refers to a layer named "states")
 
 `io` object has a method for passing data to the `-i` command.
 - `io.ifile(<filename>, <data>)` Create a temp file to use as input in a `-run` command (see example 2 below)
