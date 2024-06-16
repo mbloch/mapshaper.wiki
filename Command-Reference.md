@@ -1,6 +1,6 @@
 # COMMAND REFERENCE
 
-This documentation applies to version 0.6.67 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.6.98 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -615,7 +615,7 @@ Polyline layers
 Polygon, polyline and point layers
 - `this.partCount` 1 for single-part features, >1 for multi-part features, 0 for null features
 - `this.isNull` True if feature has null geometry
-- `this.bounds` Bounding box as array [xmin, ymin, xmax, ymax]
+- `this.bbox` Bounding box as array [xmin, ymin, xmax, ymax]
 - `this.width` Width of bounding box
 - `this.height` Height of bounding box
 
@@ -1004,6 +1004,8 @@ Create a new layer containing a rectangular polygon for each feature in the laye
 
 `aspect-ratio=`  Aspect ratio as a number or range (e.g. 2 0.8,1.6 ,2).
 
+`bbox=` Use an expression to generate rectangle bounds for each feature. The expression should evaluate to a GeoJSON-style bbox array.
+
 `offset=` Padding as a distance or percentage of width/height (single value or list).
 
 `name=` Assign a name to the newly created layer.
@@ -1142,7 +1144,7 @@ Add a scale bar to an SVG map. The command creates a data-only layer containing 
 
 The length of the scale bar reflects the scale in the center of the map's rectangular frame.
 
-`<label>` or `label=` Optional label giving the size and units of the scalebar, e.g. `"25 k.m."`. If only units are given, a length will be assigned. If the `label` property is missing, scale bar properties will be auto-generated.
+`<label>` or `label=` Optional label giving the size and units of the scalebar, e.g. `"25 k.m."`. If only units are given, a length will be assigned. If the `label` property is missing, scale bar properties will be auto-generated. If two lengths are given (e.g. `1000 km,500 miles`), a dual-unit bar will be generated, if the scale bar style supports it.
 
 `style=` Scalebar style, `a` or `b`. Style `b` has tic marks.
 
