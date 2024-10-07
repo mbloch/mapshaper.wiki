@@ -1,6 +1,6 @@
 # COMMAND REFERENCE
 
-This documentation applies to version 0.6.98 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.6.100 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -64,6 +64,7 @@ mapshaper states.geojson -filter 'ST == "AK"' + name=alaska -o output/ target=*
 [-filter-fields](#-filter-fields)
 [-filter-islands](#-filter-islands)
 [-filter-slivers](#-filter-slivers)
+[-frame](#-frame)
 [-graticule](#-graticule)
 [-grid](#-grid)
 [-include](#-include)
@@ -243,6 +244,8 @@ Save content of the target layer(s) to a file or files.
 `combine-layers`  (GeoJSON) Combine multiple output layers into a single GeoJSON file.
 
 `geojson-type=`   (GeoJSON) Overrides the default output type. Possible values: "FeatureCollection", "GeometryCollection", "Feature" (for a single feature).
+
+`no-null-props`   (GeoJSON) use `"properties": {}` instead of `"properties": null` when outputting a Feature with no attribute data.
 
 `hoist=`  (GeoJSON) Move one or more properties to the root level of each Feature. Hoisting a field named "id" creates an id for each Feature. This option can also be used to create non-standard Feature attributes (as used by the tippecanoe program).
 
@@ -730,6 +733,23 @@ Remove small polygon rings.
 
 [`target=`](#common-options)
 
+### -frame
+
+Create a rectangular frame layer at a given display width. Frame size is used for scaling symbols and for setting the display size of SVG output. The geographical extent of the frame is based on the `bbox=` option or the bounding box of the target layer or layers, if `bbox=` is omitted.
+
+`width=`  Width of frame (e.g. 5in, 10cm, 600px; default is 800px)
+
+`height=`  Height of frame (in addition to or instead of width= option)
+
+`aspect-ratio=`  Aspect ratio of frame (optional)
+
+`bbox=` Bounding coordinates of frame contents in projected map coordinates (xmin,ymin,xmax,ymax). If omitted, the bounding box of the target layer(s) is used.
+
+`offset=` Padding around the frame's `bbox` in display units or pct of width/height, e.g. 5cm 20px 5%
+
+`offsets=`  Comma-sep. list of offsets for each side of the map frame, in l,b,r,t order
+
+Other options: `name=` `target=`
 
 ### -graticule
 
