@@ -1,6 +1,6 @@
 # COMMAND REFERENCE
 
-This documentation applies to version 0.6.104 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.6.118 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -126,21 +126,17 @@ mapshaper states.geojson -filter 'ST == "AK"' + name=alaska -o output/ target=*
 
 ### -i (input)
 
-Input one or more files in Shapefile, JSON, DBF or delimited text format.
+Input one or more files in a supported vector data format. Supported file types include: Shapefile, GeoJSON, TopoJSON, GeoPackage, FlatGeobuf, KML, JSON data records, DBF, CSV/TSV.
 
 The `-i` command is assumed if `mapshaper` is followed by an input filename.
 
-JSON files can be GeoJSON, TopoJSON, or an array of data records.
-
-Each named geometry object of a TopoJSON input file is imported as a separate layer.
-
 Mapshaper does not fully support M and Z type Shapefiles. The M and Z data is lost when these files are imported.
 
-By default, multiple input files are processed separately, as if running mapshaper multiple times with the same set of commands. `combine-files` and `merge-files` change this behavior.
+By default, multiple input files are processed separately, as if running mapshaper multiple times with the same set of commands. Using the `combine-files` option, multiple files are imported together as a group of layers with shared topology.
 
 **Options**
 
-`<files>` or `files=`  File(s) to input (space-separated list). Use `-` to import TopoJSON or GeoJSON from `/dev/stdin`. Literal JSON data can also be used instead of a file name.
+`<files>` or `files=`  File(s) to input (space-separated list). Use `-` to import from `/dev/stdin`. Literal JSON data can also be used instead of a file name.
 
 `combine-files` Import multiple files to separate layers with shared topology. Useful for generating a single TopoJSON file containing multiple geometry objects.
 
@@ -178,6 +174,8 @@ By default, multiple input files are processed separately, as if running mapshap
 
 `json-path=` [JSON] Path to an array of data records or a GeoJSON object. For example, `json-path=data/counties` expects a JSON object with the following structure `{"data": {"counties": []}}`.
 
+`layers=` [GeoPackage] Comma-separated list of layer names to import from a GeoPackage file. If omitted, all layers are imported.
+
 `name=`  Rename the imported layer (or layers).
 
 **Example** 
@@ -195,7 +193,7 @@ Save content of the target layer(s) to a file or files.
 
 `<file>|<directory>|-`  Name of output file or directory. Use `-` to export text-based formats to `/dev/stdout`.
 
-`format=shapefile|geojson|topojson|json|dbf|csv|tsv|svg` Specify output format. If the `format=` option is missing, Mapshaper tries to infer the format from the output filename. If no filename is given, Mapshaper uses the input format. The `json` format is an array of objects containing data properties for each feature.
+`format=shapefile|geojson|topojson|flatgeobuf|geopackage|json|dbf|csv|tsv|svg` Specify output format. If the `format=` option is missing, Mapshaper tries to infer the format from the output filename. If no filename is given, Mapshaper exports to the same format as the input format. The `json` format is an array of objects containing data properties for each feature.
 
 `target=` Specify layer(s) to export (comma-separated list). The default target is the output layer(s) of the previous command. Use `target=*` to select all layers.
 
@@ -274,6 +272,8 @@ Save content of the target layer(s) to a file or files.
 `delimiter=`  (CSV) Set the field delimiter for CSV/delimited text output; e.g. `delimiter=|`.
 
 `decimal-comma`  (CSV) Export numbers with decimal commas instead of decimal points (common in Europe and elsewhere).
+
+`show-all`  [Snapshot] All layers of the exported snapshot will be displayed when opened in the web UI.
 
 **Example**
 ```bash
@@ -1102,7 +1102,7 @@ Expression context:
 If command has a single target layer:
 `target` object provides data and information about the command's target layer
 - `target.layer_name`  Name of layer
-- `target.geojson`  (getter) Returns a GeoJSON FeatureCollection for the layer
+- `target.geojson`  (getter/setter) Returns a GeoJSON FeatureCollection for the layer (getter) or replaces the layer with the contents of a GeoJSON object (setter).
 - `target.geometry_type` One of: polygon, polyline, point, `undefined`
 - `target.feature_count` Number of features in the layer
 - `target.null_shape_count` Number of features with null geometry
