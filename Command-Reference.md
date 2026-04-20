@@ -1,6 +1,6 @@
 # COMMAND REFERENCE
 
-This documentation applies to version 0.6.118 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
+This documentation applies to version 0.7.0 of mapshaper's command line program. Run `mapshaper -v` to check your version. For an introduction to the command line tool, read [this page](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool) first.
 
 ## Command line syntax
 
@@ -35,6 +35,86 @@ The following options are documented here, because they are used by many command
 ```bash
 # Make a derived layer containing a subset of features while retaining the original layer
 mapshaper states.geojson -filter 'ST == "AK"' + name=alaska -o output/ target=*
+```
+
+## Command files
+
+As an alternative to typing commands on the command line, you can put them in a plain-text command file and run them with the mapshaper CLI.
+
+Command files offer a few conveniences over a shell script or Makefile:
+
+- Hash-delimited (`#`) comments, both on their own line and at the end of a line.
+- No need to escape `*` or other shell metacharacters; commands aren't passed through the shell.
+- Trailing-backslash line continuations are accepted but not required &mdash; lines that don't begin with `-` are joined onto the previous command.
+- Variable interpolation using `{{VAR}}` placeholders. See [variables](#variables) below.
+
+(Support for running command files in the mapshaper web UI is planned for a future release.)
+
+### File format
+
+A mapshaper command file is a `.txt` file whose first non-blank, non-comment line starts with `mapshaper`.
+
+```
+mapshaper
+-i provinces.shp
+# Use Douglas Peucker simplification
+-simplify dp 20%
+-o precision=0.00001 output.geojson
+```
+
+If you write the command file using shell-compatible syntax &mdash; trailing `\` for line continuations and no `#` comments &mdash; it can also be pasted directly onto a bash command line, where the leading `mapshaper` word invokes the CLI. To make the above example shell compatible, you could write:
+
+```
+mapshaper \
+-i provinces.shp \
+-simplify dp 20% \
+-o precision=0.00001 output.geojson
+```
+
+### Running a command file
+
+The command for running a command file is [`-run`](#-run):
+
+```bash
+mapshaper -run build.txt
+```
+
+`mapshaper commands.txt` is a shortcut for `mapshaper -run commands.txt`.
+
+## Variable interpolation
+
+Command files and command lines may contain `{{VAR}}` placeholders, which are substituted just before each command runs. Two forms are recognized:
+
+- `{{VAR}}` &mdash; substituted with the value of `VAR`.
+- `{{env.NAME}}` &mdash; substituted with the value of the `NAME` environment variable.
+
+This syntax allows you to interpolate all or part of a command option. For example, `-simplify {{SIMPLIFY_METHOD}} resolution={{SIMPLIFY_RESOLUTION}}`.
+
+Variables can be set in several ways:
+- The [`-vars`](#-vars) command sets one or more variables, always overwriting any previous value.
+- The [`-defaults`](#-defaults) command set only those values that do not already exist.
+- Assignments in `-calc` and `-define` expressions create new variables.
+- Assigning a property to the `global` object in an `-each` expression creates a new variable.
+
+#### Example
+
+`build.txt`:
+```
+mapshaper
+-defaults YEAR=2024 PCT=10                    # overridable defaults
+-i sources/counties_{{YEAR}}.shp
+-simplify {{PCT}}%
+-o out/counties_{{YEAR}}_simplified.shp
+```
+
+Run with the command file's defaults:
+```bash
+mapshaper build.txt
+```
+
+Or override default values from the command line:
+```bash
+mapshaper -vars YEAR=2030 PCT=5 -run build.txt
 ```
 
 ## Index of commands
@@ -111,6 +191,7 @@ mapshaper states.geojson -filter 'ST == "AK"' + name=alaska -o output/ target=*
 [-calc](#-calc)
 [-colors](#-colors)
 [-comment](#-comment)
+[-defaults](#-defaults)
 [-encodings](#-encodings)
 [-help](#-help)
 [-info](#-info)
@@ -118,6 +199,7 @@ mapshaper states.geojson -filter 'ST == "AK"' + name=alaska -o output/ target=*
 [-print](#-print)
 [-projections](#-projections)
 [-quiet](#-quiet)
+[-vars](#-vars)
 [-verbose](#-verbose)
 [-version](#-version)
 
@@ -128,17 +210,21 @@ mapshaper states.geojson -filter 'ST == "AK"' + name=alaska -o output/ target=*
 
 Input one or more files in a supported vector data format. Supported file types include: Shapefile, GeoJSON, TopoJSON, GeoPackage, FlatGeobuf, KML, JSON data records, DBF, CSV/TSV.
 
-The `-i` command is assumed if `mapshaper` is followed by an input filename.
+The `-i` command is assumed if `mapshaper` is followed by the path of an input data file.
 
 Mapshaper does not fully support M and Z type Shapefiles. The M and Z data is lost when these files are imported.
 
-By default, multiple input files are processed separately, as if running mapshaper multiple times with the same set of commands. Using the `combine-files` option, multiple files are imported together as a group of layers with shared topology.
+When multiple input files are given, they can either be processed together (as a group of layers with shared topology) or separately (as a sequence of independent runs). Use `combine-files` to process them together, or `batch-mode` to process them separately.
+
+For backward compatibility, multiple input files are currently processed separately by default; this default will change in a future release. Mapshaper prints a deprecation notice when batch mode is triggered implicitly. Existing scripts that rely on batch processing should add the `batch-mode` flag.
 
 **Options**
 
 `<files>` or `files=`  File(s) to input (space-separated list). Use `-` to import from `/dev/stdin`. Literal JSON data can also be used instead of a file name.
 
 `combine-files` Import multiple files to separate layers with shared topology. Useful for generating a single TopoJSON file containing multiple geometry objects.
+
+`batch-mode` Apply subsequent commands separately to each input file, as if running mapshaper multiple times with the same set of commands. Used together with `-o` to transform a directory of files. Required (in a future release) to use this batch-processing behavior.
 
 `merge-files` (Deprecated) Merge features from multiple input files into as few layers as possible. Preferred method: import files to separate layers using `-i combine-files`, then use the `-merge-layers` command to merge layers. 
 
@@ -278,7 +364,7 @@ Save content of the target layer(s) to a file or files.
 **Example**
 ```bash
 # Convert all the Shapefiles in one directory into GeoJSON files in a different directory.
-mapshaper shapefiles/*.shp -o geojson/ format=geojson
+mapshaper -i shapefiles/*.shp batch-mode -o geojson/ format=geojson
 ```
 
 ## Editing Commands
@@ -467,6 +553,8 @@ Split lines into sections, with or without a gap.
 
 Aggregate groups of features using a data field, or aggregate all features if no field is given. For polygon layers, `-dissolve` merges adjacent polygons by erasing shared boundaries. For point layers, `-dissolve` replaces a group of points with their centroid. For polyline layers, `-dissolve` tries to merge contiguous polylines into as few polylines as possible.
 
+For polygon layers, `-dissolve` repairs topology before dissolving, so it produces correct results on inputs that contain overlaps, gaps or other topology errors. The `no-repair` option skips this step for a faster (but less robust) dissolve.
+
 `<fields>` or `fields=` (optional) Name of a data field or fields to dissolve on. Accepts a comma-separated list of field names.
 
 `group-points`   [points] Group the points from each dissolved group of features into a multi-point feature instead of converting multiple points into a single-point centroid feature.
@@ -474,6 +562,14 @@ Aggregate groups of features using a data field, or aggregate all features if no
 `weight=`  [points] Name of a field or a JS expression for generating weighted centroids. For example, the following command estimates the "center of mass" of the U.S. population: ` mapshaper census_tracts.shp -points -dissolve weight=POPULATION -o out.shp`
 
 `planar`   [points] Treat decimal degree coordinates as planar cartesian coordinates when calculating dissolve centroids. (By default, mapshaper calculates the centroids of lat-long point data in 3D space.)
+
+`gap-fill-area=`  [polygons] Gaps smaller than this area will be filled; larger gaps will be retained as holes in the polygon mosaic. Example values: 2km2 500m2 0. Defaults to a dynamic value calculated from the geometry of the dataset.
+
+`sliver-control=` [polygons] Preferentially remove slivers (polygons with a high perimeter-area ratio). Accepts values from 0-1, default is 1. Implementation: multiplies the area of gap areas by the "Polsby Popper" compactness metric before applying area threshold.
+
+`allow-overlaps` [polygons] Allow dissolved groups of features to overlap each other. The default behavior is to remove overlaps.
+
+`no-repair` [polygons] Skip topology repair before dissolving. Use when the input is known to be clean and you want a faster dissolve. Mapshaper checks for segment intersections and prints a warning if the assumption appears to be wrong, but it still performs the dissolve. Incompatible with `gap-fill-area=`, `sliver-control=` and `allow-overlaps`.
 
 `calc=` Use built-in JavaScript functions to create data fields in the dissolved layer. See example below; see [-calc](#-calc) for a list of supported functions.
 
@@ -498,15 +594,7 @@ mapshaper counties.shp -dissolve STATE calc='n = count(), total_pop = sum(POP), 
 
 ### -dissolve2
 
-Similar to `-dissolve`, but able to handle polygon datasets containing overlaps and gaps between adjacent polygons.
-
-`gap-fill-area=`  (polygons) Gaps smaller than this area will be filled; larger gaps will be retained as holes in the polygon mosaic. Example values: 2km2 500m2 0. Defaults to a dynamic value calculated from the geometry of the dataset.
-
-`sliver-control=` (polygons) Preferentially remove slivers (polygons with a high perimeter-area ratio). Accepts values from 0-1, default is 1. Implementation: multiplies the area of gap areas by the "Polsby Popper" compactness metric before applying area threshold.
-
-`allow-overlaps` Allow dissolved groups of features to overlap each other. The default behavior is to remove overlaps.
-
-Other options: `<fields>` `calc=` `sum-fields=` `copy-fields=` `name=` `+` `target=`
+Deprecated alias for [`-dissolve`](#-dissolve). The topology-repairing behavior of `-dissolve2` has been promoted to be the default behavior of `-dissolve`. Existing scripts that use `-dissolve2` will continue to work but print a deprecation notice.
 
 ### -divide
 
@@ -1088,9 +1176,11 @@ $ mapshaper data.json \
 
 ### -run
 
-Create mapshaper commands on-the-fly and run them.
+Run mapshaper commands from a [command file](#command-files) or generated on-the-fly from a JS expression.
 
-`<expression>` or `expression=`  A JS expression or template containing embedded expressions, for generating one or more mapshaper commands.
+`<file|expression>`  Either:
+- A path to a mapshaper [command file](#command-files).
+- A JS expression or template containing embedded expressions, for generating one or more mapshaper commands.
 
 * Embedded expressions are enclosed in curly braces (see below).
 * Expressions can access `target` and `io` objects.
@@ -1683,6 +1773,41 @@ Print list of supported proj4 projection ids and projection aliases.
 ### -quiet
 
 Inhibit console messages.
+
+### -vars
+
+Define variables for [`{{VAR}}` interpolation](#variables). Each argument is either an inline assignment (`KEY=value`) or a path to a JSON file containing a flat object whose keys are variable names and whose values are strings, numbers or booleans.
+
+`-vars` can be used on the command line, inside a command file, or anywhere else a command is accepted. Each invocation writes to the global variable store, overwriting any previously defined value. Use [`-defaults`](#-defaults) instead if you want set-if-unset behavior.
+
+**Options**
+
+`<values>` Space-separated list of `KEY=value` assignments and/or paths to JSON files containing variable definitions.
+
+**Example**
+
+```bash
+# Set YEAR=2024 before running the command file
+mapshaper -vars YEAR=2024 -run build.txt
+
+# Load values from a JSON file, then override one of them
+mapshaper -vars values.json YEAR=2030 -run build.txt
+```
+
+### -defaults
+
+Like [`-vars`](#-vars), but writes only those keys that are not already defined. Used inside a command file to declare overridable defaults: a CLI `-vars` (or any earlier write) preempts the command file's `-defaults` for the same key.
+
+**Options**
+
+`<values>` Space-separated list of `KEY=value` assignments and/or paths to JSON files containing variable definitions.
+
+**Example**
+
+```bash
+# build.txt declares YEAR=2024 as a default; this CLI invocation overrides it
+mapshaper -vars YEAR=2030 -run build.txt
+```
 
 ### -verbose
 
