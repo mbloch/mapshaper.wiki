@@ -1,14 +1,2 @@
 **Documentation has moved to**
 [mapshaper.org/docs](https://mapshaper.org/docs/)
-
----
-
-- [Reference](https://mapshaper.org/docs/reference.html)
-- [Command line](https://mapshaper.org/docs/essentials/command-line.html)
-- [Web app](https://mapshaper.org/docs/essentials/web-app.html)
-- [Simplification](https://mapshaper.org/docs/guides/simplification.html)
-- [Topology](https://mapshaper.org/docs/guides/topology.html)
-- [Combining layers](https://mapshaper.org/docs/guides/combining-layers.html)
-- [Node.js usage](https://mapshaper.org/docs/guides/programmatic.html)
-- [Examples](https://mapshaper.org/docs/examples/basics.html)
-- [Gallery](https://mapshaper.org/docs/gallery/)
