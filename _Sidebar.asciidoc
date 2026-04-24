@@ -1,3 +1,14 @@
-![53270](https://github.com/user-attachments/assets/3b948d1e-2fb7-406a-92e6-ffb75bac18ab)
-![23](https://github.com/user-attachments/assets/00864907-0f73-474c-a6c3-5a95b0bd5c81)
-# <pre><code>!url(alt)!</code></pre>
+**Documentation has moved to**
+[mapshaper.org/docs](https://mapshaper.org/docs/)
+
+---
+
+- [Reference](https://mapshaper.org/docs/reference.html)
+- [Command line](https://mapshaper.org/docs/essentials/command-line.html)
+- [Web app](https://mapshaper.org/docs/essentials/web-app.html)
+- [Simplification](https://mapshaper.org/docs/guides/simplification.html)
+- [Topology](https://mapshaper.org/docs/guides/topology.html)
+- [Combining layers](https://mapshaper.org/docs/guides/combining-layers.html)
+- [Node.js usage](https://mapshaper.org/docs/guides/programmatic.html)
+- [Examples](https://mapshaper.org/docs/examples/basics.html)
+- [Gallery](https://mapshaper.org/docs/gallery/)
