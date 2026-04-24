@@ -1,2 +1,1 @@
-**Documentation has moved to**
-[mapshaper.org/docs](https://mapshaper.org/docs/)
+ 
