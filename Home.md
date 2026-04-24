@@ -1,9 +1,20 @@
-# Welcome to the mapshaper wiki!
+# The mapshaper wiki has moved
 
-* [Command Reference](https://github.com/mbloch/mapshaper/wiki/Command-Reference)
-* [Introduction to the Command Line Tool](https://github.com/mbloch/mapshaper/wiki/Introduction-to-the-Command-Line-Tool)
-* [Simplification Tips](https://github.com/mbloch/mapshaper/wiki/Simplification-Tips)
-* [Topology Issues](https://github.com/mbloch/mapshaper/wiki/Topology-Issues)
-* [Tutorial: Combining two layers](https://github.com/mbloch/mapshaper/wiki/Tutorial:-Combining-two-layers)
-* [Using mapshaper programmatically](https://github.com/mbloch/mapshaper/wiki/Using-mapshaper-programmatically)
-* [Web Interface](https://github.com/mbloch/mapshaper/wiki/Web-Interface)
+Mapshaper's documentation now lives at **<https://mapshaper.org/docs/>**.
+
+The pages in this wiki have been replaced with redirect stubs so existing
+links keep working. Please update bookmarks to point at the new site.
+
+## Where things are now
+
+- [Command reference](https://mapshaper.org/docs/reference.html)
+- [Getting started with the command line](https://mapshaper.org/docs/essentials/command-line.html)
+- [Web app](https://mapshaper.org/docs/essentials/web-app.html)
+- [Simplification](https://mapshaper.org/docs/guides/simplification.html)
+- [Topology and cleaning](https://mapshaper.org/docs/guides/topology.html)
+- [Combining two layers](https://mapshaper.org/docs/guides/combining-layers.html)
+- [Using mapshaper from Node.js](https://mapshaper.org/docs/guides/programmatic.html)
+- [Expressions](https://mapshaper.org/docs/guides/expressions.html)
+- [File formats](https://mapshaper.org/docs/formats/overview.html)
+- [Examples and recipes](https://mapshaper.org/docs/examples/basics.html)
+- [Gallery](https://mapshaper.org/docs/gallery/)
